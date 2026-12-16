@@ -168,7 +168,7 @@ let
     println("V=", V)
     fig = Figure()
     ax = Axis(fig[1, 1])
-    barplot!(ax, 1:size(w, 1), V; width=0.6, color=:blue)
+    barplot!(ax, axes(w, 1), V; width=0.6, color=:blue)
     fig
 end
 
@@ -195,7 +195,7 @@ let
     println("V=", round.(V; digits=4))
     fig = Figure()
     ax = Axis(fig[1, 1])
-    barplot!(ax, 1:size(w, 1), V; width=0.6, color=:blue)
+    barplot!(ax, axes(w, 1), V; width=0.6, color=:blue)
     fig
 end
 
@@ -296,7 +296,7 @@ let
     R = rank(b)
     fig = Figure()
     ax = Axis(fig[1, 1]; ylabel="奇异值", title="图像矩阵的奇异值")
-    scatter!(ax, 1:length(d), d; color=:black)
+    scatter!(ax, eachindex(d), d; color=:black)
     CR = Float64[]
     ks = 1:10:(div(R, 4) - 1)
     for K in ks

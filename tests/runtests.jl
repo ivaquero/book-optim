@@ -153,7 +153,7 @@ const BASELINE = joinpath(@__DIR__, "baselines", "repro.jl")
 
             eg = SimpleGraph(12)
             events = [[1,2,3,4],[4,5,6],[6,7,8,9],[1,9,10,11],[11,12]]
-            for members in events, i in 1:length(members), j in 1:length(members)
+            for members in events, i in eachindex(members), j in eachindex(members)
                 if i < j
                     add_edge!(eg, members[i], members[j])
                 end

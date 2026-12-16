@@ -31,7 +31,7 @@ begin
     pyfloat(x) = float(x)
 
     # Vandermonde 矩阵（列按降幂排列）
-    vander(x, n) = [pyfloat(x[i])^(n - j) for i in 1:length(x), j in 1:n]
+    vander(x, n) = [pyfloat(x[i])^(n - j) for i in eachindex(x), j in 1:n]
 
     # 多项式求值（p 系数从高次到低次）
     function polyval(p, x)
@@ -48,7 +48,7 @@ begin
 
     function polymul(a, b)
         c = zeros(length(a) + length(b) - 1)
-        for i in 1:length(a), j in 1:length(b)
+        for i in eachindex(a), j in eachindex(b)
             c[i + j - 1] += a[i] * b[j]
         end
         return c
@@ -74,7 +74,7 @@ begin
     end
 
     # ---------------- 数值积分与差分 ----------------
-    trapz(y, x) = sum((y[i] + y[i + 1]) / 2 * (x[i + 1] - x[i]) for i in 1:length(x)-1)
+    trapz(y, x) = sum((y[i] + y[i + 1]) / 2 * (x[i + 1] - x[i]) for i in firstindex(x):lastindex(x)-1)
 
     # 与 numpy.gradient(y, x) 一致的（非均匀）一阶中心差商
     function ngradient(y, x)
@@ -144,7 +144,7 @@ begin
             tmp[j, :] = evaluate(sp, xq)
         end
         out = zeros(length(yq), length(xq))
-        for i in 1:length(xq)
+        for i in eachindex(xq)
             sp = Spline1D(yv, tmp[:, i]; k = 3, s = 0)
             out[:, i] = evaluate(sp, yq)
         end
@@ -165,7 +165,7 @@ begin
         w = sol[1:n]
         a0 = sol[n+1:end]
         out = zeros(length(yq), length(xq))
-        for j in 1:length(yq), i in 1:length(xq)
+        for j in eachindex(yq), i in eachindex(xq)
             v = a0[1] + a0[2] * xq[i] + a0[3] * yq[j]
             for k in 1:n
                 v += w[k] * phi((xq[i] - xy[1, k])^2 + (yq[j] - xy[2, k])^2)
@@ -178,10 +178,10 @@ begin
     # 散点插值：最近邻（对应 griddata 的 nearest）
     function nearest_interp(xy::AbstractMatrix, z, xq, yq)
         out = zeros(length(yq), length(xq))
-        for j in 1:length(yq), i in 1:length(xq)
+        for j in eachindex(yq), i in eachindex(xq)
             best = Inf
             val = float(z[1])
-            for k in 1:length(z)
+            for k in eachindex(z)
                 d = (xq[i] - xy[1, k])^2 + (yq[j] - xy[2, k])^2
                 if d < best
                     best = d
@@ -556,7 +556,7 @@ let
     model = Model(Ipopt.Optimizer)
     set_silent(model)
     @variable(model, t[1:2] >= 0)
-    @objective(model, Min, sum((C[i, 1] * t[1] + C[i, 2] * t[2] - y0[i])^2 for i in 1:length(x0)))
+    @objective(model, Min, sum((C[i, 1] * t[1] + C[i, 2] * t[2] - y0[i])^2 for i in eachindex(x0)))
     @constraint(model, sum(t) <= 1)
     optimize!(model)
     println("最优解为：\n", value.(t))

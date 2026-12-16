@@ -79,7 +79,7 @@ function make_watts_strogatz(n::Integer, k::Integer, p::Real, rng::AbstractRNG)
         if rand(rng) < p
             candidates = [w for w in 0:(n - 1) if w != (u - 1) && !has_edge(g, u, w + 1)]
             if !isempty(candidates)
-                w = candidates[rand(rng, 1:length(candidates))]
+                w = candidates[rand(rng, eachindex(candidates))]
                 rem_edge!(g, u, v)
                 add_edge!(g, u, w + 1)
             end
@@ -319,8 +319,8 @@ function sample_path_lengths(g::AbstractGraph, rng::AbstractRNG; trials::Integer
     dist = Dict(s => shortest_path_dijkstra(g, s) for s in nodes)
     lengths = Int[]
     for _ in 1:trials
-        u = nodes[rand(rng, 1:length(nodes))]
-        v = nodes[rand(rng, 1:length(nodes))]
+        u = nodes[rand(rng, eachindex(nodes))]
+        v = nodes[rand(rng, eachindex(nodes))]
         if u != v && haskey(dist[u], v)
             push!(lengths, dist[u][v])
         end
@@ -353,7 +353,7 @@ function node_clustering(g::AbstractGraph, u::Integer)
     end
     possible = binomial(k, 2)
     exist = 0
-    for i in 1:k, j in 1:k
+    for i in eachindex(nbrs), j in eachindex(nbrs)
         if i < j && has_edge(g, nbrs[i], nbrs[j])
             exist += 1
         end

@@ -134,7 +134,7 @@ using Graphs
 function project(B, top)
     g = SimpleGraph(length(top))          # 投影图顶点按 top 的顺序编号
     weight = Dict{Tuple{Int, Int}, Int}()
-    for i in 1:length(top), j in i+1:length(top)
+    for i in eachindex(top), j in (i+1):lastindex(top)
         w = length(intersect(neighbors(B, top[i]), neighbors(B, top[j])))
         if w > 0
             add_edge!(g, i, j)

@@ -575,7 +575,7 @@ let
     ax = Axis(fig[1, 1])
     pos = circular_pos(6)
     elabels = [string(Int(round(wd[(src(e), dst(e))]))) for e in edges(g)]
-    pedges = Set((p[k], p[k+1]) for k in 1:length(p)-1)
+    pedges = Set((p[k], p[k+1]) for k in firstindex(p):lastindex(p)-1)
     ecol = [((src(e), dst(e)) in pedges) ? :red : :black for e in edges(g)]
     ewid = [((src(e), dst(e)) in pedges) ? 3.0 : 1.0 for e in edges(g)]
     graphplot!(ax, g; pos = pos, nlabels = ["v" * string(i) for i in 1:6],
@@ -787,7 +787,7 @@ let
     @constraint(model, [i=1:n], sum(x[i, :]) == 1)
     @constraint(model, [i=1:n], y >= sum(k * x[i, k] for k in 1:K+1))
     for k in 1:K+1
-        for t in 1:length(ni)
+        for t in eachindex(ni)
             @constraint(model, x[ni[t], k] + x[nj[t], k] <= 1)
         end
     end

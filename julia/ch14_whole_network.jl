@@ -62,7 +62,7 @@ function make_network_core_periphery(; title = "Core / Periphery Structure")
     ax1 = Axis(fig[1, 2]; title = "core = $split nodes of $(length(order))",
                xlabel = "node (coreness order)", ylabel = "coreness",
                xticksvisible = false, xticklabelsvisible = false)
-    barplot!(ax1, 1:length(order), [cn[v] for v in order]; color = PALETTE[2])
+    barplot!(ax1, eachindex(order), [cn[v] for v in order]; color = PALETTE[2])
     path = book_save(fig, joinpath(ND, "network_core_periphery.png"))
     return fig, path
 end

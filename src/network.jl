@@ -161,7 +161,7 @@ function bipartite_projection(B::AbstractGraph, top::AbstractVector)
     idx = Dict(v => i for (i, v) in enumerate(top))
     g = SimpleGraph(length(top))
     sorted_top = sort(top)
-    for i in 1:length(sorted_top), j in 1:length(sorted_top)
+    for i in eachindex(sorted_top), j in eachindex(sorted_top)
         if i < j
             u, v = sorted_top[i], sorted_top[j]
             w = length(intersect(nbr[u], nbr[v]))

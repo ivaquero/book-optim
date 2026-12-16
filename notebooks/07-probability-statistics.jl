@@ -195,7 +195,7 @@ let
     b = readdlm(datapath("9_5.txt"), ',')
     mu = mean(b; dims = 2)
     zw = median(b; dims = 2)
-    jc = [maximum(b[i, :]) - minimum(b[i, :]) for i in 1:size(b, 1)]
+    jc = [maximum(b[i, :]) - minimum(b[i, :]) for i in axes(b, 1)]
     fc = var(b; dims = 2, corrected = true)
     bz = std(b; dims = 2, corrected = true)
     xf = cov(b; dims = 2)
@@ -214,7 +214,7 @@ md"""
 let
     mat = permutedims(readdlm(datapath("9_5.txt"), ','))   # 30 × 2
     n = size(mat, 1)
-    cols = [mat[:, j] for j in 1:size(mat, 2)]
+    cols = [mat[:, j] for j in axes(mat, 2)]
     names = ["count", "mean", "std", "min", "25%", "50%", "75%", "max"]
     vals = [
         [n, n],
@@ -483,7 +483,7 @@ md"""
 let
     mat = XLSX.readxlsx(datapath("9_18.xlsx"))[1][:]
     b = permutedims(mat)
-    y = [Float64(v) for row in 1:size(b, 1) for v in b[row, :] if !ismissing(v)]
+    y = [Float64(v) for row in axes(b, 1) for v in b[row, :] if !ismissing(v)]
     x = vcat(ones(Int, 5), fill(2, 4), fill(3, 4), fill(4, 3))
     df = DataFrame(y = y, x = string.(x))
     m0 = lm(@formula(y ~ 1), df)

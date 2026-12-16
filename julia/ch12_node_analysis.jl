@@ -72,8 +72,8 @@ function make_network_pagerank(; alpha = 0.85, title = "PageRank on a Directed G
     rev_order = reverse(order)
     rev_labels = [labels[k] for k in rev_order]
     ax1 = Axis(fig[1, 2]; title = "ranking: top = $top_label ($(round(pr[order[1]]; digits=3)))",
-               xlabel = "PageRank", yticks = (1:length(rev_order), rev_labels))
-    barplot!(ax1, 1:length(rev_order), [pr[k] for k in rev_order];
+               xlabel = "PageRank", yticks = (eachindex(rev_order), rev_labels))
+    barplot!(ax1, eachindex(rev_order), [pr[k] for k in rev_order];
              color = GraphBook.PALETTE[2], direction = :x)
     path = book_save(fig, joinpath(ND, "network_pagerank.png"))
     return fig, path
@@ -137,7 +137,7 @@ end
 function make_network_ego_network(; ego = 4, title = "Ego Network of an Affiliation Projection")
     events = [[1,2,3,4],[4,5,6],[6,7,8,9],[1,9,10,11],[11,12]]
     g = SimpleGraph(12)
-    for members in events, i in 1:length(members), j in 1:length(members)
+    for members in events, i in eachindex(members), j in eachindex(members)
         if i < j
             add_edge!(g, members[i], members[j])
         end
