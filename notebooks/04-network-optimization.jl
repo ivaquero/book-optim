@@ -185,7 +185,7 @@ begin
             dist = fill(Inf, n)
             par = zeros(Int, n)
             dist[s] = 0.0
-            for _ in 1:n-1
+            for _ in 1:(n-1)
                 upd = false
                 for u in 1:n
                     isfinite(dist[u]) || continue
@@ -222,13 +222,13 @@ begin
     end
 
     # ---------------- 绘图辅助 ----------------
-    circular_pos(n::Integer; radius::Real = 1.0) =
+    circular_pos(n::Integer; radius::Real=1.0) =
         [Point2f(radius * cos(2π * (i - 1) / n), radius * sin(2π * (i - 1) / n)) for i in 1:n]
 
     function clean_ax!(ax)
         hidespines!(ax)
-        hidexdecorations!(ax; grid = true)
-        hideydecorations!(ax; grid = true)
+        hidexdecorations!(ax; grid=true)
+        hideydecorations!(ax; grid=true)
         ax.autolimitaspect = 1
         return ax
     end
@@ -244,7 +244,7 @@ md"""
 # ╔═╡ cbd30bf0-f972-11f1-b3ac-4bc0de8fda96
 let
     cjk = isfile("C:/Windows/Fonts/simhei.ttf") ? "C:/Windows/Fonts/simhei.ttf" : "Arial"
-    set_theme!(fontsize = 16, fonts = (; regular = cjk, bold = cjk))
+    set_theme!(fontsize=16, fonts=(; regular=cjk, bold=cjk))
     nothing
 end
 
@@ -252,7 +252,7 @@ end
 md"""
 ## 4.1  铁路—公路联合调运的运费矩阵与购运优化
 
-构造 7 个产地 $S_i$、15 个公路站 $A_i$、17 个铁路站 $B_i$ 共 39 个顶点。先建铁路赋权图 `G1`，用 Floyd–Warshall 求最短距离矩阵 `d1`，再按距离分段折算为单位运价矩阵 `c1`（0 元、20…60 元及每超 100 公里加收 5 元）；建公路赋权图 `G2`，由其邻接矩阵 `c2` 得到每公里 0.1 的公路费用并与 `c1` 逐元素取小合并为综合费用图 `G3`，再次 Floyd 得到运价矩阵，截取 7×15 的产—销运费块 `c5` 写入 `data/6_1.xlsx`。随后用 `JuMP` + `SCIP` 建立购运整数规划（含二次惩罚项）：以产量上限 `s`、购价 `p`、铁路运能 `b` 组合出购运总费用 `c`，决策变量为调运量 `x`、累计量 `y/z` 与 0–1 开通变量 `t`，最小化总费用加二次惩罚，约束包含产/销平衡、铁路运量递推与容量；求解并打印最优值与最优解，再把费用矩阵、解分别写入 Excel 的 Sheet2、Sheet3（源程序 anli6_1.py）。
+构造 7 个产地 $S_i$、15 个公路站 $A_i$、17 个铁路站 $B_i$ 共 39 个顶点。先建铁路赋权图 `G1`，用 Floyd–Warshall 求最短距离矩阵 `d1`，再按距离分段折算为单位运价矩阵 `c1`（0 元、20…60 元及每超 100 公里加收 5 元）；建公路赋权图 `G2`，由其邻接矩阵 `c2` 得到每公里 0.1 的公路费用并与 `c1` 逐元素取小合并为综合费用图 `G3`，再次 Floyd 得到运价矩阵，截取 7×15 的产—销运费块 `c5` 写入 `data/6_1.xlsx`。随后用 `JuMP` + `SCIP` 建立购运整数规划（含二次惩罚项）：以产量上限 `s`、购价 `p`、铁路运能 `b` 组合出购运总费用 `c`，决策变量为调运量 `x`、累计量 `y/z` 与 0–1 开通变量 `t`，最小化总费用加二次惩罚，约束包含产/销平衡、铁路运量递推与容量；求解并打印最优值与最优解，再把费用矩阵、解分别写入 Excel 的 Sheet2、Sheet3。
 """
 
 # ╔═╡ cbd30bf0-f972-11f1-8533-63b69f9120e7
@@ -264,12 +264,12 @@ let
     idx = Dict(v => i for (i, v) in enumerate(L))
     n = length(L)
     L1 = [
-        ("B1","B3",450), ("B2","B3",80), ("B3","B5",1150), ("B5","B8",1100),
-        ("B4","B6",306), ("B6","B7",195), ("S1","B7",20), ("S1","B8",202),
-        ("S2","B8",1200), ("B8","B9",720), ("S3","B9",690), ("B9","B10",520),
-        ("B10","B12",170), ("S4","B12",690), ("S5","B11",462), ("B11","B12",88),
-        ("B12","B14",160), ("B13","B14",70), ("B14","B15",320), ("B15","B16",160),
-        ("S6","B16",70), ("B16","B17",290), ("S7","B17",30),
+        ("B1", "B3", 450), ("B2", "B3", 80), ("B3", "B5", 1150), ("B5", "B8", 1100),
+        ("B4", "B6", 306), ("B6", "B7", 195), ("S1", "B7", 20), ("S1", "B8", 202),
+        ("S2", "B8", 1200), ("B8", "B9", 720), ("S3", "B9", 690), ("B9", "B10", 520),
+        ("B10", "B12", 170), ("S4", "B12", 690), ("S5", "B11", 462), ("B11", "B12", 88),
+        ("B12", "B14", 160), ("B13", "B14", 70), ("B14", "B15", 320), ("B15", "B16", 160),
+        ("S6", "B16", 70), ("B16", "B17", 290), ("S7", "B17", 30),
     ]
     W1 = fill(Inf, n, n)
     for i in 1:n
@@ -283,22 +283,22 @@ let
     c1 = fill(Inf, n, n)
     c1[d1 .== 0] .= 0
     for (lo, hi, val) in [(0, 300, 20), (300, 350, 23), (350, 400, 26), (400, 450, 29),
-                          (450, 500, 32), (500, 600, 37), (600, 700, 44), (700, 800, 50),
-                          (800, 900, 55), (900, 1000, 60)]
+        (450, 500, 32), (500, 600, 37), (600, 700, 44), (700, 800, 50),
+        (800, 900, 55), (900, 1000, 60)]
         c1[(d1 .> lo) .& (d1 .<= hi)] .= val
     end
     ind = (d1 .> 1000) .& isfinite.(d1)
     c1[ind] .= 60 .+ 5 .* ceil.(d1[ind] ./ 100 .- 10)
 
     L2 = [
-        ("A1","A2",104), ("A2","B1",3), ("A2","A3",301), ("A3","B2",2),
-        ("A3","A4",750), ("A4","B5",600), ("A4","A5",606), ("A5","B4",10),
-        ("A5","A6",194), ("A6","B6",5), ("A6","A7",205), ("A7","B7",10),
-        ("S1","A7",31), ("A7","A8",201), ("A8","B8",12), ("A8","A9",680),
-        ("A9","B9",42), ("A9","A10",480), ("A10","B10",70), ("A10","A11",300),
-        ("A11","B11",10), ("A11","A12",220), ("A12","B13",10), ("A12","A13",210),
-        ("A13","B15",62), ("A13","A14",420), ("S6","A14",110), ("A14","B16",30),
-        ("A14","A15",500), ("A15","B17",20), ("S7","A15",20),
+        ("A1", "A2", 104), ("A2", "B1", 3), ("A2", "A3", 301), ("A3", "B2", 2),
+        ("A3", "A4", 750), ("A4", "B5", 600), ("A4", "A5", 606), ("A5", "B4", 10),
+        ("A5", "A6", 194), ("A6", "B6", 5), ("A6", "A7", 205), ("A7", "B7", 10),
+        ("S1", "A7", 31), ("A7", "A8", 201), ("A8", "B8", 12), ("A8", "A9", 680),
+        ("A9", "B9", 42), ("A9", "A10", 480), ("A10", "B10", 70), ("A10", "A11", 300),
+        ("A11", "B11", 10), ("A11", "A12", 220), ("A12", "B13", 10), ("A12", "A13", 210),
+        ("A13", "B15", 62), ("A13", "A14", 420), ("S6", "A14", 110), ("A14", "B16", 30),
+        ("A14", "A15", 500), ("A15", "B17", 20), ("S7", "A15", 20),
     ]
     c2 = zeros(n, n)
     for (u, v, w) in L2
@@ -360,27 +360,27 @@ end
 md"""
 ## 4.3  立方图的两种画法
 
-生成 3-正则的立方体图 `G`（8 顶点、12 条边）并并排绘制两幅子图：左图用弹簧布局直接显示顶点标号 0~7；右图用圆形布局，把顶点 0~7 重命名为 v1~v8，并以黄色方形节点、蓝色边呈现（源程序 ex6_3.py）。
+生成 3-正则的立方体图 `G`（8 顶点、12 条边）并并排绘制两幅子图：左图用弹簧布局直接显示顶点标号 0~7；右图用圆形布局，把顶点 0~7 重命名为 v1~v8，并以黄色方形节点、蓝色边呈现。
 """
 
 # ╔═╡ cbd30bf0-f972-11f1-824b-cbb34884fc58
 let
-    E = [(1,2), (2,3), (3,4), (4,1), (5,6), (6,7), (7,8), (8,5), (1,5), (2,6), (3,7), (4,8)]
+    E = [(1, 2), (2, 3), (3, 4), (4, 1), (5, 6), (6, 7), (7, 8), (8, 5), (1, 5), (2, 6), (3, 7), (4, 8)]
     g = SimpleGraph(8)
     for (u, v) in E
         add_edge!(g, u, v)
     end
-    fig = Figure(size = (900, 420))
+    fig = Figure(size=(900, 420))
     ax1 = Axis(fig[1, 1])
     ax2 = Axis(fig[1, 2])
     # 左图：默认弹簧布局 + 顶点标号 0~7
-    pos1 = spring(g; seed = 1)
-    graphplot!(ax1, g; pos = pos1, nlabels = string.(0:7), node_color = :steelblue)
+    pos1 = spring(g; seed=1)
+    graphplot!(ax1, g; pos=pos1, nlabels=string.(0:7), node_color=:steelblue)
     clean_ax!(ax1)
     # 右图：圆形布局，v1~v8，黄色方形节点、蓝色边
     pos2 = circular_pos(8)
-    graphplot!(ax2, g; pos = pos2, nlabels = ["v" * string(i) for i in 1:8],
-        node_color = :yellow, node_marker = :rect, edge_color = :blue)
+    graphplot!(ax2, g; pos=pos2, nlabels=["v" * string(i) for i in 1:8],
+        node_color=:yellow, node_marker=:rect, edge_color=:blue)
     clean_ax!(ax2)
     fig
 end
@@ -389,7 +389,7 @@ end
 md"""
 ## 4.4  图的顶点、边与邻接表
 
-演示无向图的基本操作：添加顶点、添加无权边与赋权边（其中顶点 1–2 边的权重为 0.5），边权为 0.3、0.9、0.5、1.2 的四条边批量加入，最后分别打印邻接表字典与邻接表列表（源程序 ex6_4.py）。
+演示无向图的基本操作：添加顶点、添加无权边与赋权边（其中顶点 1–2 边的权重为 0.5），边权为 0.3、0.9、0.5、1.2 的四条边批量加入，最后分别打印邻接表字典与邻接表列表。
 """
 
 # ╔═╡ cbd30bf0-f972-11f1-8ceb-cd7d7a8d2b21
@@ -399,7 +399,7 @@ let
     function add_node!(v)
         haskey(adj, v) || (adj[v] = Dict{Any,Dict{String,Float64}}())
     end
-    function add_edge!(u, v; weight = nothing)
+    function add_edge!(u, v; weight=nothing)
         add_node!(u)
         add_node!(v)
         attrs = weight === nothing ? Dict{String,Float64}() : Dict("weight" => weight)
@@ -410,10 +410,10 @@ let
     add_node!("A")
     add_node!("B")
     add_edge!("A", "B")
-    add_edge!(1, 2; weight = 0.5)
+    add_edge!(1, 2; weight=0.5)
     e = [("A", "B", 0.3), ("B", "C", 0.9), ("A", "C", 0.5), ("C", "D", 1.2)]
     for (u, v, w) in e
-        add_edge!(u, v; weight = w)
+        add_edge!(u, v; weight=w)
     end
     println(adj)
     println([(k, adj[k]) for k in keys(adj)])
@@ -423,21 +423,21 @@ end
 md"""
 ## 4.5  有向图与邻接矩阵
 
-按边表建立 6 个顶点的有向图，采用圆形布局绘制并加粗标签、黄色节点，再导出并打印邻接矩阵（源程序 ex6_5.py）。
+按边表建立 6 个顶点的有向图，采用圆形布局绘制并加粗标签、黄色节点，再导出并打印邻接矩阵。
 """
 
 # ╔═╡ cbd30bf0-f972-11f1-b430-078c716c1124
 let
-    E = [(1,2), (1,3), (2,3), (3,2), (3,5), (4,2), (4,6), (5,2), (5,4), (6,5)]
+    E = [(1, 2), (1, 3), (2, 3), (3, 2), (3, 5), (4, 2), (4, 6), (5, 2), (5, 4), (6, 5)]
     g = SimpleDiGraph(6)
     for (u, v) in E
         add_edge!(g, u, v)
     end
     pos = circular_pos(6)
-    fig = Figure(size = (480, 420))
+    fig = Figure(size=(480, 420))
     ax = Axis(fig[1, 1])
-    graphplot!(ax, g; pos = pos, nlabels = string.(1:6), arrowshow = true,
-        nlabels_fontweight = :bold, node_color = :yellow)
+    graphplot!(ax, g; pos=pos, nlabels=string.(1:6), arrowshow=true,
+        nlabels_fontweight=:bold, node_color=:yellow)
     clean_ax!(ax)
     W = zeros(Int, 6, 6)
     for e in edges(g)
@@ -451,7 +451,7 @@ end
 md"""
 ## 4.6  赋权图的邻接矩阵与边标签
 
-构造含 4 顶点、5 条赋权边的无向图，得权重邻接矩阵 `W1` 与边权字典 `W2`；以弹簧布局绘制节点并在边上标注权重，打印邻接矩阵、邻接表字典/列表及邻居列表字典，最后把邻接矩阵以整数格式保存到 `data/6_6.txt`（源程序 ex6_6.py）。
+构造含 4 顶点、5 条赋权边的无向图，得权重邻接矩阵 `W1` 与边权字典 `W2`；以弹簧布局绘制节点并在边上标注权重，打印邻接矩阵、邻接表字典/列表及邻居列表字典，最后把邻接矩阵以整数格式保存到 `data/6_6.txt`。
 """
 
 # ╔═╡ cbd30bf0-f972-11f1-a6ff-3dec578ca045
@@ -476,12 +476,12 @@ let
     println("邻接表字典为：\n", adj)
     println("邻接表列表为：\n", [(v, adj[v]) for v in 1:4])
     println("列表字典为：\n", Dict(v => sort(collect(keys(adj[v]))) for v in 1:4))
-    fig = Figure(size = (480, 420))
+    fig = Figure(size=(480, 420))
     ax = Axis(fig[1, 1])
-    pos = spring(g; seed = 1)
+    pos = spring(g; seed=1)
     elabels = [string(W2[(min(src(e), dst(e)), max(src(e), dst(e)))]) for e in edges(g)]
-    graphplot!(ax, g; pos = pos, nlabels = string.(1:4), nlabels_fontweight = :bold,
-        elabels = elabels, node_color = :steelblue)
+    graphplot!(ax, g; pos=pos, nlabels=string.(1:4), nlabels_fontweight=:bold,
+        elabels=elabels, node_color=:steelblue)
     clean_ax!(ax)
     writedlm(datapath("6_6.txt"), W1)
     fig
@@ -491,7 +491,7 @@ end
 md"""
 ## 4.7  Dijkstra 最短路径
 
-在含 9 个顶点的赋权有向图上用 Dijkstra 算法求顶点 1 到 8 的最短路径及最小费用并打印（源程序 ex6_7.py）。
+在含 9 个顶点的赋权有向图上用 Dijkstra 算法求顶点 1 到 8 的最短路径及最小费用并打印。
 """
 
 # ╔═╡ cbd30bf0-f972-11f1-9645-99f513f777b0
@@ -518,7 +518,7 @@ end
 md"""
 ## 4.8  Floyd 最短距离矩阵与全部最短路径
 
-对 4 顶点赋权图用 Floyd–Warshall 求最短距离矩阵并打印，再还原各顶点对之间的最短路径，按上三角逐对输出（源程序 ex6_8.py）。
+对 4 顶点赋权图用 Floyd–Warshall 求最短距离矩阵并打印，再还原各顶点对之间的最短路径，按上三角逐对输出。
 """
 
 # ╔═╡ cbd30bf0-f972-11f1-955d-67e47bfe3223
@@ -534,7 +534,7 @@ let
     end
     d, nxt = floyd_with_next(W)
     println("最短距离矩阵为：\n", d)
-    for i in 1:3, j in i+1:4
+    for i in 1:3, j in (i+1):4
         println("顶点$(i)到顶点$(j)的最短路径为：", floyd_path(nxt, i, j))
     end
 end
@@ -543,7 +543,7 @@ end
 md"""
 ## 4.9  由距离矩阵构造有向图并求最短路
 
-以增量方式填出 6×6 的邻接距离矩阵 `a` 并构造赋权有向图，用 Dijkstra 求 0 到 5 的最短路径 `p` 与长度 `d`；采用圆形布局、把顶点标为 v1~v6 并显示边权，用红色加粗弧高亮最短路径，最后把结果保存为 `data/6_9.png`（源程序 ex6_9.py）。
+以增量方式填出 6×6 的邻接距离矩阵 `a` 并构造赋权有向图，用 Dijkstra 求 0 到 5 的最短路径 `p` 与长度 `d`；采用圆形布局、把顶点标为 v1~v6 并显示边权，用红色加粗弧高亮最短路径，最后把结果保存为 `data/6_9.png`。
 """
 
 # ╔═╡ cbd30bf0-f972-11f1-b4b6-9b940249c7dd
@@ -571,18 +571,18 @@ let
     p = dijkstra_path(prev, 1, 6)
     println("path=", p .- 1)
     println("d=", dist[6])
-    fig = Figure(size = (480, 420))
+    fig = Figure(size=(480, 420))
     ax = Axis(fig[1, 1])
     pos = circular_pos(6)
     elabels = [string(Int(round(wd[(src(e), dst(e))]))) for e in edges(g)]
-    pedges = Set((p[k], p[k+1]) for k in firstindex(p):lastindex(p)-1)
+    pedges = Set((p[k], p[k+1]) for k in firstindex(p):(lastindex(p)-1))
     ecol = [((src(e), dst(e)) in pedges) ? :red : :black for e in edges(g)]
     ewid = [((src(e), dst(e)) in pedges) ? 3.0 : 1.0 for e in edges(g)]
-    graphplot!(ax, g; pos = pos, nlabels = ["v" * string(i) for i in 1:6],
-        nlabels_fontweight = :bold, node_color = :red, elabels = elabels,
-        edge_color = ecol, edge_width = ewid, arrowshow = true)
+    graphplot!(ax, g; pos=pos, nlabels=["v" * string(i) for i in 1:6],
+        nlabels_fontweight=:bold, node_color=:red, elabels=elabels,
+        edge_color=ecol, edge_width=ewid, arrowshow=true)
     clean_ax!(ax)
-    save(datapath("6_9.png"), fig; px_per_unit = 4)
+    save(datapath("6_9.png"), fig; px_per_unit=4)
     fig
 end
 
@@ -590,12 +590,12 @@ end
 md"""
 ## 4.10  网络中心选址（最小化最大距离）
 
-构造 6 顶点赋权图并求最短距离矩阵 `d`，逐行取最大距离得各顶点到最远点的距离，取其中最小值作为网络半径 `mmd`，其对应顶点编号 `ind` 即网络中心，打印矩阵、最小值与中心编号（源程序 ex6_10.py）。
+构造 6 顶点赋权图并求最短距离矩阵 `d`，逐行取最大距离得各顶点到最远点的距离，取其中最小值作为网络半径 `mmd`，其对应顶点编号 `ind` 即网络中心，打印矩阵、最小值与中心编号。
 """
 
 # ╔═╡ cbd30bf0-f972-11f1-8eff-c50bdcc1496d
 let
-    E = [(1,2,20), (1,5,15), (2,3,20), (2,4,60), (2,5,25), (3,4,30), (3,5,18), (5,6,15)]
+    E = [(1, 2, 20), (1, 5, 15), (2, 3, 20), (2, 4, 60), (2, 5, 25), (3, 4, 30), (3, 5, 18), (5, 6, 15)]
     W = fill(Inf, 6, 6)
     for i in 1:6
         W[i, i] = 0.0
@@ -617,7 +617,7 @@ end
 md"""
 ## 4.11  最短路问题的 0–1 规划模型
 
-以边表初始化 6×6 对称代价矩阵 `a`（缺边置 10 万），用 `JuMP` + `HiGHS` 建立流量守恒型 0–1 整数规划：`x[i,j]` 表示是否选弧，目标最小化选中弧的总权，约束为源点发出 1 条、汇点收入 0 条外发的净平衡、其余点进出弧数相等且 `0≤x≤1`；求解并打印最优值、解矩阵及最短路端点下标（源程序 ex6_11.py）。
+以边表初始化 6×6 对称代价矩阵 `a`（缺边置 10 万），用 `JuMP` + `HiGHS` 建立流量守恒型 0–1 整数规划：`x[i,j]` 表示是否选弧，目标最小化选中弧的总权，约束为源点发出 1 条、汇点收入 0 条外发的净平衡、其余点进出弧数相等且 `0≤x≤1`；求解并打印最优值、解矩阵及最短路端点下标。
 """
 
 # ╔═╡ cbd30bf0-f972-11f1-b1e9-e5e631f1f188
@@ -653,7 +653,7 @@ end
 md"""
 ## 4.12  最小生成树及其权重
 
-在 9 顶点赋权图上用 Prim 算法求最小生成树 `T`，由邻接矩阵元素之和除以 2 得树权 `w` 并打印；在圆形布局下并排绘制原连通图与最小生成树，各自标注顶点与边权（源程序 ex6_12.py）。
+在 9 顶点赋权图上用 Prim 算法求最小生成树 `T`，由邻接矩阵元素之和除以 2 得树权 `w` 并打印；在圆形布局下并排绘制原连通图与最小生成树，各自标注顶点与边权。
 """
 
 # ╔═╡ cbd30bf0-f972-11f1-9d1b-eb82c197f69d
@@ -688,7 +688,7 @@ let
     println("最小生成树的权重 W=", w)
 
     pos = circular_pos(9)
-    fig = Figure(size = (900, 420))
+    fig = Figure(size=(900, 420))
     ax1 = Axis(fig[1, 1])
     ax2 = Axis(fig[1, 2])
     wd = Dict{Tuple{Int,Int},Int}()
@@ -697,12 +697,12 @@ let
         wd[(v+1, u+1)] = w
     end
     el1 = [string(wd[(src(e), dst(e))]) for e in edges(g)]
-    graphplot!(ax1, g; pos = pos, nlabels = string.(0:8), elabels = el1, node_color = :steelblue)
+    graphplot!(ax1, g; pos=pos, nlabels=string.(0:8), elabels=el1, node_color=:steelblue)
     clean_ax!(ax1)
     wdT = Dict((min(u, v), max(u, v)) => Int(round(w)) for (u, v, w) in TE)
     el2 = [string(wdT[(min(src(e), dst(e)), max(src(e), dst(e)))]) for e in edges(gT)]
-    graphplot!(ax2, gT; pos = pos, nlabels = string.(0:8), nlabels_fontweight = :bold,
-        elabels = el2, node_color = :steelblue)
+    graphplot!(ax2, gT; pos=pos, nlabels=string.(0:8), nlabels_fontweight=:bold,
+        elabels=el2, node_color=:steelblue)
     clean_ax!(ax2)
     fig
 end
@@ -711,7 +711,7 @@ end
 md"""
 ## 4.13  旅行商问题（TSP）的整数规划
 
-以边表构造 9×9 代价矩阵 `a`，用 `JuMP` + `HiGHS` 建立 TSP 模型：`x[i,j]` 决定弧是否入选、`u` 为子序消除变量，目标最小化总行程，约束含起点发出弧数、每点恰入一次及 MTZ 圈消除不等式；求解后打印最优值、解矩阵与非零弧端点（源程序 ex6_13.py）。
+以边表构造 9×9 代价矩阵 `a`，用 `JuMP` + `HiGHS` 建立 TSP 模型：`x[i,j]` 决定弧是否入选、`u` 为子序消除变量，目标最小化总行程，约束含起点发出弧数、每点恰入一次及 MTZ 圈消除不等式；求解后打印最优值、解矩阵与非零弧端点。
 """
 
 # ╔═╡ cbd30bf0-f972-11f1-be6f-1f28e3fd9fbe
@@ -753,7 +753,7 @@ end
 md"""
 ## 4.16  图顶点着色的整数规划
 
-由 6 个代表队的成员集合构造相邻关系得上三角邻接矩阵 `w`，转置相加得完整矩阵并求各顶点度 `deg` 与最大度 `K`；用 `JuMP` + `HiGHS` 建立着色模型：`x[i,k]` 表示顶点 i 用颜色 k，目标最小化颜色总数 `y`，约束每点恰一色、相邻点不同色；求解后打印所用颜色数及顶点—颜色的对应关系（源程序 ex6_16.py）。
+由 6 个代表队的成员集合构造相邻关系得上三角邻接矩阵 `w`，转置相加得完整矩阵并求各顶点度 `deg` 与最大度 `K`；用 `JuMP` + `HiGHS` 建立着色模型：`x[i,k]` 表示顶点 i 用颜色 k，目标最小化颜色总数 `y`，约束每点恰一色、相邻点不同色；求解后打印所用颜色数及顶点—颜色的对应关系。
 """
 
 # ╔═╡ cbd30bf0-f972-11f1-a4de-d1e5473784bb
@@ -767,7 +767,7 @@ let
         Set(["李", "刘", "王"]),
     ]
     w = zeros(Int, 6, 6)
-    for i in 1:5, j in i+1:6
+    for i in 1:5, j in (i+1):6
         if length(intersect(L[i], L[j])) >= 1
             w[i, j] = 1
         end
@@ -781,12 +781,12 @@ let
     n = size(w, 1)
     model = Model(HiGHS.Optimizer)
     set_silent(model)
-    @variable(model, 0 <= x[1:n, 1:K+1] <= 1, Int)
+    @variable(model, 0 <= x[1:n, 1:(K+1)] <= 1, Int)
     @variable(model, y)
     @objective(model, Min, y)
     @constraint(model, [i=1:n], sum(x[i, :]) == 1)
-    @constraint(model, [i=1:n], y >= sum(k * x[i, k] for k in 1:K+1))
-    for k in 1:K+1
+    @constraint(model, [i=1:n], y >= sum(k * x[i, k] for k in 1:(K+1)))
+    for k in 1:(K+1)
         for t in eachindex(ni)
             @constraint(model, x[ni[t], k] + x[nj[t], k] <= 1)
         end
@@ -804,7 +804,7 @@ end
 md"""
 ## 4.17  网络最大流
 
-在 8 顶点有向图上以 `capacity` 为边权，用 Edmonds–Karp 算法求源 1 到汇 8 的最大流值 `value` 与流分配 `flow_dict`；由流字典组装流量邻接矩阵并打印，再以圆形布局绘制容量，用红色高亮有流量的弧（源程序 ex6_17.py）。
+在 8 顶点有向图上以 `capacity` 为边权，用 Edmonds–Karp 算法求源 1 到汇 8 的最大流值 `value` 与流分配 `flow_dict`；由流字典组装流量邻接矩阵并打印，再以圆形布局绘制容量，用红色高亮有流量的弧。
 """
 
 # ╔═╡ cbd30bf0-f972-11f1-89ae-c581b6a96d21
@@ -827,15 +827,15 @@ let
     adj_mat = Int.(round.(F))
     println("最大流的邻接矩阵为：\n", adj_mat)
 
-    fig = Figure(size = (480, 420))
+    fig = Figure(size=(480, 420))
     ax = Axis(fig[1, 1])
     pos = circular_pos(8)
     elabels = [string(C[src(e), dst(e)]) for e in edges(g)]
     ecol = [F[src(e), dst(e)] > 0 ? :red : :black for e in edges(g)]
     ewid = [F[src(e), dst(e)] > 0 ? 3.0 : 1.0 for e in edges(g)]
-    graphplot!(ax, g; pos = pos, nlabels = string.(1:8), nlabels_fontweight = :bold,
-        node_color = :yellow, elabels = elabels, edge_color = ecol, edge_width = ewid,
-        arrowshow = true)
+    graphplot!(ax, g; pos=pos, nlabels=string.(1:8), nlabels_fontweight=:bold,
+        node_color=:yellow, elabels=elabels, edge_color=ecol, edge_width=ewid,
+        arrowshow=true)
     clean_ax!(ax)
     fig
 end
@@ -844,7 +844,7 @@ end
 md"""
 ## 4.18  网络最大流（图算法与规划模型）
 
-用含转运节点的二层网络（源 s、汇 t）建立 14 个顶点的有向图，逐条设置容量，调用 Edmonds–Karp 算法求 s 到 t 的最大流值与流分配并打印，再按 `node` 顺序组装出流量的邻接矩阵 `A`（源程序 ex6_18_1.py）。
+用含转运节点的二层网络（源 s、汇 t）建立 14 个顶点的有向图，逐条设置容量，调用 Edmonds–Karp 算法求 s 到 t 的最大流值与流分配并打印，再按 `node` 顺序组装出流量的邻接矩阵 `A`。
 """
 
 # ╔═╡ cbd30bf0-f972-11f1-bb26-3d6831378860
@@ -881,7 +881,7 @@ end
 
 # ╔═╡ cbd30bf0-f972-11f1-933c-9991b270c9a0
 md"""
-本单元改用 `JuMP` + `HiGHS` 整数规划建立同类的分配模型：决策变量 `x` 为 4×5 的 0–1 矩阵，列方向受容量向量 `a` 限制（各列之和 ≤ a），并对若干行施加组合上限，目标最大化分配总量；求解后打印最优值与解（源程序 ex6_18_2.py）。
+本单元改用 `JuMP` + `HiGHS` 整数规划建立同类的分配模型：决策变量 `x` 为 4×5 的 0–1 矩阵，列方向受容量向量 `a` 限制（各列之和 ≤ a），并对若干行施加组合上限，目标最大化分配总量；求解后打印最优值与解。
 """
 
 # ╔═╡ cbd30bf0-f972-11f1-aacf-67e35b6c4c3e
@@ -904,7 +904,7 @@ end
 md"""
 ## 4.19  最大流的最小费用
 
-在 6 顶点有向图上同时给出容量 `capacity` 与费用 `weight`，用最小费用最大流算法（逐次最短路）求 `vs` 到 `vt` 的最大流及该最大流的最小费用并打印；再把流值按节点顺序组装为邻接矩阵，输出流入汇点的总量与邻接矩阵（源程序 ex6_19.py）。
+在 6 顶点有向图上同时给出容量 `capacity` 与费用 `weight`，用最小费用最大流算法（逐次最短路）求 `vs` 到 `vt` 的最大流及该最大流的最小费用并打印；再把流值按节点顺序组装为邻接矩阵，输出流入汇点的总量与邻接矩阵。
 """
 
 # ╔═╡ cbd30bf0-f972-11f1-9b3f-ddc3cd03e0a8
@@ -936,7 +936,7 @@ end
 md"""
 ## 4.20  工程最早完工时间（CPM 线性规划）
 
-以活动表 `L`（起点、终点、工期）建立各事件最早时间的线性规划：`x`（8 维非负变量）表示各节点时间，对每条活动约束终点时间 ≥ 起点时间加工期，目标最小化 `sum(x)`，用 `HiGHS` 求解后打印最优值与各节点时间（源程序 ex6_20.py）。
+以活动表 `L`（起点、终点、工期）建立各事件最早时间的线性规划：`x`（8 维非负变量）表示各节点时间，对每条活动约束终点时间 ≥ 起点时间加工期，目标最小化 `sum(x)`，用 `HiGHS` 求解后打印最优值与各节点时间。
 """
 
 # ╔═╡ cbd30bf0-f972-11f1-84d6-e3afd1f55cc2
@@ -962,7 +962,7 @@ end
 md"""
 ## 4.21  活动最早与最晚开工时刻
 
-沿用 ex6_20 的最早时间模型求出 `xx`，再从汇点反向递推各节点的最晚时间 `z`；据此对每条活动计算最早开工 `es` 与最晚开工 `ls`，打印最早与最晚开工时刻表（源程序 ex6_21.py）。
+沿用 ex6_20 的最早时间模型求出 `xx`，再从汇点反向递推各节点的最晚时间 `z`；据此对每条活动计算最早开工 `es` 与最晚开工 `ls`，打印最早与最晚开工时刻表。
 """
 
 # ╔═╡ cbd30bf0-f972-11f1-9a44-d3bd06a1bcc3
@@ -1002,7 +1002,7 @@ end
 md"""
 ## 4.22  关键路径的 0–1 规划
 
-以活动表 `L` 建立 8×8 的 0–1 路径矩阵 `x`，目标最大化沿路径的活动工期之和；约束起点只发一条弧、终点只入一条弧、中间点进出平衡，用 `HiGHS` 求解后打印最优值、解矩阵及关键路径端点（源程序 ex6_22.py）。
+以活动表 `L` 建立 8×8 的 0–1 路径矩阵 `x`，目标最大化沿路径的活动工期之和；约束起点只发一条弧、终点只入一条弧、中间点进出平衡，用 `HiGHS` 求解后打印最优值、解矩阵及关键路径端点。
 """
 
 # ╔═╡ cbd30bf0-f972-11f1-ae75-ff95d7befa8b
@@ -1038,7 +1038,7 @@ end
 md"""
 ## 4.23  工期压缩的最小费用模型
 
-活动表 `L` 含起点、终点、正常工期、最短工期与赶工单位费用；建立节点时间 `x` 与压缩量 `y` 的混合整数规划，目标最小化总赶工费用，约束总工期 ≤49 天、每活动终点-起点+压缩量≥正常工期、压缩量 ≤（正常-最短）工期；用 `HiGHS` 求解后打印最优值、`x`、`y` 及需压缩作业的两端（源程序 ex6_23.py）。
+活动表 `L` 含起点、终点、正常工期、最短工期与赶工单位费用；建立节点时间 `x` 与压缩量 `y` 的混合整数规划，目标最小化总赶工费用，约束总工期 ≤49 天、每活动终点-起点+压缩量≥正常工期、压缩量 ≤（正常-最短）工期；用 `HiGHS` 求解后打印最优值、`x`、`y` 及需压缩作业的两端。
 """
 
 # ╔═╡ cbd30bf0-f972-11f1-8425-6f9771beae07
@@ -1073,7 +1073,7 @@ end
 md"""
 ## 4.24  工期压缩与时间参数计算
 
-在赶工模型（同 ex6_23）目标中加入 `sum(x)` 一并最小化，求得压缩量 `yy`、节点时间 `xx` 后由汇点反推最晚时间 `z`，计算各活动的最早开工 `es` 与含压缩量的最晚开工 `ls` 并打印（源程序 ex6_24.py）。
+在赶工模型（同 ex6_23）目标中加入 `sum(x)` 一并最小化，求得压缩量 `yy`、节点时间 `xx` 后由汇点反推最晚时间 `z`，计算各活动的最早开工 `es` 与含压缩量的最晚开工 `ls` 并打印。
 """
 
 # ╔═╡ cbd30bf0-f972-11f1-9ac9-27720902cb3e
@@ -1116,7 +1116,7 @@ end
 md"""
 ## 4.25  PERT 计划评审技术
 
-对含乐观/最可能/悲观三值的 PERT 网络，用 `et=(a+4m+b)/6`、`dt=(b-a)^2/36` 求各活动期望工期与方差；再用 0–1 规划（同关键路径模型）求期望工期最长的路径得期望完工时间 `f`，对关键活动的方差求和取平方根得标准差 `s`，用正态分布计算按期完工概率 `p` 及 95% 置信所需天数 `N`（源程序 ex6_25.py）。
+对含乐观/最可能/悲观三值的 PERT 网络，用 `et=(a+4m+b)/6`、`dt=(b-a)^2/36` 求各活动期望工期与方差；再用 0–1 规划（同关键路径模型）求期望工期最长的路径得期望完工时间 `f`，对关键活动的方差求和取平方根得标准差 `s`，用正态分布计算按期完工概率 `p` 及 95% 置信所需天数 `N`。
 """
 
 # ╔═╡ cbd30bf0-f972-11f1-b490-03568514c803

@@ -23,13 +23,8 @@ begin
         return joinpath("data", name)
     end
 
-    # scipy.stats.zscore(ddof=1)
     zscore1(X::AbstractMatrix) = (X .- mean(X, dims=1)) ./ std(X, dims=1; corrected=true)
 
-    # sklearn.cross_decomposition.PLSRegression(n_components)（NIPALS，mode="A"，
-    # deflation_mode="regression"，scale=true：X、Y 各自中心化并除以样本标准差）
-    # 复现其 fit 过程；返回 x_scores/y_scores/x_loadings/y_loadings 等，
-    # coef 为标准化尺度下的回归系数矩阵（p×q，即 ŷ = X·coef + 截距，旧版 sklearn 的 coef_ 约定）
     function pls_fit(X0::AbstractMatrix, Y0::AbstractMatrix, ncomp::Int; scale=true, max_iter=500, tol=1e-6)
         n, p = size(X0)
         q = size(Y0, 2)
@@ -69,7 +64,7 @@ begin
                 end
             end
             y_score === nothing && error("y residual is constant")
-            # 幂法求 XᵀY 的首对奇异向量（sklearn 的 _get_first_singular_vectors_power_method）
+            # 幂法求 XᵀY 的首对奇异向量
             w_old = fill(100.0, p)
             w = zeros(p)
             v = zeros(q)
@@ -85,7 +80,7 @@ begin
                 end
                 w_old = w
             end
-            # sklearn 的 _svd_flip_1d：令权向量绝对值最大分量为正，符号同步给 v
+            # 令权向量绝对值最大分量为正，符号同步给 v
             jm = argmax(abs.(w))
             sgn = sign(w[jm])
             w .*= sgn
@@ -149,8 +144,7 @@ end
 md"""
 ## 11.1  偏最小二乘回归的成分数选择与回归系数
 
-读取 `data/13_1.txt`，先求均值 `mu`、标准差 `s`，再用 `zscore` 标准化得 `d`，前三列为自变量 $X$、后三列为因变量 $Y$。对成分数 $1\sim n$ 逐一做交叉验证（5 折）计算均方误差 `rmse`，取其最小值给出建议成分数（源程序 ex13_1.py）。随后拟合两成分 PLS 模型 `md`，输出 $X/Y$ 的成分得分 `xd/yd`、用 `pinv` 求得的自变量与因变量成分系数 `zx/zy`、主成分载荷 `xzh/yzh` 及标准化回归系数 `beta2`（保留 4 位）；再按均值/标准差把标准化系数换算成原始尺度的回归系数矩阵 `beta3`（首行为截距项），构造设计矩阵 `aa` 求出预测值 `yh`。最后绘制按三个因变量分组的回归系数柱状图（横轴标注“单杠/弯曲/跳高”），并给出各因变量的“预测—观测”散点及 $y=x$ 对角参照线。
-注：现代 sklearn 的 `PLSRegression.coef_` 形状为 `(n_targets, n_features)`，而本程序（及 11.2 的换算公式）按 `(n_features, n_targets)` 使用；`pls_fit` 的 `coef` 采用后一种约定（即 sklearn `coef_` 的转置），故打印的 `beta2` 与新版 sklearn 直接输出互为转置，而 `beta3`、`yh` 与图形符合书中原意。原程序用两个画布分别画柱状图与三幅散点图，这里合并到同一画布的上下两行（上：柱状图，下：三个散点图）。
+读取 `data/13_1.txt`，先求均值 `mu`、标准差 `s`，再用 `zscore` 标准化得 `d`，前三列为自变量 $X$、后三列为因变量 $Y$。对成分数 $1\sim n$ 逐一做交叉验证（5 折）计算均方误差 `rmse`，取其最小值给出建议成分数。随后拟合两成分 PLS 模型 `md`，输出 $X/Y$ 的成分得分 `xd/yd`、用 `pinv` 求得的自变量与因变量成分系数 `zx/zy`、主成分载荷 `xzh/yzh` 及标准化回归系数 `beta2`（保留 4 位）；再按均值/标准差把标准化系数换算成原始尺度的回归系数矩阵 `beta3`（首行为截距项），构造设计矩阵 `aa` 求出预测值 `yh`。最后绘制按三个因变量分组的回归系数柱状图（横轴标注“单杠/弯曲/跳高”），并给出各因变量的“预测—观测”散点及 $y=x$ 对角参照线。
 """
 
 # ╔═╡ cbd6dc80-f972-11f1-b1ed-a31b7b206ab2
@@ -213,7 +207,7 @@ end
 md"""
 ## 11.2  偏最小二乘回归系数（标准化与原始尺度）
 
-读取 `data/13_2.txt`，求均值、标准差并用 `zscore` 标准化；前七列为自变量、其后四列为因变量。用交叉验证（5 折）均方误差在 $1\sim n$ 个成分中选择并给出建议成分数（源程序 ex13_2.py）。拟合两成分 PLS 后输出标准化数据的回归系数 `coef`，并按均值/标准差换算为原始尺度的回归系数 `b0`（首行为截距项）。与 11.1 相同，`coef` 取 `(n_features, n_targets)` 约定（现代 sklearn 的 `coef_` 为其转置，原 Python 代码按转置约定会在 7×4 的系数上触发形状错误）；换算公式与原程序一致，得到 `b0` 为 $8\times 4$ 矩阵。
+读取 `data/13_2.txt`，求均值、标准差并用 `zscore` 标准化；前七列为自变量、其后四列为因变量。用交叉验证（5 折）均方误差在 $1\sim n$ 个成分中选择并给出建议成分数。拟合两成分 PLS 后输出标准化数据的回归系数 `coef`，并按均值/标准差换算为原始尺度的回归系数 `b0`（首行为截距项）。与 11.1 相同，`coef` 取 `(n_features, n_targets)` 约定。
 """
 
 # ╔═╡ cbd6dc80-f972-11f1-b6ad-cd7a7289b044

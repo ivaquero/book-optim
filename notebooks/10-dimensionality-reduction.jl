@@ -8,7 +8,7 @@ using InteractiveUtils
 md"""
 ## 依赖导入
 
-本例集合演示降维与因子分析：用 `LinearAlgebra` 的 `svd`/`eigen` 按 sklearn PCA 的算法（中心化 + SVD + `svd_flip` 符号约定）实现 `pca_fit`，用 `Ipopt` 实现 `FactorAnalyzer` 的最小残差（minres）因子提取与 varimax 旋转（`fa_fit`），用 `XLSX`/`DelimitedFiles` 读写数据。
+本例集合演示降维与因子分析
 """
 
 # ╔═╡ cbd66750-f972-11f1-8fba-33a75139be61
@@ -26,12 +26,11 @@ begin
         return joinpath("data", name)
     end
 
-    # scipy.stats.zscore(ddof=1)：按列标准化（除以 n-1 样本标准差）
+    # 按列标准化（除以 n-1 样本标准差）
     zscore1(X::AbstractMatrix) = (X .- mean(X, dims=1)) ./ std(X, dims=1; corrected=true)
 
-    # sklearn.decomposition.PCA（精确 SVD 解）：
     # 中心化后做 SVD，特征值 = S²/(n-1)；按 svd_flip(u_based_decision=False) 使每个主成分
-    # 绝对值最大的分量为正（sklearn 的确定性符号约定），components 的每行是一个主成分
+    # 绝对值最大的分量为正，components 的每行是一个主成分
     function pca_fit(X::AbstractMatrix)
         n = size(X, 1)
         Xc = X .- mean(X, dims=1)
@@ -63,7 +62,7 @@ begin
         return sum(abs2, C .- L * L')
     end
 
-    # 盒约束最小化：Ipopt（limited-memory 拟牛顿，对应 scipy 的 L-BFGS-B），梯度用中心差分
+    # 盒约束最小化：Ipopt（limited-memory 拟牛顿，梯度用中心差分
     function minimize_box(f, x0::Vector{Float64}, lb::Vector{Float64}, ub::Vector{Float64})
         n = length(x0)
         grad! = function (x, g)
@@ -150,7 +149,7 @@ end
 md"""
 ## 10.1  PCA 拟合与主成分系数
 
-读取 `data/12_1.txt`，用 `zscore(ddof=1)` 标准化后 `PCA().fit`，输出特征值 `explained_variance_`、各主成分贡献率与主成分系数（每行一个主成分）。再按各主成分系数之和的符号统一方向（和为负则乘以 $-1$），输出调整后的主成分系数（源程序 ex12_1.py）。Julia 侧 `pca_fit` 对标准化数据做精确 SVD（对应 sklearn 的 `svd_solver="full"`），特征值为奇异值平方除以 $n-1$，并按 sklearn 的 `svd_flip(u_based_decision=False)` 约定使每个主成分绝对值最大的分量为正，结果与 sklearn 一致。
+读取 `data/12_1.txt`，用 `zscore(ddof=1)` 标准化后 `PCA().fit`，输出特征值 `explained_variance_`、各主成分贡献率与主成分系数（每行一个主成分）。再按各主成分系数之和的符号统一方向（和为负则乘以 $-1$），输出调整后的主成分系数。
 """
 
 # ╔═╡ cbd66750-f972-11f1-a605-0f83383d1dde
@@ -171,7 +170,7 @@ end
 md"""
 ## 10.2  主成分回归
 
-读取 `data/12_2.txt`，逐列求均值、标准差（$n-1$）并标准化 `b`（去掉最后一列因变量），对其做 `PCA`，输出特征值、贡献率、主成分系数与累积贡献率。取前 3 个主成分得 `f`；分别用原始数据与主成分做带截距的最小二乘回归，再把主成分回归系数换算回原始变量（常数项 `xs40`、其他系数 `xs4`），并比较两种回归的残差方差 `mse_resid`（源程序 ex12_2.py）。注：原 Python 用 `sm.formula.ols("y~x", ...)`（字典数据 + 二维数组），在新版 statsmodels 下 `params` 为带名字的 Series，原代码的 `xs3[0]` 会报 KeyError；Julia 侧直接以最小二乘 `X \ y` 求解，两者数值等价。
+读取 `data/12_2.txt`，逐列求均值、标准差（$n-1$）并标准化 `b`（去掉最后一列因变量），对其做 `PCA`，输出特征值、贡献率、主成分系数与累积贡献率。取前 3 个主成分得 `f`；分别用原始数据与主成分做带截距的最小二乘回归，再把主成分回归系数换算回原始变量（常数项 `xs40`、其他系数 `xs4`），并比较两种回归的残差方差 `mse_resid`。注：原 Python 用 `sm.formula.ols("y~x", ...)`（字典数据 + 二维数组），在新版 statsmodels 下 `params` 为带名字的 Series，原代码的 `xs3[0]` 会报 KeyError；Julia 侧直接以最小二乘 `X \ y` 求解，两者数值等价。
 """
 
 # ╔═╡ cbd66750-f972-11f1-b92c-6b56d261ac97
@@ -210,7 +209,7 @@ end
 md"""
 ## 10.3  主成分与核主成分综合评价
 
-读取 `data/12_3.xlsx` 标准化。上半做普通 `PCA`：取前 4 个主成分，按贡献率加权得综合得分 `g1`，用 `argsort` 给出从大到小的名次 `ind11`。下半为核主成分分析：构造多项式核 $K_{ij}=(1+c_i\cdot c_j)^3$ 并中心化得 $K_w = K - K I_n - I_n K + I_n K I_n$（$I_n$ 为元素全为 $1/n$ 的矩阵），对其做 `PCA`、取前 2 主成分加权得 `g2` 并输出名次（源程序 ex12_3.py）。
+读取 `data/12_3.xlsx` 标准化。上半做普通 `PCA`：取前 4 个主成分，按贡献率加权得综合得分 `g1`，用 `argsort` 给出从大到小的名次 `ind11`。下半为核主成分分析：构造多项式核 $K_{ij}=(1+c_i\cdot c_j)^3$ 并中心化得 $K_w = K - K I_n - I_n K + I_n K I_n$（$I_n$ 为元素全为 $1/n$ 的矩阵），对其做 `PCA`、取前 2 主成分加权得 `g2` 并输出名次。
 """
 
 # ╔═╡ cbd66750-f972-11f1-b975-b166d8e62a9c
@@ -259,7 +258,7 @@ end
 md"""
 ## 10.4  因子分析主成分解与载荷矩阵
 
-给定相关系数阵 `r`，求特征值/特征向量，按广播 $A_0=\text{vec}\cdot\sqrt{\text{val}}$（第 $j$ 列乘以 $\sqrt{\lambda_j}$）得载荷矩阵；读取公共因子个数 `num`（原程序由键盘 `int(input(...))` 输入，Pluto 中改为直接设定），截取载荷阵前 `num` 列得 `A`，计算各变量的信息贡献（逐列平方和 `Ac`）与共同度（逐行平方和 `Ar`）（源程序 ex12_4.py）。注：`np.linalg.eig` 对对称阵也走一般 eigen 例程，特征值的排列顺序与特征向量符号取决于 LAPACK 实现；Julia 侧用 `eigen(Symmetric(r))` 并按特征值从大到小排序（即取贡献最大的公共因子），故载荷矩阵的列顺序/符号可能与 Python 打印不同，但 `Ac`、`Ar` 的数值相同。
+给定相关系数阵 `r`，求特征值/特征向量，按广播 $A_0=\text{vec}\cdot\sqrt{\text{val}}$（第 $j$ 列乘以 $\sqrt{\lambda_j}$）得载荷矩阵；读取公共因子个数 `num`（原程序由键盘 `int(input(...))` 输入，Pluto 中改为直接设定），截取载荷阵前 `num` 列得 `A`，计算各变量的信息贡献（逐列平方和 `Ac`）与共同度（逐行平方和 `Ar`）。注：`np.linalg.eig` 对对称阵也走一般 eigen 例程，特征值的排列顺序与特征向量符号取决于 LAPACK 实现；Julia 侧用 `eigen(Symmetric(r))` 并按特征值从大到小排序（即取贡献最大的公共因子），故载荷矩阵的列顺序/符号可能与 Python 打印不同，但 `Ac`、`Ar` 的数值相同。
 """
 
 # ╔═╡ cbd66750-f972-11f1-b037-c9be05be9c37
@@ -342,7 +341,7 @@ end
 
 # ╔═╡ cbd66750-f972-11f1-b003-373f1b21ccd0
 md"""
-同一数据的第二种写法：改用 `fa.components_.T` 作为载荷矩阵 `A`，其余信息贡献 `gx`、特殊方差 `s2`、因子得分 `df` 与综合评价值 `pj` 的计算相同，输出载荷矩阵、特殊方差并计算得分 `pj`（源程序 ex12_5.py）。注：已发布的 `factor_analyzer` 各版本均无 `components_` 属性（原代码在此库上会报 AttributeError）；Julia 侧令 `fa.components` 为载荷矩阵的转置（因子×变量），故 `A = fa.components'` 与原意一致，等于上一格的 `loadings_`，只是打印时不取整。
+同一数据的第二种写法：改用 `fa.components_.T` 作为载荷矩阵 `A`，其余信息贡献 `gx`、特殊方差 `s2`、因子得分 `df` 与综合评价值 `pj` 的计算相同，输出载荷矩阵、特殊方差并计算得分 `pj`。注：已发布的 `factor_analyzer` 各版本均无 `components_` 属性（原代码在此库上会报 AttributeError）；Julia 侧令 `fa.components` 为载荷矩阵的转置（因子×变量），故 `A = fa.components'` 与原意一致，等于上一格的 `loadings_`，只是打印时不取整。
 """
 
 # ╔═╡ cbd66750-f972-11f1-8e36-49fb849a45bc

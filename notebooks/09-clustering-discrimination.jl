@@ -32,7 +32,7 @@ begin
     const SUBS = ['₁', '₂', '₃', '₄', '₅', '₆', '₇', '₈', '₉']
     omega(i::Integer) = i <= 9 ? "ω" * string(SUBS[i]) : "ω" * string(i)
 
-    # ---------------- 系统聚类：与 scipy.cluster.hierarchy 等价的凝聚层次聚类 ----------------
+    # ---------------- 系统聚类 ----------------
     # 输入对称距离矩阵 D，返回 (n-1)×4 的 Z 矩阵：
     # 第 1、2 列（0 起编号）为合并的两个簇，第 3 列为合并距离，第 4 列为新簇的样本数
     function linkage_from_matrix(d::AbstractMatrix, method::Symbol)
@@ -103,7 +103,7 @@ begin
         return squareform(d, n)
     end
 
-    # 对应 scipy 的 fcluster(..., t, criterion="maxclust")：只取前 n-t 次合并，得到至多 t 类
+    # 只取前 n-t 次合并，得到至多 t 类
     function fcluster_maxclust(Z, t::Integer)
         n = size(Z, 1) + 1
         parent = collect(1:(2n-1))
@@ -237,7 +237,7 @@ end
 md"""
 ## 9.1  系统聚类谱系图（原始数据）
 
-将一维数据 $\{2,3,3.5,7,9\}$ 转为列向量，用 `linkage`（最短距离法，single）做系统聚类，并以 $\omega_1..\omega_5$ 为标签绘制谱系图（dendrogram）（源程序 ex11_1_1.py）。
+将一维数据 $\{2,3,3.5,7,9\}$ 转为列向量，用 `linkage`（最短距离法，single）做系统聚类，并以 $\omega_1..\omega_5$ 为标签绘制谱系图（dendrogram）。
 """
 
 # ╔═╡ cbd5f220-f972-11f1-b264-834e1aeb129e
@@ -252,7 +252,7 @@ end
 md"""
 ## 9.1  系统聚类谱系图（距离向量输入）
 
-改为直接由数据两两绝对差 `d` 构成 condensed 距离向量，再由距离做系统聚类，并以 $\omega_1..\omega_n$ 为标签绘制谱系图，作为与列向量输入方式的等价对照（源程序 ex11_1_2.py）。`squareform` 把 condensed 向量还原为对称距离阵后送入同一 `linkage_from_matrix`，所得谱系树与上格完全一致。
+改为直接由数据两两绝对差 `d` 构成 condensed 距离向量，再由距离做系统聚类，并以 $\omega_1..\omega_n$ 为标签绘制谱系图，作为与列向量输入方式的等价对照。`squareform` 把 condensed 向量还原为对称距离阵后送入同一 `linkage_from_matrix`，所得谱系树与上格完全一致。
 """
 
 # ╔═╡ cbd5f220-f972-11f1-8b69-a149ed1f5b62
@@ -268,7 +268,7 @@ end
 md"""
 ## 9.2  标准化后的系统聚类
 
-读取 `data/11_2.txt`，对每一列做 0-1 标准化 `(a - a.min(axis=0)) / (a.max(axis=0) - a.min(axis=0))` 以消除量纲差异，再调用 `linkage`（最短距离法）聚类，并以 $\omega_1..\omega_n$ 为标签绘制谱系图（源程序 ex11_2.py）。
+读取 `data/11_2.txt`，对每一列做 0-1 标准化 `(a - a.min(axis=0)) / (a.max(axis=0) - a.min(axis=0))` 以消除量纲差异，再调用 `linkage`（最短距离法）聚类，并以 $\omega_1..\omega_n$ 为标签绘制谱系图。
 """
 
 # ╔═╡ cbd5f220-f972-11f1-a38a-17f0476b0c53
@@ -284,7 +284,7 @@ end
 md"""
 ## 9.3  马氏距离系统聚类与类数选择
 
-对 $\{2,3,3.5,7,9\}$ 用 `linkage(a, "complete", "mahalanobis")`（最长距离法 + 马氏距离）聚类并绘制谱系图；随后取类数 `n0`（原程序由键盘 `int(input(...))` 输入，Pluto 中改为直接设定变量），用 `sch.fcluster(c, t=n0, criterion='maxclust')` 按最大类数切割，打印各样本的聚类结果（源程序 ex11_3.py）。一维情形马氏距离为 $d_{ij}=|x_i-x_j|/\sqrt{s}$（$s$ 为样本方差），Julia 侧据此先构造距离阵再调用同一 `linkage_from_matrix`，`fcluster_maxclust` 对应 `fcluster` 的 maxclust 准则。
+对 $\{2,3,3.5,7,9\}$ 用 `linkage(a, "complete", "mahalanobis")`（最长距离法 + 马氏距离）聚类并绘制谱系图；随后取类数 `n0`（原程序由键盘 `int(input(...))` 输入，Pluto 中改为直接设定变量），用 `sch.fcluster(c, t=n0, criterion='maxclust')` 按最大类数切割，打印各样本的聚类结果。一维情形马氏距离为 $d_{ij}=|x_i-x_j|/\sqrt{s}$（$s$ 为样本方差），Julia 侧据此先构造距离阵再调用同一 `linkage_from_matrix`，`fcluster_maxclust` 对应 `fcluster` 的 maxclust 准则。
 """
 
 # ╔═╡ cbd5f220-f972-11f1-b07f-f347c5079449
@@ -305,7 +305,7 @@ end
 md"""
 ## 9.4  K 均值聚类（二维点集）
 
-对二维点集 $\{(1,3),(1.5,3.2),(1.3,2.8),(3,1)\}$ 用 `KMeans(2).fit(a)` 构建并求解 2 类聚类模型，提取各样本的聚类标签 `labels_` 与聚类中心 `cluster_centers_`（每一行是一个聚类中心）并打印（源程序 ex11_4.py）。Julia 侧用 `Clustering.kmeans`（k-means++ 初始化，重复 20 次取组内平方和最小者，近似 sklearn 的 `n_init`）：输入为 $d\times n$ 矩阵，`assignments` 从 1 开始编号（对应 sklearn `labels_ + 1`），`centers` 的每一列是一个中心（即 `cluster_centers_` 的转置）。
+对二维点集 $\{(1,3),(1.5,3.2),(1.3,2.8),(3,1)\}$ 用 `KMeans(2).fit(a)` 构建并求解 2 类聚类模型，提取各样本的聚类标签 `labels_` 与聚类中心 `cluster_centers_`（每一行是一个聚类中心）并打印。
 """
 
 # ╔═╡ cbd5f220-f972-11f1-b084-8db1cd9028d9
@@ -321,7 +321,7 @@ end
 md"""
 ## 9.5  K 均值聚类（一维数据）
 
-将一维数据 $\{2,3,3.5,7,9\}$ 转为列向量后用 `KMeans(2).fit(a)` 构造并求解 2 类聚类，打印聚类标签与聚类中心（每行一个中心），与 9.1 的系统聚类结果相互对照（源程序 ex11_5.py）。
+将一维数据 $\{2,3,3.5,7,9\}$ 转为列向量后用 `KMeans(2).fit(a)` 构造并求解 2 类聚类，打印聚类标签与聚类中心（每行一个中心），与 9.1 的系统聚类结果相互对照。
 """
 
 # ╔═╡ cbd5f220-f972-11f1-a2e3-4f30b2c53595
@@ -337,7 +337,7 @@ end
 md"""
 ## 9.6  肘部法则（SSE 随类数 K 变化）
 
-读取并标准化 `data/11_2.txt`，对类数 $K=1..n$ 依次做 `KMeans(K).fit(b)`，记录每个模型的惯性（组内平方和 `inertia_`，即 `Clustering.kmeans` 的 `totalcost`）到 SSE，再绘制 SSE-K 折线（星号标记），用“肘部”位置判断合适的聚类数（源程序 ex11_6.py）。注：Julia 侧每个 K 重复 20 次随机初始化取最优，个别 K（如 K=6）会得到比 sklearn 单次运行更小的 SSE（0.2946 对 0.4213），曲线整体形态与肘部位置一致。
+读取并标准化 `data/11_2.txt`，对类数 $K=1..n$ 依次做 `KMeans(K).fit(b)`，记录每个模型的惯性（组内平方和 `inertia_`，即 `Clustering.kmeans` 的 `totalcost`）到 SSE，再绘制 SSE-K 折线（星号标记），用“肘部”位置判断合适的聚类数。
 """
 
 # ╔═╡ cbd5f220-f972-11f1-af39-85a19adf018c
@@ -361,7 +361,7 @@ end
 md"""
 ## 9.7  轮廓系数选择类数
 
-标准化 `data/11_2.txt` 后，对 $K=2..n-1$ 依次做 KMeans 并取标签，计算每个 K 的轮廓系数（`sklearn.metrics.silhouette_score`，即各样本轮廓值的平均，对应 Julia 的 `mean(silhouettes(md, b'; metric = Euclidean()))`），绘制轮廓系数-K 折线，取轮廓系数最大者为最佳聚类数（源程序 ex11_7.py）。与 9.6 相同的随机初始化差异会使个别 K 的轮廓值略高于 sklearn 单次运行，但曲线走势与最优类数判断一致。
+标准化 `data/11_2.txt` 后，对 $K=2..n-1$ 依次做 KMeans 并取标签，计算每个 K 的轮廓系数。
 """
 
 # ╔═╡ cbd5f220-f972-11f1-b49b-9557ea373686
@@ -385,7 +385,7 @@ end
 md"""
 ## 9.8  按相关系数做变量聚类
 
-读取 `data/11_8.xlsx` 的（相关系数）矩阵并转置，用 `np.triu(b, k=1)` 取对角线上方元素 $r$，以距离 $d=1-|r|$ 做最长距离法系统聚类 `sch.linkage(d, 'complete')`，并以 `range(1, 15)` 作为变量标签绘制谱系图，实现变量聚类（源程序 ex11_8.py）。
+读取 `data/11_8.xlsx` 的（相关系数）矩阵并转置，用 `np.triu(b, k=1)` 取对角线上方元素 $r$，以距离 $d=1-|r|$ 做最长距离法系统聚类 `sch.linkage(d, 'complete')`，并以 `range(1, 15)` 作为变量标签绘制谱系图，实现变量聚类。
 """
 
 # ╔═╡ cbd5f220-f972-11f1-9674-65e70f0d1c6e
@@ -409,7 +409,7 @@ end
 md"""
 ## 9.10  马氏距离判别分析
 
-读取 `data/11_10.xlsx`：前 16 行为已知样本观测 $x_0$ 及其真实类别 $y_0$，末两行为待判样本 $x$。以前 10 个已知样本为第 1 类、其余 6 个为第 2 类，分别求均值 $\mu_1,\mu_2$ 与样本协方差阵 $s_1,s_2$（`cov` 默认除以 $n-1$，对应 `np.cov(..., ddof=1)`）；对待判样本与已知样本各计算到两类的马氏距离 $d=\sqrt{(x-\mu)^T s^{-1}(x-\mu)}$，按 `argmin + 1` 取最近类判类。打印待判样本分类与已知样本回判结果，并计算已知样本的误判率（源程序 ex11_10.py）。原表末列含字符串“待判”，故只对数值列做浮点转换。
+读取 `data/11_10.xlsx`：前 16 行为已知样本观测 $x_0$ 及其真实类别 $y_0$，末两行为待判样本 $x$。以前 10 个已知样本为第 1 类、其余 6 个为第 2 类，分别求均值 $\mu_1,\mu_2$ 与样本协方差阵 $s_1,s_2$（`cov` 默认除以 $n-1$，对应 `np.cov(..., ddof=1)`）；对待判样本与已知样本各计算到两类的马氏距离 $d=\sqrt{(x-\mu)^T s^{-1}(x-\mu)}$，按 `argmin + 1` 取最近类判类。打印待判样本分类与已知样本回判结果，并计算已知样本的误判率。原表末列含字符串“待判”，故只对数值列做浮点转换。
 """
 
 # ╔═╡ cbd5f220-f972-11f1-89f2-67e775dd98b1
@@ -473,7 +473,7 @@ end
 md"""
 ## 9.12  判别分析的交叉验证
 
-读取 `data/11_10.xlsx` 已知样本的特征 $x_0$ 与类别 $y_0$，用 `LinearDiscriminantAnalysis` 配合 `cross_val_score(md, x0, y0, cv=2)` 做 2 折分层交叉验证，输出各折的准确率以评估判别模型的泛化能力（源程序 ex11_12.py）。Julia 侧按 `StratifiedKFold(2)`（不打乱）的分折规则：每类样本按出现顺序前半入第 1 折、后半入第 2 折；每折用 `lda_fit` 在训练集上拟合、测试集上计算准确率。
+读取 `data/11_10.xlsx` 已知样本的特征 $x_0$ 与类别 $y_0$，用 `LinearDiscriminantAnalysis` 配合 `cross_val_score(md, x0, y0, cv=2)` 做 2 折分层交叉验证，输出各折的准确率以评估判别模型的泛化能力。Julia 侧按 `StratifiedKFold(2)`（不打乱）的分折规则：每类样本按出现顺序前半入第 1 折、后半入第 2 折；每折用 `lda_fit` 在训练集上拟合、测试集上计算准确率。
 """
 
 # ╔═╡ cbd5f220-f972-11f1-b0ac-55d32116ca96
