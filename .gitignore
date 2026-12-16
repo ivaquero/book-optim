@@ -1,0 +1,21 @@
+# General
+.DS_Store
+
+# Thumbnails
+._*
+
+# Agent / scratch
+.workbuddy
+.tmp
+articles
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+
+# Build output
+output/
+*.pdf
+
+test.*

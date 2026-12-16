@@ -47,7 +47,7 @@ $
 
 #figure(
   image("images/graphs/graphs_random_graph.png", width: 70%),
-  caption: [$G(n, p)$示例（$n = 10$、$p = 0.3$）：本例中顶点 4 仍是孤点，多数顶点对尚未相连。],
+  caption: [$G(n, p)$示例（$n = 10$、$p = 0.3$）：边分布稀疏，多数顶点对尚未相连。],
 )
 
 #figure(
@@ -228,7 +228,7 @@ $ P("deg"(v) = k) ∼ k^(-γ), quad γ = 3, $
 
 #figure(
   image("images/network/network_ba_model.png", width: 84%),
-  caption: [BA 模型：左图取$n = 300$、$m = 2$，枢纽节点清晰可辨；右图取$n = 1000$的度分布，对$"CCDF"$在$k ≥ 3$且$"CCDF" ≥ 0.01$的窗口拟合得斜率$-2.0$，即指数$γ ≈ 3$。],
+  caption: [BA 模型：左图取$n = 300$、$m = 2$，枢纽节点清晰可辨；右图取$n = 1000$的度分布，对$"CCDF"$在$k ≥ 3$且$"CCDF" ≥ 0.01$的窗口拟合得斜率$-1.79$，即指数$γ ≈ 2.8$。],
 )
 
 == 重尾分布与 CCDF
