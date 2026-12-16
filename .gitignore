@@ -17,5 +17,6 @@ __pycache__/
 # Build output
 output/
 *.pdf
+_*
 
 test.*
