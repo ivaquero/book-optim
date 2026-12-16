@@ -28,7 +28,7 @@ begin
         return joinpath("data", name)
     end
 
-    # 下标数字与 ω 标签（与 matplotlib 的 $\omega_i$ 对应）
+    # 下标数字与 ω 标签
     const SUBS = ['₁', '₂', '₃', '₄', '₅', '₆', '₇', '₈', '₉']
     omega(i::Integer) = i <= 9 ? "ω" * string(SUBS[i]) : "ω" * string(i)
 
@@ -188,9 +188,7 @@ begin
         return best
     end
 
-    # 线性判别分析（二分类），复现 sklearn LinearDiscriminantAnalysis(solver="svd") 的解：
-    # coef = S_w^{-1}(μ_{c2}-μ_{c1})，intercept = -½(μ_{c1}+μ_{c2})ᵀ·coef + ln(n2/n1)
-    # 其中 c1<c2 为升序的两类，S_w 为按类样本数加权的类内协方差（偏协方差，除以总样本数）
+    # 线性判别分析（二分类）
     function lda_fit(X, y)
         cls = sort(unique(y))
         length(cls) == 2 || error("仅支持二分类")
@@ -239,7 +237,7 @@ end
 md"""
 ## 9.1  系统聚类谱系图（原始数据）
 
-将一维数据 $\{2,3,3.5,7,9\}$ 转为列向量，用 `linkage`（最短距离法，single）做系统聚类，并以 $\omega_1..\omega_5$ 为标签绘制谱系图（dendrogram）（源程序 ex11_1_1.py）。Julia 侧以 `linkage_from_matrix` 复现 `scipy.cluster.hierarchy.linkage` 的合并顺序与高度，以 `dendrogram_plot` 复现谱系图样式（叶节点按合并顺序从左到右排列）。
+将一维数据 $\{2,3,3.5,7,9\}$ 转为列向量，用 `linkage`（最短距离法，single）做系统聚类，并以 $\omega_1..\omega_5$ 为标签绘制谱系图（dendrogram）（源程序 ex11_1_1.py）。
 """
 
 # ╔═╡ cbd5f220-f972-11f1-b264-834e1aeb129e
@@ -440,10 +438,6 @@ end
 # ╔═╡ cbd5f220-f972-11f1-bead-9d220a30fe61
 md"""
 ## 9.11  两总体线性判别（Fisher/LDA）
-
-读取 `data/11_11.txt`：前 5 行为 A 类、次 5 行为 B 类已知样本，其余 6 行为待判样本 $x$。计算合并协方差阵 $V$（`cov` 除以 $n_1+n_2-1$，对应 `np.cov(ddof=1)`）及其逆阵，直接构造判别函数 $w(x)=k^Tx+b$，其中 $k=V^{-1}(\mu_1-\mu_2)$、$b=-\tfrac12(\mu_1+\mu_2)^TV^{-1}(\mu_1-\mu_2)$；由判别值 $val$ 的正负判类。
-再用 `sklearn` 的 `LDA` 库函数拟合并取出 `coef_`、`intercept_`，验证其与手算 $k$、$b$ 成同一比例 $c$（即两法等价），打印两法判别结果、$k/b$、$k_2/b_2$、$c$ 及已知样本误判率（源程序 ex11_11.py）。
-Julia 侧以 `lda_fit` 复现 sklearn LDA（svd 解）的闭式结果：设两类按标签升序为 $c_1<c_2$，则 `coef_` $=S_w^{-1}(\mu_{c_2}-\mu_{c_1})$，其中 $S_w$ 为按类样本数加权的类内协方差（偏协方差，除以两类总样本数），`intercept_` $=-\tfrac12(\mu_{c_1}+\mu_{c_2})^T\mathrm{coef}_-+\ln(n_2/n_1)$（含先验概率比；本问两类各 5 个样本，该对数项为 0）；得分大于 0 判为第二类。
 """
 
 # ╔═╡ cbd5f220-f972-11f1-bc84-9b64f4a95860

@@ -48,7 +48,7 @@ begin
         return (; components=Vt, explained_variance=ev, explained_variance_ratio=ev ./ sum(ev))
     end
 
-    # ---------------- 因子分析：minres 提取 + varimax 旋转（复现 factor_analyzer.FactorAnalyzer） ----------------
+    # ---------------- 因子分析：minres 提取 + varimax 旋转 ----------------
     # 目标函数：相关阵对角元换成 1 - psi 后，前 nf 个特征对重构载荷 L，残差平方和 ||C - LLᵀ||²_F
     function uls_objective(psi::AbstractVector, corr::AbstractMatrix, nf::Int)
         C = copy(corr)
@@ -281,10 +281,7 @@ end
 
 # ╔═╡ cbd66750-f972-11f1-a2d7-8575667558f5
 md"""
-## 10.5  因子分析与 varimax 旋转（载荷矩阵 `fa.loadings_`）
-
-读取 `data/12_5_1.txt` 标准化、求相关阵 `r` 及其特征值贡献率（`sorted(rate, reverse=True)` 降序打印）。用 `FactorAnalyzer(3, rotation="varimax")` 拟合，取载荷矩阵 `A = fa.loadings_`，计算信息贡献 `gx`、特殊方差 `s2 = 1 -` 行平方和、因子得分系数 $S_2^{-1}A(A^TS_2^{-1}A)^{-1}$（$S_2=\mathrm{diag}(s_2)$）与因子得分 `df = d·F`，按 $pj = df\cdot gx/\sum gx$ 得综合评价值并排名，最后把 `r`、`df`、`pj` 写入 `data/12_5_2.xlsx` 的 Sheet1–Sheet3（源程序 ex12_5_1.py）。
-Julia 侧 `fa_fit` 复现 `FactorAnalyzer` 默认的 minres 提取：以 SMC（$1-1/(R^{-1})_{ii}$）为初值，用 Ipopt（limited-memory 拟牛顿，对应 L-BFGS-B）在 $[0.005,1]$ 内极小化“相关阵对角元换成 $1-\psi_i$ 后由前 3 个特征对重构载荷的残差平方和”，再做 Kaiser 归一化的 varimax 迭代旋转，最后统一列符号（列和为正）并按因子方差降序排列。`eigen` 的特征值按升序返回，而 numpy 的 `eig` 顺序由 LAPACK 决定，故首行“特征值”的排列可能不同（贡献率已降序，不受影响）。
+## 10.5  因子分析与 varimax 旋转
 """
 
 # ╔═╡ cbd66750-f972-11f1-a570-b708a7fe226a

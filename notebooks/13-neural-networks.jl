@@ -170,7 +170,7 @@ end
 md"""
 ## 全局绘图配置
 
-用 `set_theme!` 统一字号 15、指定中文字体（SimHei）为后续图形设置全局主题，保证 13.12 图中中文标签正常显示（对应 matplotlib 的 `font.size=15`、`font.family="SimHei"`）。
+用 `set_theme!` 统一字号 15、指定中文字体（SimHei）为后续图形设置全局主题，保证 13.12 图中中文标签正常显示。
 """
 
 # ╔═╡ cbd79fd0-f972-11f1-99b3-f98d425c5094

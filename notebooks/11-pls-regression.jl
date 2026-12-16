@@ -7,8 +7,6 @@ using InteractiveUtils
 # ╔═╡ cbd6dc80-f972-11f1-9ee8-e56efb607465
 md"""
 ## 依赖导入
-
-本例演示偏最小二乘（PLS）回归：以 `pls_fit` 按 sklearn 的 NIPALS 算法（中心化/标准化、逐个成分提取权向量与得分并收缩 $X、Y$）实现 PLS 回归，以 `cv_mse` 复现 `cross_val_predict`（默认 5 折 `KFold`，不打乱）与 `mean_squared_error`，`CairoMakie` 绘图，`DelimitedFiles` 读数据。
 """
 
 # ╔═╡ cbd6dc80-f972-11f1-aa02-096a3a56db7a
@@ -137,7 +135,7 @@ end
 md"""
 ## 全局绘图配置
 
-用 CairoMakie 的 `set_theme!` 统一字号为 15 并指定中文字体（SimHei），保证后续回归系数柱状图与“预测—观测”散点图的中文标签正常显示（对应 matplotlib 的 `font.family="SimHei"`、`font.size=15`）。
+用 CairoMakie 的 `set_theme!` 统一字号为 15 并指定中文字体（SimHei），保证后续回归系数柱状图与“预测—观测”散点图的中文标签正常显示。
 """
 
 # ╔═╡ cbd6dc80-f972-11f1-8341-29784c2018fe
