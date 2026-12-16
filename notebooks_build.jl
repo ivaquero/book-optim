@@ -2,7 +2,7 @@ cd(@__DIR__)
 
 import Pkg
 
-Pkg.activate(joinpath(@__DIR__, "pluto-deployment-environment"))
+Pkg.activate(joinpath(@__DIR__))
 Pkg.instantiate()
 
 import PlutoPages
