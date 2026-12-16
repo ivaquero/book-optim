@@ -8,7 +8,7 @@ using InteractiveUtils
 md"""
 ## 依赖导入
 
-本例演示聚类与判别分析：系统聚类（`scipy.cluster.hierarchy`：`linkage`/`dendrogram`/`fcluster`，含马氏距离法）、K 均值聚类（`sklearn.cluster.KMeans`）、用轮廓系数与肘部法则选 K、判别分析（马氏距离判别、`sklearn` 的 `LinearDiscriminantAnalysis` 及交叉验证）。Julia 侧用 `Clustering` 做 K 均值与轮廓系数，用 `XLSX`、`DelimitedFiles` 读数据，用 `CairoMakie` 绘图；`Clustering` 没有直接对应的 `linkage`/`fcluster`/`dendrogram` 与 `LinearDiscriminantAnalysis`，因此在辅助单元里按 scipy/sklearn 的算法实现（`linkage_from_matrix`、`fcluster_maxclust`、`dendrogram_plot`、`lda_fit`），并用 `Clustering.kmeans` 多次随机初始化取最优近似 sklearn 的 `n_init`。9.3 中读取用户输入的类数原为 `int(input(...))`，Pluto 中改为直接设定变量 `n0`。
+本例演示聚类与判别分析：系统聚类、K 均值聚类、用轮廓系数与肘部法则选 K、判别分析。用 `Clustering` 做 K 均值与轮廓系数，用 `XLSX`、`DelimitedFiles` 读数据，用 `CairoMakie` 绘图。
 """
 
 # ╔═╡ cbd5f220-f972-11f1-b98a-adb201e2d558
@@ -42,13 +42,17 @@ begin
         D = zeros(2n - 1, 2n - 1)
         D[1:n, 1:n] .= d
         sizes = ones(Int, 2n - 1)
-        for step in 1:n-1
-            best = Inf; bi = 0; bj = 0
+        for step in 1:(n-1)
+            best = Inf
+            bi = 0
+            bj = 0
             act = sort(active)
-            for ii in firstindex(act):lastindex(act)-1, jj in (ii+1):lastindex(act)
+            for ii in firstindex(act):(lastindex(act)-1), jj in (ii+1):lastindex(act)
                 v = D[act[ii], act[jj]]
                 if v < best
-                    best = v; bi = act[ii]; bj = act[jj]
+                    best = v
+                    bi = act[ii]
+                    bj = act[jj]
                 end
             end
             newid = n + step
@@ -75,8 +79,9 @@ begin
 
     # 把 condensed 距离向量（上三角按行排列）还原为对称距离矩阵
     function squareform(d::AbstractVector, n::Integer)
-        D = zeros(n, n); k = 0
-        for i in 1:n-1, j in i+1:n
+        D = zeros(n, n)
+        k = 0
+        for i in 1:(n-1), j in (i+1):n
             k += 1
             D[i, j] = D[j, i] = d[k]
         end
@@ -86,31 +91,33 @@ begin
     # 欧氏距离矩阵（X 的每一行是一个样本）
     function pdist_euclid(X::AbstractMatrix)
         n = size(X, 1)
-        d = [begin
-                 s = 0.0
-                 for k in axes(X, 2)
-                     s += (X[i, k] - X[j, k])^2
-                 end
-                 sqrt(s)
-             end for i in 1:n-1 for j in i+1:n]
+        d = [
+            begin
+                s = 0.0
+                for k in axes(X, 2)
+                    s += (X[i, k] - X[j, k])^2
+                end
+                sqrt(s)
+            end for i in 1:(n-1) for j in (i+1):n
+        ]
         return squareform(d, n)
     end
 
     # 对应 scipy 的 fcluster(..., t, criterion="maxclust")：只取前 n-t 次合并，得到至多 t 类
     function fcluster_maxclust(Z, t::Integer)
         n = size(Z, 1) + 1
-        parent = collect(1:(2n - 1))
+        parent = collect(1:(2n-1))
         function find(x)
             while parent[x] != x
                 x = parent[x]
             end
             return x
         end
-        for r in 1:(n - t)
+        for r in 1:(n-t)
             ri = find(round(Int, Z[r, 1]) + 1)
             rj = find(round(Int, Z[r, 2]) + 1)
             parent[rj] = ri
-            parent[n + r] = ri
+            parent[n+r] = ri
         end
         roots = [find(i) for i in 1:n]
         uniq = unique(roots)
@@ -118,29 +125,33 @@ begin
     end
 
     # 谱系图：按 Z 矩阵递归定叶节点位置，画 U 形连线并标注叶标签
-    function dendrogram_plot(Z, labels; ylabel = "距离")
+    function dendrogram_plot(Z, labels; ylabel="距离")
         n = size(Z, 1) + 1
         N = 2n - 1
-        left = zeros(Int, N); right = zeros(Int, N); height = zeros(N)
-        for r in 1:n-1
+        left = zeros(Int, N)
+        right = zeros(Int, N)
+        height = zeros(N)
+        for r in 1:(n-1)
             idx = n + r
             left[idx] = round(Int, Z[r, 1]) + 1
             right[idx] = round(Int, Z[r, 2]) + 1
             height[idx] = Z[r, 3]
         end
-        xpos = zeros(N); order = Int[]
+        xpos = zeros(N)
+        order = Int[]
         function dfs(idx)
             if idx <= n
                 push!(order, idx)
                 xpos[idx] = length(order)
             else
-                dfs(left[idx]); dfs(right[idx])
+                dfs(left[idx])
+                dfs(right[idx])
                 xpos[idx] = 0.5 * (xpos[left[idx]] + xpos[right[idx]])
             end
         end
         dfs(2n - 1)
         segs = Point2f[]
-        for r in 1:n-1
+        for r in 1:(n-1)
             idx = n + r
             hn = height[idx]
             for ch in (left[idx], right[idx])
@@ -150,12 +161,12 @@ begin
             push!(segs, Point2f(xpos[left[idx]], hn))
             push!(segs, Point2f(xpos[right[idx]], hn))
         end
-        fig = Figure(size = (700, 420))
-        ax = Axis(fig[1, 1]; ylabel = ylabel,
-                  xticks = (xpos[order], string.(labels[order])),
-                  xticklabelrotation = π / 4, xticklabelsize = 12, yticklabelsize = 12,
-                  xgridvisible = false, ygridvisible = false)
-        linesegments!(ax, segs; color = :black, linewidth = 1)
+        fig = Figure(size=(700, 420))
+        ax = Axis(fig[1, 1]; ylabel=ylabel,
+            xticks=(xpos[order], string.(labels[order])),
+            xticklabelrotation=π / 4, xticklabelsize=12, yticklabelsize=12,
+            xgridvisible=false, ygridvisible=false)
+        linesegments!(ax, segs; color=:black, linewidth=1)
         ylims!(ax, 0, maximum(Z[:, 3]) * 1.05)
         xlims!(ax, 0.5, n + 0.5)
         hideydecorations!(ax)
@@ -165,11 +176,11 @@ begin
 
     # KMeans：k-means++ 初始化，重复 nstart 次取组内平方和（totalcost）最小者
     # X 为 d×n 矩阵（每列一个样本），与 Clustering.kmeans 的输入约定一致
-    function kmeans_best(X, k; nstart = 20, seed = 1)
+    function kmeans_best(X, k; nstart=20, seed=1)
         rng = MersenneTwister(seed)
         best = nothing
         for s in 1:nstart
-            r = kmeans(X, k; init = :kmpp, maxiter = 100, rng = rng, tol = 1e-8)
+            r = kmeans(X, k; init=:kmpp, maxiter=100, rng=rng, tol=1e-8)
             if best === nothing || r.totalcost < best.totalcost
                 best = r
             end
@@ -183,14 +194,17 @@ begin
     function lda_fit(X, y)
         cls = sort(unique(y))
         length(cls) == 2 || error("仅支持二分类")
-        i0 = findall(==(cls[1]), y); i1 = findall(==(cls[2]), y)
-        X0 = X[i0, :]; X1 = X[i1, :]
+        i0 = findall(==(cls[1]), y)
+        i1 = findall(==(cls[2]), y)
+        X0 = X[i0, :]
+        X1 = X[i1, :]
         n0, n1 = length(i0), length(i1)
-        m0 = vec(mean(X0, dims = 1)); m1 = vec(mean(X1, dims = 1))
-        S = (n0 * cov(X0; corrected = false) + n1 * cov(X1; corrected = false)) / (n0 + n1)
+        m0 = vec(mean(X0, dims=1))
+        m1 = vec(mean(X1, dims=1))
+        S = (n0 * cov(X0; corrected=false) + n1 * cov(X1; corrected=false)) / (n0 + n1)
         coef = vec(inv(S) * (m1 - m0))
         intercept = -0.5 * dot(m0 + m1, coef) + log(n1 / n0)
-        predict = Xn -> (score = Xn * coef .+ intercept; [s > 0 ? cls[2] : cls[1] for s in score])
+        predict = Xn -> (score=Xn * coef .+ intercept; [s > 0 ? cls[2] : cls[1] for s in score])
         return (; coef, intercept, cls, predict)
     end
 
@@ -201,7 +215,7 @@ begin
             idx = findall(==(c), y)
             h = length(idx) ÷ 2
             append!(folds[1], idx[1:h])
-            append!(folds[2], idx[h+1:end])
+            append!(folds[2], idx[(h+1):end])
         end
         return folds
     end
@@ -217,7 +231,7 @@ md"""
 # ╔═╡ cbd5f220-f972-11f1-a110-83db4b4a72ce
 let
     cjk = isfile("C:/Windows/Fonts/simhei.ttf") ? "C:/Windows/Fonts/simhei.ttf" : "Arial"
-    set_theme!(fontsize = 16, fonts = (; regular = cjk, bold = cjk))
+    set_theme!(fontsize=16, fonts=(; regular=cjk, bold=cjk))
     nothing
 end
 
@@ -247,7 +261,7 @@ md"""
 let
     a = [2, 3, 3.5, 7, 9]
     n = length(a)
-    d = [abs(a[i] - a[j]) for i in 1:n-1 for j in i+1:n]
+    d = [abs(a[i] - a[j]) for i in 1:(n-1) for j in (i+1):n]
     c = linkage_from_matrix(squareform(d, n), :single)
     dendrogram_plot(c, [omega(i) for i in 1:n])
 end
@@ -263,7 +277,7 @@ md"""
 let
     a = readdlm(datapath("11_2.txt"))
     n = size(a, 1)
-    b = (a .- minimum(a; dims = 1)) ./ (maximum(a; dims = 1) .- minimum(a; dims = 1))
+    b = (a .- minimum(a; dims=1)) ./ (maximum(a; dims=1) .- minimum(a; dims=1))
     z = linkage_from_matrix(pdist_euclid(b), :single)
     dendrogram_plot(z, [omega(i) for i in 1:n])
 end
@@ -302,7 +316,7 @@ let
     md = kmeans_best(permutedims(a), 2)
     labels = md.assignments
     centers = permutedims(md.centers)
-    println(labels, "\n-----------\n", round.(centers, digits = 8))
+    println(labels, "\n-----------\n", round.(centers, digits=8))
 end
 
 # ╔═╡ cbd5f220-f972-11f1-a5b6-57e238e83040
@@ -318,7 +332,7 @@ let
     md = kmeans_best(permutedims(a), 2)
     labels = md.assignments
     centers = permutedims(md.centers)
-    println(labels, "\n-----------\n", round.(centers, digits = 8))
+    println(labels, "\n-----------\n", round.(centers, digits=8))
 end
 
 # ╔═╡ cbd5f220-f972-11f1-b25f-8b8ed78fde47
@@ -331,17 +345,17 @@ md"""
 # ╔═╡ cbd5f220-f972-11f1-af39-85a19adf018c
 let
     a = readdlm(datapath("11_2.txt"))
-    b = (a .- minimum(a; dims = 1)) ./ (maximum(a; dims = 1) .- minimum(a; dims = 1))
+    b = (a .- minimum(a; dims=1)) ./ (maximum(a; dims=1) .- minimum(a; dims=1))
     SSE = Float64[]
     K = collect(axes(a, 1))
     for k in K
         md = kmeans_best(permutedims(b), k)
         push!(SSE, md.totalcost)
     end
-    fig = Figure(size = (600, 420))
-    ax = Axis(fig[1, 1]; xlabel = "K", ylabel = "SSE")
+    fig = Figure(size=(600, 420))
+    ax = Axis(fig[1, 1]; xlabel="K", ylabel="SSE")
     lines!(ax, K, SSE)
-    scatter!(ax, K, SSE; marker = :star5, markersize = 12)
+    scatter!(ax, K, SSE; marker=:star5, markersize=12)
     fig
 end
 
@@ -355,17 +369,17 @@ md"""
 # ╔═╡ cbd5f220-f972-11f1-b49b-9557ea373686
 let
     a = readdlm(datapath("11_2.txt"))
-    b = (a .- minimum(a; dims = 1)) ./ (maximum(a; dims = 1) .- minimum(a; dims = 1))
+    b = (a .- minimum(a; dims=1)) ./ (maximum(a; dims=1) .- minimum(a; dims=1))
     S = Float64[]
-    K = collect(2:size(a, 1)-1)
+    K = collect(2:(size(a, 1)-1))
     for k in K
         md = kmeans_best(permutedims(b), k)
-        push!(S, mean(silhouettes(md, permutedims(b); metric = Euclidean())))
+        push!(S, mean(silhouettes(md, permutedims(b); metric=Euclidean())))
     end
-    fig = Figure(size = (600, 420))
-    ax = Axis(fig[1, 1]; xlabel = "K", ylabel = "轮廓系数")
+    fig = Figure(size=(600, 420))
+    ax = Axis(fig[1, 1]; xlabel="K", ylabel="轮廓系数")
     lines!(ax, K, S)
-    scatter!(ax, K, S; marker = :star5, markersize = 12)
+    scatter!(ax, K, S; marker=:star5, markersize=12)
     fig
 end
 
@@ -382,7 +396,7 @@ let
     b = permutedims(a)
     n = size(b, 1)
     r = Float64[]
-    for i in 1:n-1, j in i+1:n
+    for i in 1:(n-1), j in (i+1):n
         v = b[i, j]
         if !ismissing(v) && v != 0
             push!(r, Float64(v))
@@ -408,8 +422,8 @@ let
     x = [Float64(a[i, j]) for i in 17:18, j in 1:5]
     A1 = x0[1:10, :]
     A2 = x0[11:16, :]
-    mu1 = vec(mean(A1, dims = 1))
-    mu2 = vec(mean(A2, dims = 1))
+    mu1 = vec(mean(A1, dims=1))
+    mu2 = vec(mean(A2, dims=1))
     s1 = cov(A1)
     s2 = cov(A2)
     maha(x, mu, s) = sqrt((x - mu)' * inv(s) * (x - mu))
@@ -440,8 +454,8 @@ let
     x = a[11:16, :]
     V = cov(a[1:10, :])
     VI = inv(V)
-    mu1 = vec(mean(a1, dims = 1))
-    mu2 = vec(mean(a2, dims = 1))
+    mu1 = vec(mean(a1, dims=1))
+    mu2 = vec(mean(a2, dims=1))
     k = VI * (mu1 - mu2)
     b = -dot(mu1 + mu2, VI * (mu1 - mu2)) / 2
     val = x * k .+ b
@@ -477,7 +491,7 @@ let
     scores = Float64[]
     for f in 1:2
         te = folds[f]
-        tr = folds[3 - f]
+        tr = folds[3-f]
         md = lda_fit(x0[tr, :], y0[tr])
         push!(scores, mean(md.predict(x0[te, :]) .== y0[te]))
     end

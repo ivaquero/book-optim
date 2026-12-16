@@ -8,7 +8,7 @@ using InteractiveUtils
 md"""
 ## 依赖导入
 
-本例演示偏最小二乘（PLS）回归：读取原始数据矩阵、用 `zscore` 标准化、以交叉验证均方误差选择成分个数，再输出成分得分、载荷以及标准化/原始尺度的回归系数。Python 侧依赖 `scipy.stats.zscore` 与 `sklearn` 的 `PLSRegression`、`cross_val_predict`、`mean_squared_error`。Julia 侧以 `pls_fit` 按 sklearn 的 NIPALS 算法（中心化/标准化、逐个成分提取权向量与得分并收缩 $X、Y$）实现 PLS 回归，以 `cv_mse` 复现 `cross_val_predict`（默认 5 折 `KFold`，不打乱）与 `mean_squared_error`，`CairoMakie` 绘图，`DelimitedFiles` 读数据。
+本例演示偏最小二乘（PLS）回归：以 `pls_fit` 按 sklearn 的 NIPALS 算法（中心化/标准化、逐个成分提取权向量与得分并收缩 $X、Y$）实现 PLS 回归，以 `cv_mse` 复现 `cross_val_predict`（默认 5 折 `KFold`，不打乱）与 `mean_squared_error`，`CairoMakie` 绘图，`DelimitedFiles` 读数据。
 """
 
 # ╔═╡ cbd6dc80-f972-11f1-aa02-096a3a56db7a
@@ -26,31 +26,38 @@ begin
     end
 
     # scipy.stats.zscore(ddof=1)
-    zscore1(X::AbstractMatrix) = (X .- mean(X, dims = 1)) ./ std(X, dims = 1; corrected = true)
+    zscore1(X::AbstractMatrix) = (X .- mean(X, dims=1)) ./ std(X, dims=1; corrected=true)
 
     # sklearn.cross_decomposition.PLSRegression(n_components)（NIPALS，mode="A"，
     # deflation_mode="regression"，scale=true：X、Y 各自中心化并除以样本标准差）
     # 复现其 fit 过程；返回 x_scores/y_scores/x_loadings/y_loadings 等，
     # coef 为标准化尺度下的回归系数矩阵（p×q，即 ŷ = X·coef + 截距，旧版 sklearn 的 coef_ 约定）
-    function pls_fit(X0::AbstractMatrix, Y0::AbstractMatrix, ncomp::Int; scale = true, max_iter = 500, tol = 1e-6)
+    function pls_fit(X0::AbstractMatrix, Y0::AbstractMatrix, ncomp::Int; scale=true, max_iter=500, tol=1e-6)
         n, p = size(X0)
         q = size(Y0, 2)
-        x_mean = vec(mean(X0, dims = 1))
-        y_mean = vec(mean(Y0, dims = 1))
+        x_mean = vec(mean(X0, dims=1))
+        y_mean = vec(mean(Y0, dims=1))
         X = X0 .- x_mean'
         Y = Y0 .- y_mean'
         if scale
-            x_std = vec(std(X, dims = 1; corrected = true)); x_std[x_std .== 0] .= 1.0
-            y_std = vec(std(Y, dims = 1; corrected = true)); y_std[y_std .== 0] .= 1.0
+            x_std = vec(std(X, dims=1; corrected=true))
+            x_std[x_std .== 0] .= 1.0
+            y_std = vec(std(Y, dims=1; corrected=true))
+            y_std[y_std .== 0] .= 1.0
             X = X ./ x_std'
             Y = Y ./ y_std'
         else
-            x_std = ones(p); y_std = ones(q)
+            x_std = ones(p)
+            y_std = ones(q)
         end
-        Xk = copy(X); Yk = copy(Y)
-        Wx = zeros(p, ncomp); Wy = zeros(q, ncomp)
-        Tx = zeros(n, ncomp); Ty = zeros(n, ncomp)
-        Px = zeros(p, ncomp); Py = zeros(q, ncomp)
+        Xk = copy(X)
+        Yk = copy(Y)
+        Wx = zeros(p, ncomp)
+        Wy = zeros(q, ncomp)
+        Tx = zeros(n, ncomp)
+        Ty = zeros(n, ncomp)
+        Px = zeros(p, ncomp)
+        Py = zeros(q, ncomp)
         for k in 1:ncomp
             epsx = eps(Float64)
             for j in 1:q
@@ -66,7 +73,8 @@ begin
             y_score === nothing && error("y residual is constant")
             # 幂法求 XᵀY 的首对奇异向量（sklearn 的 _get_first_singular_vectors_power_method）
             w_old = fill(100.0, p)
-            w = zeros(p); v = zeros(q)
+            w = zeros(p)
+            v = zeros(q)
             for it in 1:max_iter
                 w = (Xk' * y_score) / dot(y_score, y_score)
                 w /= sqrt(dot(w, w)) + epsx
@@ -101,15 +109,15 @@ begin
         y_rotations = Wy * pinv(Py' * Wy)
         coef = ((x_rotations * Py') .* y_std') ./ x_std
         predict = Xn -> (Xn .- x_mean') * coef .+ y_mean'
-        return (; x_scores = Tx, y_scores = Ty, x_loadings = Px, y_loadings = Py,
-                x_weights = Wx, y_weights = Wy, x_rotations, y_rotations,
-                coef, x_mean, y_mean, predict)
+        return (; x_scores=Tx, y_scores=Ty, x_loadings=Px, y_loadings=Py,
+            x_weights=Wx, y_weights=Wy, x_rotations, y_rotations,
+            coef, x_mean, y_mean, predict)
     end
 
     # 对应 cross_val_predict(pls, X, Y) + mean_squared_error(Y, Y_cv)：
     # 默认 KFold(5, shuffle=False)：按样本顺序均分（前 n mod 5 折多 1 个），逐折用训练集拟合、测试集预测，
     # 最后对全部单元格求平方误差均值
-    function cv_mse(X::AbstractMatrix, Y::AbstractMatrix, ncomp::Int; n_splits = 5)
+    function cv_mse(X::AbstractMatrix, Y::AbstractMatrix, ncomp::Int; n_splits=5)
         n = size(X, 1)
         sizes = [div(n, n_splits) + (i <= n % n_splits ? 1 : 0) for i in 1:n_splits]
         ypred = similar(Y, Float64)
@@ -135,7 +143,7 @@ md"""
 # ╔═╡ cbd6dc80-f972-11f1-8341-29784c2018fe
 let
     cjk = isfile("C:/Windows/Fonts/simhei.ttf") ? "C:/Windows/Fonts/simhei.ttf" : "Arial"
-    set_theme!(fontsize = 15, fonts = (; regular = cjk, bold = cjk))
+    set_theme!(fontsize=15, fonts=(; regular=cjk, bold=cjk))
     nothing
 end
 
@@ -151,8 +159,8 @@ md"""
 let
     d0 = readdlm(datapath("13_1.txt"))
     N = size(d0, 1)
-    mu = vec(mean(d0, dims = 1))
-    s = vec(std(d0, dims = 1; corrected = true))
+    mu = vec(mean(d0, dims=1))
+    s = vec(std(d0, dims=1; corrected=true))
     d = zscore1(d0)
     a = d[:, 1:3]
     b = d[:, 4:6]
@@ -175,10 +183,10 @@ let
     println("y 主成分回归 (行)：\n", yzh)
     println("\n------")
     beta2 = md.coef
-    println("（标准化）y 关于 x 回归系数 (列)：\n", round.(beta2, digits = 4))
+    println("（标准化）y 关于 x 回归系数 (列)：\n", round.(beta2, digits=4))
     beta3 = zeros(n + 1, m)
     t0 = vec((mu[1:n] ./ s[1:n])' * beta2)
-    beta3[1, :] = mu[n+1:end] .- t0 .* s[n+1:end]
+    beta3[1, :] = mu[(n+1):end] .- t0 .* s[(n+1):end]
     for i in 1:m
         beta3[2:end, i] = s[n+i] ./ s[1:n] .* beta2[:, i]
     end
@@ -188,17 +196,17 @@ let
 
     # 上：三个因变量上三个自变量的（标准化）回归系数柱状图；下：三个因变量的预测—观测散点图与 y=x 参照线
     x0 = [1, 2, 3]
-    fig = Figure(size = (1100, 760))
-    ax = Axis(fig[1, 1:3]; xticks = (x0 .+ 0.1, ["单杠", "弯曲", "跳高"]))
+    fig = Figure(size=(1100, 760))
+    ax = Axis(fig[1, 1:3]; xticks=(x0 .+ 0.1, ["单杠", "弯曲", "跳高"]))
     for (i, col) in enumerate((RGBf(0.122, 0.467, 0.706), RGBf(1.0, 0.498, 0.055), RGBf(0.173, 0.627, 0.173)))
-        barplot!(ax, x0 .+ (i - 1) * 0.1, beta2[i, :]; width = 0.1, color = col, gap = 0)
+        barplot!(ax, x0 .+ (i - 1) * 0.1, beta2[i, :]; width=0.1, color=col, gap=0)
     end
     b0 = d0[:, 4:6]
-    mb = vec(maximum(b0, dims = 1))
+    mb = vec(maximum(b0, dims=1))
     for (j, mk) in enumerate((:circle, :star5, :pentagon))
-        axs = Axis(fig[2, j]; xlabel = "预测数据", ylabel = "观测数据")
-        scatter!(axs, yh[:, j], d0[:, 3+j]; marker = mk, color = RGBf(0.122, 0.467, 0.706))
-        lines!(axs, [0, mb[j]], [0, mb[j]]; color = RGBf(1.0, 0.498, 0.055))
+        axs = Axis(fig[2, j]; xlabel="预测数据", ylabel="观测数据")
+        scatter!(axs, yh[:, j], d0[:, 3+j]; marker=mk, color=RGBf(0.122, 0.467, 0.706))
+        lines!(axs, [0, mb[j]], [0, mb[j]]; color=RGBf(1.0, 0.498, 0.055))
     end
     fig
 end
@@ -213,8 +221,8 @@ md"""
 # ╔═╡ cbd6dc80-f972-11f1-b6ad-cd7a7289b044
 let
     d0 = readdlm(datapath("13_2.txt"))
-    mu = vec(mean(d0, dims = 1))
-    s = vec(std(d0, dims = 1; corrected = true))
+    mu = vec(mean(d0, dims=1))
+    s = vec(std(d0, dims=1; corrected=true))
     d = zscore1(d0)
     a = d[:, 1:7]
     b = d[:, 8:end]
@@ -228,7 +236,7 @@ let
     println("标准化数据的回归系数 (列)：\n", bcoef)
     b0 = zeros(n + 1, m)
     t0 = vec((mu[1:n] ./ s[1:n])' * bcoef)
-    b0[1, :] = mu[n+1:end] .- t0 .* s[n+1:end]
+    b0[1, :] = mu[(n+1):end] .- t0 .* s[(n+1):end]
     for i in 1:m
         b0[2:end, i] = s[n+i] ./ s[1:n] .* bcoef[:, i]
     end
