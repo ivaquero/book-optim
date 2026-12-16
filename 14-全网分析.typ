@@ -70,12 +70,14 @@ $ L = (1 / [n (n - 1)]) sum_(u ≠ v) d(u, v) $
 
 称特征路径长度或平均最短路径，它刻画「这个网络所代表的世界有多大」：$L$小意味着全局连通良好。
 
-#code(
-  "g = nx.karate_club_graph()
-nx.shortest_path(g, 0, 8)               # [0, 8]
-nx.shortest_path_length(g, 0, 8)        # 1
-nx.average_shortest_path_length(g)      # ≈ 2.41",
-)
+```julia
+using Graphs, GraphBook
+
+g = karate_graph()
+enumerate_paths(dijkstra_shortest_paths(g, 1), 9)    # [1, 9]（对应 0-based 标签 0、8）
+gdistances(g, 1)[9]                                  # 1
+sum(sum(gdistances(g, u)) for u in vertices(g)) / (nv(g) * (nv(g) - 1))   # ≈ 2.41
+```
 
 
 == 直径与半径
@@ -125,19 +127,23 @@ nx.average_shortest_path_length(g)      # ≈ 2.41",
 
 读图提示：左图两类顶点分列两侧，边只跨两侧；右图投影掉事件一侧，行动者之间的边权等于共同参加的事件数——边的粗细差别正是线倍数。
 
-#code(
-  "import itertools
+```julia
+using Graphs
 
-def project(B, top):
-    nbr = {v: set(B[v]) for v in top}
-    g = nx.Graph()
-    g.add_nodes_from(top)
-    for u, v in itertools.combinations(sorted(top), 2):
-        w = len(nbr[u] & nbr[v])
-        if w:
-            g.add_edge(u, v, weight=w)     # 权重 = 线倍数
-    return g",
-)
+# SimpleGraph 不带边属性：线倍数另以字典返回
+function project(B, top)
+    g = SimpleGraph(length(top))          # 投影图顶点按 top 的顺序编号
+    weight = Dict{Tuple{Int, Int}, Int}()
+    for i in 1:length(top), j in i+1:length(top)
+        w = length(intersect(neighbors(B, top[i]), neighbors(B, top[j])))
+        if w > 0
+            add_edge!(g, i, j)
+            weight[(i, j)] = w            # 权重 = 线倍数
+        end
+    end
+    return g, weight
+end
+```
 
 
 投影得到的单模网络通常更稠密、含更多团体，块模型、层次聚类、$k$-core、$m$-slice 等检测内聚子群的技术便可施用——因为诱导网络本质上是由相似性构成的网络。派生网络未必简单：可能出现重边，可用一条带权边代替，权重即这对顶点之间的线数，称为线倍数；线倍数越大，联系越强、越内聚。从双模到单模的推导还有助于发现角色之间的社会关系。
@@ -159,14 +165,13 @@ Lazarsfeld 与 Merton（1954）提出这一概念，它超出只看结构的指�
   caption: [两群顶点，群内连边概率大于群间：颜色构成明显板块，$ρ$为正。],
 )
 
-#code(
-  "g = nx.Graph()
-g.add_nodes_from(range(10), color=0)
-g.add_nodes_from(range(10, 20), color=1)
-g.add_edges_from([(i, j) for i in range(10) for j in range(i + 1, 10)])
-g.add_edges_from([(i, j) for i in range(10, 20) for j in range(i + 1, 20)])
-nx.attribute_assortativity_coefficient(g, \"color\")",
-)
+```julia
+using Graphs, GraphBook
+
+g = blockdiag(complete_graph(10), complete_graph(10))   # 两个 10 人群体，各自完全相连
+color = [v <= 10 ? 0 : 1 for v in 1:20]                 # 属性：前 10 人为 0，后 10 人为 1
+attribute_assortativity(g, color)                       # 同嗜性 ρ = 1.0
+```
 
 
 同嗜性与结构洞是一枚硬币的两面：同质群体内部联系紧密，群体之间若只靠少数边相连，那些边上的顶点便获得了中介位置。
