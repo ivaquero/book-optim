@@ -1,0 +1,74 @@
+name: build
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+env:
+  TYPST_VERSION: v0.15.1
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: julia-actions/setup-julia@v3
+        with:
+          version: "1.13.5"
+
+      - name: Cache Julia depot
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.julia/packages
+            ~/.julia/artifacts
+            ~/.julia/compiled
+            ~/.julia/registries
+          key: julia-${{ runner.os }}-${{ hashFiles('Project.toml', 'Manifest.toml') }}
+          restore-keys: |
+            julia-${{ runner.os }}-
+
+      - name: Instantiate Julia environment
+        run: julia --project=. -e 'using Pkg; Pkg.instantiate(); Pkg.status()'
+
+      - name: Check declared packages load
+        run: |
+          julia --project=. -e '
+            using GraphBook, Graphs, CairoMakie, GraphMakie
+            using MLJ, JuMP, HiGHS, XLSX, DataFrames
+            println("GraphBook ", pkgversion(GraphBook))
+            println("Julia     ", VERSION)'
+
+      - name: Run Julia contract tests
+        run: julia --project=. tests/runtests.jl
+
+  book:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Install CJK fonts
+        run: sudo apt-get update && sudo apt-get install -y fonts-noto-cjk
+
+      - name: Install Typst
+        run: |
+          curl -sL "https://github.com/typst/typst/releases/download/${TYPST_VERSION}/typst-x86_64-unknown-linux-musl.tar.xz" \
+            | tar -xJ
+          sudo install -m 755 typst-x86_64-unknown-linux-musl/typst /usr/local/bin/typst
+          typst --version
+
+      - name: Compile chapters
+        run: |
+          for f in *.typ; do
+            echo "Compiling $f"
+            typst compile --root . "$f" "${f%.typ}.pdf"
+          done
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: pdf
+          path: "*.pdf"
+          if-no-files-found: ignore
