@@ -8,7 +8,7 @@ using InteractiveUtils
 md"""
 ## 依赖导入
 
-本例集合覆盖概率论与数理统计的常用计算：分布的密度/概率、数字特征、描述性统计、QQ 图与直方图、置信区间、假设检验（Z 检验、单样本/双样本 t 检验、卡方拟合优度、K-S 正态性检验）以及单因素/双因素方差分析。Julia 侧统一使用 `Distributions`、`StatsBase`、`HypothesisTests`、`GLM`、`DataFrames` 等包完成对应计算，`CairoMakie` 绘图。
+本例集合覆盖概率论与数理统计的常用计算：分布的密度/概率、数字特征、描述性统计、QQ 图与直方图、置信区间、假设检验（Z 检验、单样本/双样本 t 检验、卡方拟合优度、K-S 正态性检验）以及单因素/双因素方差分析。Julia 侧统一使用 `Distributions`、`HypothesisTests`、`GLM`、`DataFrames` 等包完成对应计算，`CairoMakie` 绘图。
 """
 
 # ╔═╡ cbd4b9a0-f972-11f1-85f7-2b811edf5540
@@ -17,7 +17,7 @@ begin
     using LinearAlgebra, Statistics, Random
     using DelimitedFiles
     using DataFrames
-    using Distributions, StatsBase, HypothesisTests
+    using Distributions, HypothesisTests
     using GLM
     using XLSX
 
@@ -31,8 +31,8 @@ begin
 
     flat(A::AbstractMatrix) = vec(permutedims(A))
 
-    # pandas 的无偏样本偏度
-    function pandas_skew(x)
+    # 无偏样本偏度
+    function pskew(x)
         n = length(x)
         m = mean(x)
         m2 = sum((x .- m) .^ 2) / n
@@ -40,8 +40,8 @@ begin
         return m3 / m2^(3 / 2) * sqrt(n * (n - 1)) / (n - 2)
     end
 
-    # pandas 的无偏超额峰度
-    function pandas_kurt(x)
+    # 无偏超额峰度
+    function pkurt(x)
         n = length(x)
         m = mean(x)
         m2 = sum((x .- m) .^ 2) / n
@@ -50,7 +50,7 @@ begin
         return ((n + 1) * g2 + 6) * (n - 1) / ((n - 2) * (n - 3))
     end
 
-    # 与 numpy.histogram 相同的等宽分桶（区间 [lo, hi]）
+    # 等宽分桶（区间 [lo, hi]）
     function np_hist(x, nbins)
         lo, hi = extrema(x)
         edges = collect(range(lo, hi; length=nbins + 1))
@@ -231,11 +231,11 @@ let
         println(nm, "\t\t", round(v[1], digits=6), "\t", round(v[2], digits=6))
     end
     println("-----\n偏度：")
-    println("\t0\t", round(pandas_skew(cols[1]), digits=6))
-    println("\t1\t", round(pandas_skew(cols[2]), digits=6))
+    println("\t0\t", round(pskew(cols[1]), digits=6))
+    println("\t1\t", round(pskew(cols[2]), digits=6))
     println("-----\n峰度：")
-    println("\t0\t", round(pandas_kurt(cols[1]), digits=6))
-    println("\t1\t", round(pandas_kurt(cols[2]), digits=6))
+    println("\t0\t", round(pkurt(cols[1]), digits=6))
+    println("\t1\t", round(pkurt(cols[2]), digits=6))
     println("-----\n90% 分位数：")
     println("\t0\t", quantile(cols[1], 0.9))
     println("\t1\t", quantile(cols[2], 0.9))
@@ -245,7 +245,7 @@ end
 md"""
 ## 7.7  直方图的两种画法
 
-转置数据后分列绘制两组的 5 桶直方图（等宽分桶与 `numpy.histogram` 一致）并打印第一组的分组计数与分界点；随后用 `df.hist(bins=5)` 的思路演示按列分面直方图（另一种画法）。
+转置数据后分列绘制两组的 5 桶直方图并打印第一组的分组计数与分界点；随后用 `df.hist(bins=5)` 的思路演示按列分面直方图（另一种画法）。
 """
 
 # ╔═╡ cbd4b9a0-f972-11f1-ae3f-552faeb9ade8
@@ -336,7 +336,7 @@ end
 md"""
 ## 7.11  均值的 t 置信区间
 
-读取 `data/9_11.txt` 展平，计算样本均值与标准误 `sem`，用自由度 $n-1$ 的双侧 95% t 分位数构造均值的置信区间并保留 4 位小数。
+读取 `data/9_11.txt` 展平，计算样本均值与标准误 $s/\sqrt{n}$，用自由度 $n-1$ 的双侧 95% t 分位数构造均值的置信区间并保留 4 位小数。
 """
 
 # ╔═╡ cbd4e0b0-f972-11f1-90b8-8db165dd4bcf
@@ -344,7 +344,7 @@ let
     d = flat(readdlm(datapath("9_11.txt")))
     n = length(d)
     xb = mean(d)
-    se = sem(d)
+    se = std(d) / sqrt(n)
     a = 0.05
     ta = quantile(TDist(n - 1), 1 - a / 2)
     L = [xb - se * ta, xb + se * ta]

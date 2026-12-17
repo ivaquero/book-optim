@@ -14,7 +14,7 @@ md"""
 # ╔═╡ cbd30bf0-f972-11f1-ae24-fff94c784667
 begin
     using Graphs
-    using GraphMakie, NetworkLayout
+    using GraphMakie
     using CairoMakie
     using JuMP, HiGHS, SCIP
     using LinearAlgebra, Statistics, Random, DelimitedFiles
@@ -374,7 +374,7 @@ let
     ax1 = Axis(fig[1, 1])
     ax2 = Axis(fig[1, 2])
     # 左图：默认弹簧布局 + 顶点标号 0~7
-    pos1 = spring(g; seed=1)
+    pos1 = GraphMakie.NetworkLayout.spring(g; seed=1)
     graphplot!(ax1, g; pos=pos1, nlabels=string.(0:7), node_color=:steelblue)
     clean_ax!(ax1)
     # 右图：圆形布局，v1~v8，黄色方形节点、蓝色边
@@ -478,7 +478,7 @@ let
     println("列表字典为：\n", Dict(v => sort(collect(keys(adj[v]))) for v in 1:4))
     fig = Figure(size=(480, 420))
     ax = Axis(fig[1, 1])
-    pos = spring(g; seed=1)
+    pos = GraphMakie.NetworkLayout.spring(g; seed=1)
     elabels = [string(W2[(min(src(e), dst(e)), max(src(e), dst(e)))]) for e in edges(g)]
     graphplot!(ax, g; pos=pos, nlabels=string.(1:4), nlabels_fontweight=:bold,
         elabels=elabels, node_color=:steelblue)

@@ -33,6 +33,8 @@ const CHAPTER_INFO = Dict(
     "13-neural-networks" => ("神经网络", "灰色预测 GM(1,1)、马尔可夫链与神经网络/感知器建模。"),
     "14-game-theory" => ("博弈论", "矩阵对策均衡、线性规划求解与连续对策混合平衡。"),
     "15-numerical-methods" => ("数值方法", "Poisson 方程五点差分格式与反应—扩散方程隐式推进。"),
+    "16-random-graphs" => ("随机图", "Erdős–Rényi、Watts–Strogatz 与 Barabási–Albert 模型的生成、度分布、连通性与路径长度实验。"),
+    "17-network-analysis" => ("网络分析", "节点中心度、PageRank、群分析、三元体、块模型、模块性与全网指标的可视化。"),
 )
 
 const PLUTO_HEAD_EXTRA = """

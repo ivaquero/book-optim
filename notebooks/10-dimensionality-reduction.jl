@@ -18,9 +18,6 @@ begin
     using DataFrames
     using XLSX
     using MLJ
-    import MLJMultivariateStatsInterface
-    const PCA = MLJMultivariateStatsInterface.PCA
-    const FactorAnalysis = MLJMultivariateStatsInterface.FactorAnalysis
 
     function datapath(name::AbstractString)
         for base in (pwd(), joinpath(pwd(), ".."), @__DIR__, joinpath(@__DIR__, ".."))
@@ -97,6 +94,10 @@ begin
         return (; loadings=L, components=permutedims(L), psi=r.variance)
     end
 end
+
+# ╔═╡ a2b6ee3d-842c-4500-9986-460df3f40b02
+const PCA = @load PCA pkg=MultivariateStats verbosity=0
+const FactorAnalysis = @load FactorAnalysis pkg=MultivariateStats verbosity=0
 
 # ╔═╡ cbd66750-f972-11f1-86eb-9dfc4aead8e8
 md"""
@@ -320,6 +321,7 @@ end
 # ╔═╡ Cell order:
 # ╟─cbd66750-f972-11f1-a4a3-7dd501e331ec
 # ╠═cbd66750-f972-11f1-8fba-33a75139be61
+# ╠═a2b6ee3d-842c-4500-9986-460df3f40b02
 # ╟─cbd66750-f972-11f1-86eb-9dfc4aead8e8
 # ╠═cbd66750-f972-11f1-a605-0f83383d1dde
 # ╟─cbd66750-f972-11f1-8c4b-8ddc8bd19d4b

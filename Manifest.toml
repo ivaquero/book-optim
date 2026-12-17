@@ -2,7 +2,7 @@
 
 julia_version = "1.13.5"
 manifest_format = "2.1"
-project_hash = "4e56f88f554fc680762f306dedacba926e62272a"
+project_hash = "2ddeb1b1706edfa36ff0874712846251677f323c"
 
 [[deps.ADTypes]]
 deps = ["PrecompileTools"]
@@ -378,13 +378,6 @@ git-tree-sha1 = "47c2237c07bf37534f620515e28cc6cf021e6913"
 registries = "General"
 uuid = "4e9b3aee-d8a1-5a3d-ad8b-7d824db253f0"
 version = "1.0.3+0"
-
-[[deps.CSV]]
-deps = ["CodecZlib", "Dates", "FilePathsBase", "InlineStrings", "Mmap", "Parsers", "PooledArrays", "PrecompileTools", "SentinelArrays", "Tables", "Unicode", "WeakRefStrings", "WorkerUtilities"]
-git-tree-sha1 = "abed1e735dd4152f48c90cf0767e1790e25f332f"
-registries = "General"
-uuid = "336ed68f-0bac-5ca0-87d4-7b16caf5d00b"
-version = "0.10.17"
 
 [[deps.Cairo]]
 deps = ["Cairo_jll", "Colors", "Glib_jll", "Graphics", "Libdl", "Pango_jll"]
@@ -930,10 +923,10 @@ version = "0.25.136"
     Test = "8dfed614-e22c-5e08-85e1-65c5234f0b40"
 
 [[deps.DocStringExtensions]]
-git-tree-sha1 = "7442a5dfe1ebb773c29cc2962a8980f47221d76c"
+git-tree-sha1 = "38ef52f18cbdfa783ec6c25acc23fb1e8525ec16"
 registries = "General"
 uuid = "ffbed154-4ef7-542d-bbb7-c09d3a79fcae"
-version = "0.9.5"
+version = "0.10.2"
 
 [[deps.Downloads]]
 deps = ["ArgTools", "FileWatching", "LibCURL", "NetworkOptions"]
@@ -1407,7 +1400,7 @@ uuid = "828d9ff0-206c-6161-646e-6576656f7244"
 version = "2.4.3"
 
 [[deps.GraphBook]]
-deps = ["CSV", "CairoMakie", "Clustering", "Combinatorics", "DataFrames", "Dierckx", "Distances", "Distributions", "FileIO", "GLM", "GraphMakie", "Graphs", "HiGHS", "HypertextLiteral", "HypothesisTests", "Images", "Interpolations", "Ipopt", "JuMP", "LinearAlgebra", "LsqFit", "MLJ", "MLJClusteringInterface", "MLJFlux", "MLJMultivariateStatsInterface", "MultivariateStats", "NetworkLayout", "Pluto", "PlutoPages", "PlutoSliderServer", "PlutoUI", "Random", "SCIP", "Statistics", "StatsBase", "Test", "XLSX"]
+deps = ["CairoMakie", "Combinatorics", "DataFrames", "Dierckx", "Distributions", "GLM", "GraphMakie", "Graphs", "HiGHS", "HypothesisTests", "Images", "Ipopt", "JuMP", "LinearAlgebra", "LsqFit", "MLJ", "MLJClusteringInterface", "MLJFlux", "MLJMultivariateStatsInterface", "Pluto", "PlutoPages", "PlutoSliderServer", "Random", "SCIP", "Statistics", "Test", "XLSX"]
 path = "."
 uuid = "e5983ea1-8abb-4506-8b9a-f3f5d8811995"
 version = "0.1.0"
@@ -2262,10 +2255,10 @@ version = "1.3.0"
 
 [[deps.LoopVectorization]]
 deps = ["ArrayInterface", "CPUSummary", "CloseOpenIntervals", "DocStringExtensions", "HostCPUFeatures", "IfElse", "LayoutPointers", "LinearAlgebra", "OffsetArrays", "PolyesterWeave", "PrecompileTools", "SIMDTypes", "SLEEFPirates", "Static", "StaticArrayInterface", "ThreadingUtilities", "UnPack", "VectorizationBase"]
-git-tree-sha1 = "601fbca43b01121626e25c084dce417f6bb8a4b3"
+git-tree-sha1 = "3627968da65a48b2c70eef960b8e14d41e875d9b"
 registries = "General"
 uuid = "bdcacae8-1622-11e9-2a5c-532679323890"
-version = "0.12.176"
+version = "0.12.178"
 weakdeps = ["ChainRulesCore", "ForwardDiff", "NNlib", "SpecialFunctions"]
 
     [deps.LoopVectorization.extensions]
@@ -4004,13 +3997,6 @@ registries = "General"
 uuid = "3d5dd08c-fd9d-11e8-17fa-ed2836048c2f"
 version = "0.21.74"
 
-[[deps.WeakRefStrings]]
-deps = ["DataAPI", "InlineStrings", "Parsers"]
-git-tree-sha1 = "0716e01c3b40413de5dedbc9c5c69f27cddfddfc"
-registries = "General"
-uuid = "ea10d353-3f73-51f8-a26c-33c1cb351aa5"
-version = "1.4.3"
-
 [[deps.WebP]]
 deps = ["CEnum", "ColorTypes", "FileIO", "FixedPointNumbers", "ImageCore", "libwebp_jll"]
 git-tree-sha1 = "aa1ca3c47f119fbdae8770c29820e5e6119b83f2"
@@ -4024,12 +4010,6 @@ git-tree-sha1 = "248a7031b3da79a127f14e5dc5f417e26f9f6db7"
 registries = "General"
 uuid = "efce3f68-66dc-5838-9240-27a6d6f5f9b6"
 version = "1.1.0"
-
-[[deps.WorkerUtilities]]
-git-tree-sha1 = "cd1659ba0d57b71a464a29e64dbc67cfe83d54e7"
-registries = "General"
-uuid = "76eceee3-57b5-4d4a-8e66-0e911cebbf60"
-version = "1.6.1"
 
 [[deps.XLSX]]
 deps = ["Colors", "Dates", "OrderedCollections", "Parsers", "PrecompileTools", "Printf", "Random", "Tables", "UUIDs", "Unicode", "XML", "ZipArchives"]

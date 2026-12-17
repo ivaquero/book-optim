@@ -90,6 +90,10 @@ begin
 
 end
 
+# ╔═╡ 33028557-e735-4184-82a6-6f06e2f95d91
+const NeuralNetworkClassifier = @load NeuralNetworkClassifier pkg=MLJFlux verbosity=0
+const NeuralNetworkRegressor = @load NeuralNetworkRegressor pkg=MLJFlux verbosity=0
+
 # ╔═╡ cbd79fd0-f972-11f1-beb4-7f524ad6a134
 md"""
 ## 全局绘图配置
@@ -197,7 +201,7 @@ end
 
 # ╔═╡ cbd79fd0-f972-11f1-911a-67f7f28e8ea0
 md"""
-本节的 (2) 改用特征值法：对 `p'` 作特征分解，取对应特征值 1 的特征向量并归一化（`s = v / sum(v)`）得平稳分布并打印。numpy 的 `eig` 按 LAPACK 输出顺序把 λ=1 放在第 0 列且结果为复数类型；Julia `eigen` 按特征值升序排列，故先按 `argmin(abs.(vals .- 1))` 找到 λ=1 的列再归一化，数值与 `[0.7143, 0.131, 0.1548]` 一致（虚部为 0）。
+本节的 (2) 改用特征值法：对 `p'` 作特征分解，取对应特征值 1 的特征向量并归一化（`s = v / sum(v)`）得平稳分布并打印。
 """
 
 # ╔═╡ cbd79fd0-f972-11f1-8179-07877b883a1c
@@ -265,7 +269,7 @@ end
 md"""
 ## 13.11  MLP 分类器判别样本类别
 
-读取 `data/15_11.txt`，前 10 行为训练样本 x0、其余为待判样本 x。对训练样本逐列取最大值 m1/最小值 m2 做极差标准化，其中第 2 列（x2）为逆向指标单独处理；标号 y0 取 5 个 0、5 个 1。用 MLJ 的 `MLJFlux.NeuralNetworkClassifier`（`MLJFlux.Short(n_hidden=30)`、logistic 激活、Adam 优化、`epochs=5000`）拟合，对待判样本作同样标准化后预测类别、各类别概率与训练集准确率。
+读取 `data/15_11.txt`，前 10 行为训练样本 x0、其余为待判样本 x。对训练样本逐列取最大值 m1/最小值 m2 做极差标准化，其中第 2 列（x2）为逆向指标单独处理；标号 y0 取 5 个 0、5 个 1。用 MLJ 的 `@load` 加载 `MLJFlux.NeuralNetworkClassifier`（`MLJFlux.Short(n_hidden=30)`、logistic 激活、Adam 优化、`epochs=5000`）拟合，对待判样本作同样标准化后预测类别、各类别概率与训练集准确率。
 """
 
 # ╔═╡ cbd79fd0-f972-11f1-bc1a-8d53f1aaca45
@@ -284,7 +288,7 @@ let
     Tx = DataFrame(bx, :auto)
     y = coerce(y0, Multiclass)
     builder = MLJFlux.Short(n_hidden=30, dropout=0.0, σ=x -> 1 / (1 + exp(-x)))
-    model = MLJFlux.NeuralNetworkClassifier(builder=builder, epochs=5000,
+    model = NeuralNetworkClassifier(builder=builder, epochs=5000,
         batch_size=10, rng=MersenneTwister(3))
     md = machine(model, T0, y)
     fit!(md, verbosity=0)
@@ -300,7 +304,7 @@ end
 md"""
 ## 13.12  MLP 回归器预测与拟合曲线
 
-读取 `data/15_12.txt`，前三列为特征 x0、第四列为目标 y0。将 x0 极差标准化并映射到 [-1,1]（`2*(x0-m2)/(m1-m2)-1`）；用 MLJ 的 `MLJFlux.NeuralNetworkRegressor`（`MLJFlux.Short(n_hidden=10, σ=identity)`、Adam 优化、`epochs=5000`）拟合。对新输入 x 作同样标准化后预测并打印；再对已知数据回测得相对误差，最后绘制 1990–2009 年原始数据与预测数据的对比曲线。
+读取 `data/15_12.txt`，前三列为特征 x0、第四列为目标 y0。将 x0 极差标准化并映射到 [-1,1]（`2*(x0-m2)/(m1-m2)-1`）；用 MLJ 的 `@load` 加载 `MLJFlux.NeuralNetworkRegressor`（`MLJFlux.Short(n_hidden=10, σ=identity)`、Adam 优化、`epochs=5000`）拟合。对新输入 x 作同样标准化后预测并打印；再对已知数据回测得相对误差，最后绘制 1990–2009 年原始数据与预测数据的对比曲线。
 """
 
 # ╔═╡ cbd79fd0-f972-11f1-b6fc-6730b9926509
@@ -314,7 +318,7 @@ let
     x = [73.39 3.9635 0.9880; 75.55 4.0975 1.0268]
     bx = 2 .* (x .- m2') ./ (m1' .- m2') .- 1
     builder = MLJFlux.Short(n_hidden=10, dropout=0.0, σ=identity)
-    model = MLJFlux.NeuralNetworkRegressor(builder=builder, epochs=5000, batch_size=20,
+    model = NeuralNetworkRegressor(builder=builder, epochs=5000, batch_size=20,
         optimiser=MLJFlux.Optimisers.Adam(0.2), rng=MersenneTwister(3))
     md = machine(model, DataFrame(bx0, :auto), y0)
     fit!(md, verbosity=0)
@@ -339,6 +343,7 @@ end
 # ╔═╡ Cell order:
 # ╟─cbd79fd0-f972-11f1-bcda-3f8427504a15
 # ╠═cbd79fd0-f972-11f1-899b-35cd4f36bf25
+# ╠═33028557-e735-4184-82a6-6f06e2f95d91
 # ╟─cbd79fd0-f972-11f1-beb4-7f524ad6a134
 # ╠═cbd79fd0-f972-11f1-99b3-f98d425c5094
 # ╟─cbd79fd0-f972-11f1-8273-5732b756c56b

@@ -17,7 +17,7 @@ begin
     using LinearAlgebra, Statistics, Random
     using DelimitedFiles
     using DataFrames
-    using Distributions, StatsBase
+    using Distributions
     using GLM
     using XLSX
 

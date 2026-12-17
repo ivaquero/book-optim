@@ -8,7 +8,7 @@ using InteractiveUtils
 md"""
 ## 依赖导入
 
-本例演示聚类与判别分析：系统聚类、K 均值聚类、用轮廓系数与肘部法则选 K、判别分析。用 `MLJ` 的 `KMeans` 做 K 均值聚类、`BayesianLDA` 做判别分析并以 `StratifiedCV`+`evaluate` 做交叉验证；用 `Clustering` 计算轮廓系数，用 `XLSX`、`DelimitedFiles` 读数据，用 `CairoMakie` 绘图。
+本例演示聚类与判别分析：系统聚类、K 均值聚类、用轮廓系数与肘部法则选 K、判别分析。统一用 `MLJ` 的 `@load` 接口加载 `KMeans` 做 K 均值聚类、`BayesianLDA` 做判别分析，并以 `StratifiedCV`+`evaluate` 做交叉验证；轮廓系数由自定义函数计算，用 `XLSX`、`DelimitedFiles` 读数据，用 `CairoMakie` 绘图。
 """
 
 # ╔═╡ cbd5f220-f972-11f1-b98a-adb201e2d558
@@ -17,12 +17,8 @@ begin
     using LinearAlgebra, Statistics, Random
     using DelimitedFiles
     using DataFrames
-    using Clustering, Distances
     using MLJ
     using XLSX
-    import MLJClusteringInterface, MLJMultivariateStatsInterface
-    const KMeans = MLJClusteringInterface.KMeans
-    const BayesianLDA = MLJMultivariateStatsInterface.BayesianLDA
 
     function datapath(name::AbstractString)
         for base in (pwd(), joinpath(pwd(), ".."), @__DIR__, joinpath(@__DIR__, ".."))
@@ -198,7 +194,28 @@ begin
         end
         return argmin(f -> f.totalcost, fits)
     end
+
+    # 轮廓系数均值：X 每列为一个样本，labels 为对应聚类标签（欧氏距离）
+    function silhouette_mean(labels, X)
+        n = size(X, 2)
+        ks = unique(labels)
+        length(ks) < 2 && return 0.0
+        dist(i, j) = sqrt(sum(abs2, @view(X[:, i]) .- @view(X[:, j])))
+        s = zeros(n)
+        for i in 1:n
+            same = [j for j in 1:n if labels[j] == labels[i] && j != i]
+            a = isempty(same) ? 0.0 : mean(dist(i, j) for j in same)
+            b = minimum(mean(dist(i, j) for j in 1:n if labels[j] == k) for k in ks if k != labels[i])
+            m = max(a, b)
+            s[i] = m == 0 ? 0.0 : (b - a) / m
+        end
+        return mean(s)
+    end
 end
+
+# ╔═╡ f8745d31-8d4d-4d32-9e31-099117cf11e9
+const KMeans = @load KMeans pkg=Clustering verbosity=0
+const BayesianLDA = @load BayesianLDA pkg=MultivariateStats verbosity=0
 
 # ╔═╡ cbd5f220-f972-11f1-a89c-fbe253d8d83f
 md"""
@@ -342,7 +359,7 @@ end
 md"""
 ## 9.7  轮廓系数选择类数
 
-标准化 `data/11_2.txt` 后，对 $K=2..n-1$ 依次用 `KMeans` 聚类，取 `assignments` 作为标签，用 `silhouettes(assignments, permutedims(b))` 计算每个 K 的轮廓系数均值。
+标准化 `data/11_2.txt` 后，对 $K=2..n-1$ 依次用 `KMeans` 聚类，取 `assignments` 作为标签，用自定义 `silhouette_mean` 计算每个 K 的轮廓系数均值。
 """
 
 # ╔═╡ cbd5f220-f972-11f1-b49b-9557ea373686
@@ -353,7 +370,7 @@ let
     K = collect(2:(size(a, 1)-1))
     for k in K
         md = kmeans_best(permutedims(b), k)
-        push!(S, mean(silhouettes(md.assignments, permutedims(b); metric=Euclidean())))
+        push!(S, silhouette_mean(md.assignments, permutedims(b)))
     end
     fig = Figure(size=(600, 420))
     ax = Axis(fig[1, 1]; xlabel="K", ylabel="轮廓系数")
@@ -477,6 +494,7 @@ end
 # ╔═╡ Cell order:
 # ╟─cbd5f220-f972-11f1-af86-0d2f40b38366
 # ╠═cbd5f220-f972-11f1-b98a-adb201e2d558
+# ╠═f8745d31-8d4d-4d32-9e31-099117cf11e9
 # ╟─cbd5f220-f972-11f1-a89c-fbe253d8d83f
 # ╠═cbd5f220-f972-11f1-a110-83db4b4a72ce
 # ╟─cbd5f220-f972-11f1-a963-bbad5e5138b8

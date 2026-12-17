@@ -76,7 +76,7 @@ begin
     # ---------------- 数值积分与差分 ----------------
     trapz(y, x) = sum((y[i] + y[i+1]) / 2 * (x[i+1] - x[i]) for i in firstindex(x):(lastindex(x)-1))
 
-    # 与 numpy.gradient(y, x) 一致的（非均匀）一阶中心差商
+    # （非均匀）一阶中心差商
     function ngradient(y, x)
         n = length(y)
         g = zeros(n)
@@ -93,7 +93,7 @@ begin
         return g
     end
 
-    # 按行展平（等价于 numpy 的 C 顺序 flatten）
+    # 按行展平
     flat(A::AbstractMatrix) = vec(permutedims(A))
 
     # ---------------- 插值工具 ----------------

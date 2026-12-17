@@ -8,7 +8,7 @@ using InteractiveUtils
 md"""
 ## 依赖导入
 
-本 notebook 汇总线性代数与线性规划建模的常用工具：`JuMP` + `HiGHS` 建立并求解线性（整数）规划模型；`LinearAlgebra` 提供矩阵运算与奇异值分解（`svd`）及特征值分解（`eigen`）；`Statistics` 提供相关系数（`cor`）；`DelimitedFiles.readdlm` 读取文本数据，`CSV`/`DataFrames`/`XLSX` 读写表格；`FileIO` + `Images.Gray` 读取图像并转灰度；`CairoMakie` 负责绘图。
+本 notebook 汇总线性代数与线性规划建模的常用工具：`JuMP` + `HiGHS` 建立并求解线性（整数）规划模型；`LinearAlgebra` 提供矩阵运算与奇异值分解（`svd`）及特征值分解（`eigen`）；`Statistics` 提供相关系数（`cor`）；`DelimitedFiles.readdlm` 读取文本数据，`DataFrames`/`XLSX` 处理表格；`Images` 读取图像并转灰度；`CairoMakie` 负责绘图。
 """
 
 # ╔═╡ cbc4b410-f972-11f1-a971-c33a973d3332
@@ -16,9 +16,8 @@ begin
     using JuMP, HiGHS
     using LinearAlgebra, Statistics, DelimitedFiles
     using CairoMakie
-    using FileIO
-    using Images: Gray
-    using DataFrames, CSV, XLSX
+    using Images: load, Gray
+    using DataFrames, XLSX
 
     # 数据文件定位：兼容“从仓库根 julia --project 运行”与“在 Pluto 中打开”两种工作目录
     function datapath(name::AbstractString)
@@ -129,13 +128,13 @@ end
 md"""
 ## 1.5 读取并展示示例数据
 
-用 `CSV.read` 读取 `data/data1_5.csv` 为 `DataFrame`，并在 notebook 末尾直接返回该 DataFrame 以表格形式展示，作为后续线性规划/数据建模示例的输入数据。
+用 `readdlm` 读取 `data/data1_5.csv` 并还原为 `DataFrame`，在 notebook 末尾直接返回该 DataFrame 以表格形式展示，作为后续线性规划/数据建模示例的输入数据。
 """
 
 # ╔═╡ cbc99610-f972-11f1-b69a-7f9ed4df351e
 let
     # 该文件表头 9 列、数据行 10 列：pandas 把首列当行索引、其余 9 列当数据。
-    # CSV.read 会按短表头丢弃末列，故改用 readdlm 读成 10 列，再还原为「标签 + 9 列数据」。
+    # CSV 解析会按短表头丢弃末列，故改用 readdlm 读成 10 列，再还原为「标签 + 9 列数据」。
     raw = readdlm(datapath("data1_5.csv"), ',')
     data15 = DataFrame(raw[2:end, 2:10], ["B1", "B2", "B3", "B4", "B5", "B6", "B7", "B8", "产量"])
     insertcols!(data15, 1, :标签 => raw[2:end, 1])
