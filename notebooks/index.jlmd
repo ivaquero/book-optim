@@ -1,0 +1,29 @@
+---
+title: "优化理论入门 · 交互式笔记本"
+tags: ["track_comp"]
+layout: "md.jlmd"
+---
+
+# 优化理论入门 · 交互式笔记本
+
+《优化理论入门》配套的 Pluto.jl 交互式笔记本，共 17 章。每个条目对应 `notebooks/` 下的一个 `.jl` 文件，可交互运行并静态导出为独立页面。
+
+- [第 1 章 线性规划](./01-linear/)
+- [第 2 章 线性规划专题](./02-linear-programming/)
+- [第 3 章 非线性规划](./03-nonlinear-programming/)
+- [第 4 章 网络优化](./04-network-optimization/)
+- [第 5 章 插值与拟合](./05-interpolation-fitting/)
+- [第 6 章 微分方程](./06-differential-equations/)
+- [第 7 章 概率统计](./07-probability-statistics/)
+- [第 8 章 回归分析](./08-regression-analysis/)
+- [第 9 章 聚类与判别](./09-clustering-discrimination/)
+- [第 10 章 降维与因子分析](./10-dimensionality-reduction/)
+- [第 11 章 偏最小二乘回归](./11-pls-regression/)
+- [第 12 章 综合评价](./12-comprehensive-evaluation/)
+- [第 13 章 神经网络](./13-neural-networks/)
+- [第 14 章 博弈论](./14-game-theory/)
+- [第 15 章 数值方法](./15-numerical-methods/)
+- [第 16 章 随机图](./16-random-graphs/)
+- [第 17 章 网络分析](./17-network-analysis/)
+
+源码与数据：[github.com/ivaquero/book-optim](https://github.com/ivaquero/book-optim)
