@@ -8,15 +8,19 @@ using InteractiveUtils
 md"""
 ## 依赖导入
 
-本例集合演示降维与因子分析
+本例集合演示降维与因子分析：用 MLJ 的 `PCA` 做主成分分析、`FactorAnalysis` 提取公共因子，并保留自定义 `varimax` 旋转函数；数据读写用 `XLSX`、`DelimitedFiles`。
 """
 
 # ╔═╡ cbd66750-f972-11f1-8fba-33a75139be61
 begin
     using LinearAlgebra, Statistics
     using DelimitedFiles
+    using DataFrames
     using XLSX
-    using Ipopt
+    using MLJ
+    import MLJMultivariateStatsInterface
+    const PCA = MLJMultivariateStatsInterface.PCA
+    const FactorAnalysis = MLJMultivariateStatsInterface.FactorAnalysis
 
     function datapath(name::AbstractString)
         for base in (pwd(), joinpath(pwd(), ".."), @__DIR__, joinpath(@__DIR__, ".."))
@@ -29,66 +33,23 @@ begin
     # 按列标准化（除以 n-1 样本标准差）
     zscore1(X::AbstractMatrix) = (X .- mean(X, dims=1)) ./ std(X, dims=1; corrected=true)
 
-    # 中心化后做 SVD，特征值 = S²/(n-1)；按 svd_flip(u_based_decision=False) 使每个主成分
-    # 绝对值最大的分量为正，components 的每行是一个主成分
+    # 用 MLJ 的 PCA 拟合（中心化 + 协方差分解，variance_ratio=1.0 保留全部主成分）；
+    # components 每行是一个主成分，按 svd_flip 约定使绝对值最大的分量为正
     function pca_fit(X::AbstractMatrix)
-        n = size(X, 1)
-        Xc = X .- mean(X, dims=1)
-        F = svd(Xc)
-        U, S, Vt = F.U, F.S, F.Vt
-        for i in axes(Vt, 1)
-            j = argmax(abs.(Vt[i, :]))
-            if Vt[i, j] < 0
-                U[:, i] .*= -1
-                Vt[i, :] .*= -1
-            end
+        md = machine(PCA(maxoutdim=size(X, 2), variance_ratio=1.0), DataFrame(X, :auto))
+        fit!(md, verbosity=0)
+        r = report(md)
+        comps = permutedims(fitted_params(md).projection)   # p×k 特征向量（主成分系数）
+        for i in axes(comps, 1)
+            j = argmax(abs.(comps[i, :]))
+            comps[i, :] .*= sign(comps[i, j])
         end
-        ev = S .^ 2 ./ (n - 1)
-        return (; components=Vt, explained_variance=ev, explained_variance_ratio=ev ./ sum(ev))
+        ev = r.principalvars
+        return (; components=comps, explained_variance=ev, explained_variance_ratio=ev ./ r.tvar)
     end
 
-    # ---------------- 因子分析：minres 提取 + varimax 旋转 ----------------
-    # 目标函数：相关阵对角元换成 1 - psi 后，前 nf 个特征对重构载荷 L，残差平方和 ||C - LLᵀ||²_F
-    function uls_objective(psi::AbstractVector, corr::AbstractMatrix, nf::Int)
-        C = copy(corr)
-        p = length(psi)
-        for i in 1:p
-            C[i, i] = 1 - psi[i]
-        end
-        F = eigen(Symmetric(C))
-        vals = max.(F.values[(p-nf+1):p], eps(Float64) * 100)
-        V = F.vectors[:, (p-nf+1):p]
-        L = V * Diagonal(sqrt.(vals))
-        return sum(abs2, C .- L * L')
-    end
-
-    # 盒约束最小化：Ipopt（limited-memory 拟牛顿，梯度用中心差分
-    function minimize_box(f, x0::Vector{Float64}, lb::Vector{Float64}, ub::Vector{Float64})
-        n = length(x0)
-        grad! = function (x, g)
-            h = 1e-6
-            for i in 1:n
-                xp = copy(x)
-                xm = copy(x)
-                xp[i] += h
-                xm[i] -= h
-                g[i] = (f(xp) - f(xm)) / (2h)
-            end
-            return nothing
-        end
-        prob = Ipopt.CreateIpoptProblem(n, lb, ub, 0, Float64[], Float64[],
-            0, 0, f, (x, g) -> nothing, grad!,
-            (x, rows, cols, values) -> nothing, nothing)
-        Ipopt.AddIpoptIntOption(prob, "print_level", 0)
-        Ipopt.AddIpoptStrOption(prob, "sb", "yes")
-        Ipopt.AddIpoptStrOption(prob, "hessian_approximation", "limited-memory")
-        Ipopt.AddIpoptIntOption(prob, "max_iter", 1000)
-        Ipopt.AddIpoptNumOption(prob, "tol", 1e-9)
-        Ipopt.IpoptSolve(prob)
-        return prob.x, prob.obj_val, prob.status
-    end
-
-    # varimax 正交旋转：Kaiser 归一化、power=4、max_iter=500、tol=1e-5，与 factor_analyzer.Rotator._varimax 一致
+    # ---------------- 因子分析：MLJ 的 FactorAnalysis + varimax 旋转 ----------------
+    # varimax 正交旋转：Kaiser 归一化、power=4、max_iter=500、tol=1e-5
     function varimax(loadings::AbstractMatrix; normalize=true, max_iter=500, tol=1e-5)
         X = copy(loadings)
         nr, nc = size(X)
@@ -119,29 +80,21 @@ begin
         return Xr
     end
 
-    # 对应 FactorAnalyzer(nf, rotation="varimax", method="minres")：
-    # 以 SMC（1 - 1/(R⁻¹)_ii）为初值 → Ipopt 极小化 ULS 目标 → 归一化求载荷 → varimax 旋转
-    # → 列符号对齐（列和为正）→ 按因子方差降序重排。components 为载荷的转置（因子×变量）。
-    function fa_fit(X::AbstractMatrix, nf::Int; rotation="varimax", bounds=(0.005, 1.0))
-        p = size(X, 2)
-        corr = Matrix{Float64}(cor(X))
-        smc = 1 .- 1 ./ diag(inv(corr))
-        psi, obj, status = minimize_box(psi -> uls_objective(psi, corr, nf),
-            vec(1 .- smc), fill(bounds[1], p), fill(bounds[2], p))
-        C = copy(corr)
-        for i in 1:p
-            C[i, i] = 1 - psi[i]
-        end
-        F = eigen(Symmetric(C))
-        vals = max.(F.values[(p-nf+1):p], 0.0)
-        L = F.vectors[:, (p-nf+1):p] * Diagonal(sqrt.(vals))
+    # 用 MLJ 的 FactorAnalysis（method=:cm）提取 nf 个因子并取载荷；
+    # 可选 varimax 旋转 → 列符号对齐（列和为正）→ 按因子方差降序重排。
+    # components 为载荷的转置（因子×变量）。
+    function fa_fit(X::AbstractMatrix, nf::Int; rotation="varimax")
+        md = machine(FactorAnalysis(method=:cm, maxoutdim=nf), DataFrame(X, :auto))
+        fit!(md, verbosity=0)
+        r = report(md)
+        L = Matrix(r.loadings)
         rotation == "varimax" && (L = varimax(L))
-        for j in 1:nf
+        for j in axes(L, 2)
             sum(L[:, j]) < 0 && (L[:, j] .*= -1)
         end
         ord = sortperm(vec(sum(abs2, L, dims=1)), rev=true)
         L = L[:, ord]
-        return (; loadings=L, components=L', psi, obj, status)
+        return (; loadings=L, components=permutedims(L), psi=r.variance)
     end
 end
 

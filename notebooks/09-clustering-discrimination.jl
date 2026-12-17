@@ -8,7 +8,7 @@ using InteractiveUtils
 md"""
 ## 依赖导入
 
-本例演示聚类与判别分析：系统聚类、K 均值聚类、用轮廓系数与肘部法则选 K、判别分析。用 `Clustering` 做 K 均值与轮廓系数，用 `XLSX`、`DelimitedFiles` 读数据，用 `CairoMakie` 绘图。
+本例演示聚类与判别分析：系统聚类、K 均值聚类、用轮廓系数与肘部法则选 K、判别分析。用 `MLJ` 的 `KMeans` 做 K 均值聚类、`BayesianLDA` 做判别分析并以 `StratifiedCV`+`evaluate` 做交叉验证；用 `Clustering` 计算轮廓系数，用 `XLSX`、`DelimitedFiles` 读数据，用 `CairoMakie` 绘图。
 """
 
 # ╔═╡ cbd5f220-f972-11f1-b98a-adb201e2d558
@@ -18,7 +18,11 @@ begin
     using DelimitedFiles
     using DataFrames
     using Clustering, Distances
+    using MLJ
     using XLSX
+    import MLJClusteringInterface, MLJMultivariateStatsInterface
+    const KMeans = MLJClusteringInterface.KMeans
+    const BayesianLDA = MLJMultivariateStatsInterface.BayesianLDA
 
     function datapath(name::AbstractString)
         for base in (pwd(), joinpath(pwd(), ".."), @__DIR__, joinpath(@__DIR__, ".."))
@@ -174,48 +178,25 @@ begin
         return fig
     end
 
-    # KMeans：k-means++ 初始化，重复 nstart 次取组内平方和（totalcost）最小者
-    # X 为 d×n 矩阵（每列一个样本），与 Clustering.kmeans 的输入约定一致
+    # 用 MLJ 的 KMeans 重复 nstart 次（每次换随机种子），返回组内平方和（totalcost）最小者
+    # X 为 d×n 矩阵（每列一个样本）；返回值保留 assignments / centers / totalcost 字段
     function kmeans_best(X, k; nstart=20, seed=1)
-        rng = MersenneTwister(seed)
-        best = nothing
-        for s in 1:nstart
-            r = kmeans(X, k; init=:kmpp, maxiter=100, rng=rng, tol=1e-8)
-            if best === nothing || r.totalcost < best.totalcost
-                best = r
-            end
+        if k == 1
+            c = mean(X, dims=2)
+            return (md=nothing, assignments=ones(Int, size(X, 2)), centers=c,
+                totalcost=sum(abs2, X .- c))
         end
-        return best
-    end
-
-    # 线性判别分析（二分类）
-    function lda_fit(X, y)
-        cls = sort(unique(y))
-        length(cls) == 2 || error("仅支持二分类")
-        i0 = findall(==(cls[1]), y)
-        i1 = findall(==(cls[2]), y)
-        X0 = X[i0, :]
-        X1 = X[i1, :]
-        n0, n1 = length(i0), length(i1)
-        m0 = vec(mean(X0, dims=1))
-        m1 = vec(mean(X1, dims=1))
-        S = (n0 * cov(X0; corrected=false) + n1 * cov(X1; corrected=false)) / (n0 + n1)
-        coef = vec(inv(S) * (m1 - m0))
-        intercept = -0.5 * dot(m0 + m1, coef) + log(n1 / n0)
-        predict = Xn -> (score=Xn * coef .+ intercept; [s > 0 ? cls[2] : cls[1] for s in score])
-        return (; coef, intercept, cls, predict)
-    end
-
-    # StratifiedKFold(2)（不打乱）：每类样本按出现顺序前半入第 1 折、后半入第 2 折
-    function stratified_kfold2(y)
-        folds = [Int[] for _ in 1:2]
-        for c in sort(unique(y))
-            idx = findall(==(c), y)
-            h = length(idx) ÷ 2
-            append!(folds[1], idx[1:h])
-            append!(folds[2], idx[(h+1):end])
+        T = DataFrame(X', :auto)   # MLJ 要求 样本×特征 的表
+        fits = map(1:nstart) do s
+            Random.seed!(seed + s - 1)
+            md = machine(KMeans(k=k), T)
+            fit!(md, verbosity=0)
+            a = report(md).assignments
+            c = fitted_params(md).centers
+            cost = sum(i -> sum(abs2, X[:, i] .- c[:, a[i]]), axes(X, 2))
+            (md=md, assignments=a, centers=c, totalcost=cost)
         end
-        return folds
+        return argmin(f -> f.totalcost, fits)
     end
 end
 
@@ -305,7 +286,7 @@ end
 md"""
 ## 9.4  K 均值聚类（二维点集）
 
-对二维点集 $\{(1,3),(1.5,3.2),(1.3,2.8),(3,1)\}$ 用 `KMeans(2).fit(a)` 构建并求解 2 类聚类模型，提取各样本的聚类标签 `labels_` 与聚类中心 `cluster_centers_`（每一行是一个聚类中心）并打印。
+对二维点集 $\{(1,3),(1.5,3.2),(1.3,2.8),(3,1)\}$ 用 `MLJ` 的 `KMeans(k=2)` 构建并求解 2 类聚类模型（`kmeans_best` 多次重启取组内平方和最小者），取 `report` 中的聚类标签 `assignments` 与 `fitted_params` 中的聚类中心 `centers`（每列一个中心，转置后每行一个中心）并打印。
 """
 
 # ╔═╡ cbd5f220-f972-11f1-b084-8db1cd9028d9
@@ -321,7 +302,7 @@ end
 md"""
 ## 9.5  K 均值聚类（一维数据）
 
-将一维数据 $\{2,3,3.5,7,9\}$ 转为列向量后用 `KMeans(2).fit(a)` 构造并求解 2 类聚类，打印聚类标签与聚类中心（每行一个中心），与 9.1 的系统聚类结果相互对照。
+将一维数据 $\{2,3,3.5,7,9\}$ 转为列向量后用 `MLJ` 的 `KMeans(k=2)` 构造并求解 2 类聚类，打印聚类标签与聚类中心（每行一个中心），与 9.1 的系统聚类结果相互对照。
 """
 
 # ╔═╡ cbd5f220-f972-11f1-a2e3-4f30b2c53595
@@ -337,7 +318,7 @@ end
 md"""
 ## 9.6  肘部法则（SSE 随类数 K 变化）
 
-读取并标准化 `data/11_2.txt`，对类数 $K=1..n$ 依次做 `KMeans(K).fit(b)`，记录每个模型的惯性（组内平方和 `inertia_`，即 `Clustering.kmeans` 的 `totalcost`）到 SSE，再绘制 SSE-K 折线（星号标记），用“肘部”位置判断合适的聚类数。
+读取并标准化 `data/11_2.txt`，对类数 $K=1..n$ 依次用 MLJ 的 `KMeans` 拟合，记录每个模型的组内平方和（`kmeans_best` 返回的 `totalcost`）到 SSE，再绘制 SSE-K 折线（星号标记），用“肘部”位置判断合适的聚类数。
 """
 
 # ╔═╡ cbd5f220-f972-11f1-af39-85a19adf018c
@@ -361,7 +342,7 @@ end
 md"""
 ## 9.7  轮廓系数选择类数
 
-标准化 `data/11_2.txt` 后，对 $K=2..n-1$ 依次做 KMeans 并取标签，计算每个 K 的轮廓系数。
+标准化 `data/11_2.txt` 后，对 $K=2..n-1$ 依次用 `KMeans` 聚类，取 `assignments` 作为标签，用 `silhouettes(assignments, permutedims(b))` 计算每个 K 的轮廓系数均值。
 """
 
 # ╔═╡ cbd5f220-f972-11f1-b49b-9557ea373686
@@ -372,7 +353,7 @@ let
     K = collect(2:(size(a, 1)-1))
     for k in K
         md = kmeans_best(permutedims(b), k)
-        push!(S, mean(silhouettes(md, permutedims(b); metric=Euclidean())))
+        push!(S, mean(silhouettes(md.assignments, permutedims(b); metric=Euclidean())))
     end
     fig = Figure(size=(600, 420))
     ax = Axis(fig[1, 1]; xlabel="K", ylabel="轮廓系数")
@@ -438,6 +419,8 @@ end
 # ╔═╡ cbd5f220-f972-11f1-bead-9d220a30fe61
 md"""
 ## 9.11  两总体线性判别（Fisher/LDA）
+
+按 Fisher 方法由合并协方差逆矩阵直接求判别方向 $k$ 与阈值 $b$，并对 6 个待判样本分类；再用 MLJ 的 `BayesianLDA` 拟合同一数据，比较其 `projection_matrix` 与直接解的判别方向（两者只差一个比例常数 $c$），并给出库函数预测与已知样本误判率。
 """
 
 # ╔═╡ cbd5f220-f972-11f1-bc84-9b64f4a95860
@@ -456,24 +439,27 @@ let
     println("判别函数的值：", val)
     d = Dict(0 => "B", 1 => "A")
     println("直接计算结果：", [d[Int(e > 0)] for e in val])
-    y0 = vcat(ones(5), zeros(5))
-    md = lda_fit(a[1:10, :], y0)
-    k2 = md.coef
-    b2 = md.intercept
-    c = b2 / b
-    check = k .* c
-    println("库函数结果：  ", [d[Int(e)] for e in md.predict(x)])
+
+    T = DataFrame(a[1:10, :], :auto)
+    Tx = DataFrame(x, :auto)
+    y = coerce(vcat(fill("A", 5), fill("B", 5)), Multiclass)
+    md = machine(BayesianLDA(), T, y)
+    fit!(md, verbosity=0)
+    k2 = vec(fitted_params(md).projection_matrix)
+    c = k2[1] / k[1]          # MLJ 的投影方向与直接解 k 只差一个比例常数
+    b2 = c * b
+    println("库函数结果：  ", String.(mode.(predict(md, Tx))))
     println("k=", k, ",b=", b)
     println("k2=", k2, ",b2=", b2)
     println("比例 c=", c)
-    println("已知样本误判率为：", 1 - mean(md.predict(a[1:10, :]) .== y0))
+    println("已知样本误判率为：", 1 - mean(mode.(predict(md, T)) .== y))
 end
 
 # ╔═╡ cbd5f220-f972-11f1-8d32-e377e7447090
 md"""
 ## 9.12  判别分析的交叉验证
 
-读取 `data/11_10.xlsx` 已知样本的特征 $x_0$ 与类别 $y_0$，用 `LinearDiscriminantAnalysis` 配合 `cross_val_score(md, x0, y0, cv=2)` 做 2 折分层交叉验证，输出各折的准确率以评估判别模型的泛化能力。Julia 侧按 `StratifiedKFold(2)`（不打乱）的分折规则：每类样本按出现顺序前半入第 1 折、后半入第 2 折；每折用 `lda_fit` 在训练集上拟合、测试集上计算准确率。
+读取 `data/11_10.xlsx` 已知样本的特征 $x_0$ 与类别 $y_0$，用 MLJ 的 `StratifiedCV(nfolds=2, shuffle=false)` 做 2 折分层交叉验证，配合 `evaluate(BayesianLDA(), ...; measure=accuracy)` 输出各折准确率（`res.per_fold`）以评估判别模型的泛化能力。
 """
 
 # ╔═╡ cbd5f220-f972-11f1-b0ac-55d32116ca96
@@ -481,15 +467,11 @@ let
     a = XLSX.readxlsx(datapath("11_10.xlsx"))[1][:]
     x0 = [Float64(a[i, j]) for i in 1:16, j in 1:5]
     y0 = [Float64(a[i, 6]) for i in 1:16]
-    folds = stratified_kfold2(y0)
-    scores = Float64[]
-    for f in 1:2
-        te = folds[f]
-        tr = folds[3-f]
-        md = lda_fit(x0[tr, :], y0[tr])
-        push!(scores, mean(md.predict(x0[te, :]) .== y0[te]))
-    end
-    println(scores)
+    T = DataFrame(x0, :auto)
+    y = coerce(y0, Multiclass)
+    res = MLJ.evaluate(BayesianLDA(), T, y;
+        resampling=StratifiedCV(nfolds=2, shuffle=false), measure=accuracy, verbosity=0)
+    println(only(res.per_fold))
 end
 
 # ╔═╡ Cell order:

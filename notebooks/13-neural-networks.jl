@@ -8,7 +8,7 @@ using InteractiveUtils
 md"""
 ## 依赖导入
 
-本 notebook 涉及灰色预测 GM(1,1)、马尔可夫链平稳分布与状态转移、转移频数统计，以及神经网络与感知器建模。
+本 notebook 涉及灰色预测 GM(1,1)、马尔可夫链平稳分布与状态转移、转移频数统计，以及神经网络与感知器建模。神经网络用 MLJ 的 MLJFlux 接口（`NeuralNetworkClassifier`/`NeuralNetworkRegressor`）拟合，感知器保留自定义算法。
 """
 
 # ╔═╡ cbd79fd0-f972-11f1-899b-35cd4f36bf25
@@ -16,8 +16,10 @@ begin
     using CairoMakie
     using LinearAlgebra, Statistics
     using DelimitedFiles
-    using Ipopt
+    using DataFrames
     using Random
+    using MLJ
+    import MLJFlux
 
     function datapath(name::AbstractString)
         for base in (pwd(), joinpath(pwd(), ".."), @__DIR__, joinpath(@__DIR__, ".."))
@@ -86,80 +88,6 @@ begin
         return perms
     end
 
-    # 单隐层 MLP，用 Ipopt 的拟牛顿法迭代求解。
-    function mlp_train(X, y, h; task=:cls, act=:logistic, alpha=1e-4, seed=3,
-        maxiter=1000, fscale=1.0, tol=1e-8)
-        n, d = size(X)
-        yv = vec(y)
-        rng = MersenneTwister(seed)
-        factor = act == :logistic ? 2.0 : 6.0
-        b1b = sqrt(factor / (d + h))
-        b2b = sqrt(factor / (h + 1))
-        W1 = (2 .* rand(rng, d, h) .- 1) .* b1b
-        b1 = (2 .* rand(rng, h) .- 1) .* b1b
-        W2 = (2 .* rand(rng, h, 1) .- 1) .* b2b
-        b2 = (2 .* rand(rng, 1) .- 1) .* b2b
-        nw1 = d * h
-        nw2 = h
-        θ0 = vcat(vec(W1), b1, vec(W2), b2)
-        nθ = length(θ0)
-
-        function unpack(θ)
-            W1 = reshape(θ[1:nw1], d, h)
-            b1 = view(θ, (nw1+1):(nw1+h))
-            W2 = reshape(view(θ, (nw1+h+1):(nw1+h+nw2)), h, 1)
-            b2 = θ[end]
-            return W1, b1, W2, b2
-        end
-
-        log1pexp(z) = z > 0 ? z + log1p(exp(-z)) : log1p(exp(z))
-
-        function fg(θ)
-            W1, b1, W2, b2 = unpack(θ)
-            Z1 = X * W1 .+ b1'
-            A1 = act == :logistic ? 1 ./ (1 .+ exp.(-Z1)) : Z1
-            z2 = vec(A1 * W2 .+ b2')
-            reg = 0.5 * alpha / n * (sum(abs2, W1) + sum(abs2, W2))
-            if task == :cls
-                p = 1 ./ (1 .+ exp.(-z2))
-                loss = mean(log1pexp.(z2) .- yv .* z2) + reg
-                dZ2 = reshape((p .- yv) ./ n, n, 1)
-            else
-                loss = 0.5 * mean((z2 .- yv) .^ 2) + reg
-                dZ2 = reshape((z2 .- yv) ./ n, n, 1)
-            end
-            dW2 = A1' * dZ2 .+ (alpha / n) .* W2
-            db2 = vec(sum(dZ2, dims=1))
-            dA1 = dZ2 * W2'
-            dZ1 = act == :logistic ? dA1 .* (A1 .* (1 .- A1)) : dA1
-            dW1 = X' * dZ1 .+ (alpha / n) .* W1
-            db1 = vec(sum(dZ1, dims=1))
-            g = vcat(vec(dW1), db1, vec(dW2), db2)
-            return loss / fscale, g ./ fscale
-        end
-
-        prob = Ipopt.CreateIpoptProblem(nθ, fill(-1e19, nθ), fill(1e19, nθ), 0,
-            Float64[], Float64[], 0, 0,
-            θ -> fg(θ)[1], (θ, g) -> nothing,
-            (θ, g) -> (g.=fg(θ)[2]; nothing),
-            (θ, r, c, v) -> nothing, nothing)
-        Ipopt.AddIpoptIntOption(prob, "print_level", 0)
-        Ipopt.AddIpoptStrOption(prob, "sb", "yes")
-        Ipopt.AddIpoptStrOption(prob, "hessian_approximation", "limited-memory")
-        Ipopt.AddIpoptIntOption(prob, "limited_memory_max_history", 10)
-        Ipopt.AddIpoptIntOption(prob, "max_iter", maxiter)
-        Ipopt.AddIpoptNumOption(prob, "tol", tol)
-        prob.x .= θ0
-        status = Ipopt.IpoptSolve(prob)
-        W1, b1, W2, b2 = unpack(copy(prob.x))
-        predict = function (Xnew)
-            Z1 = Xnew * W1 .+ b1'
-            A1 = act == :logistic ? 1 ./ (1 .+ exp.(-Z1)) : Z1
-            z2 = vec(A1 * W2 .+ b2')
-            return task == :cls ? 1 ./ (1 .+ exp.(-z2)) : z2
-        end
-        return (; loss=prob.obj_val * fscale, status, predict)
-    end
 end
 
 # ╔═╡ cbd79fd0-f972-11f1-beb4-7f524ad6a134
@@ -337,7 +265,7 @@ end
 md"""
 ## 13.11  MLP 分类器判别样本类别
 
-读取 `data/15_11.txt`，前 10 行为训练样本 x0、其余为待判样本 x。对训练样本逐列取最大值 m1/最小值 m2 做极差标准化，其中第 2 列（x2）为逆向指标单独处理；标号 y0 取 5 个 0、5 个 1。用 `MLPClassifier(solver="lbfgs", activation="logistic", hidden_layer_sizes=30)` 拟合，对待判样本作同样标准化后预测类别、各类别概率与训练集准确率。
+读取 `data/15_11.txt`，前 10 行为训练样本 x0、其余为待判样本 x。对训练样本逐列取最大值 m1/最小值 m2 做极差标准化，其中第 2 列（x2）为逆向指标单独处理；标号 y0 取 5 个 0、5 个 1。用 MLJ 的 `MLJFlux.NeuralNetworkClassifier`（`MLJFlux.Short(n_hidden=30)`、logistic 激活、Adam 优化、`epochs=5000`）拟合，对待判样本作同样标准化后预测类别、各类别概率与训练集准确率。
 """
 
 # ╔═╡ cbd79fd0-f972-11f1-bc1a-8d53f1aaca45
@@ -350,22 +278,29 @@ let
     bx0 = (x0 .- m2') ./ (m1' .- m2')
     bx0[:, 2] = (m1[2] .- x0[:, 2]) ./ (m1[2] - m2[2])
     y0 = vcat(zeros(5), ones(5))
-    md = mlp_train(bx0, y0, 30; task=:cls, act=:logistic, seed=3, fscale=1000.0)
     bx = (x .- m2') ./ (m1' .- m2')
     bx[:, 2] = (m1[2] .- x[:, 2]) ./ (m1[2] - m2[2])
-    p1 = md.predict(bx)
+    T0 = DataFrame(bx0, :auto)
+    Tx = DataFrame(bx, :auto)
+    y = coerce(y0, Multiclass)
+    builder = MLJFlux.Short(n_hidden=30, dropout=0.0, σ=x -> 1 / (1 + exp(-x)))
+    model = MLJFlux.NeuralNetworkClassifier(builder=builder, epochs=5000,
+        batch_size=10, rng=MersenneTwister(3))
+    md = machine(model, T0, y)
+    fit!(md, verbosity=0)
+    p1 = pdf.(predict(md, Tx), levels(y)[2])
     yh = Int.(p1 .> 0.5)
     prob = hcat(1 .- p1, p1)
     println("待判样本类别：,", yh)
     println("属于各个类别的概率：\n", prob)
-    println("训练样本的测试准确度：", mean((md.predict(bx0) .> 0.5) .== y0))
+    println("训练样本的测试准确度：", mean(mode.(predict(md, T0)) .== y))
 end
 
 # ╔═╡ cbd79fd0-f972-11f1-9cde-5fad3478a4e2
 md"""
 ## 13.12  MLP 回归器预测与拟合曲线
 
-读取 `data/15_12.txt`，前三列为特征 x0、第四列为目标 y0。将 x0 极差标准化并映射到 [-1,1]（`2*(x0-m2)/(m1-m2)-1`）；用 `MLPRegressor(solver="lbfgs", activation="identity", hidden_layer_sizes=10)` 拟合。对新输入 x 作同样标准化后预测并打印；再对已知数据回测得相对误差，最后绘制 1990–2009 年原始数据与预测数据的对比曲线。
+读取 `data/15_12.txt`，前三列为特征 x0、第四列为目标 y0。将 x0 极差标准化并映射到 [-1,1]（`2*(x0-m2)/(m1-m2)-1`）；用 MLJ 的 `MLJFlux.NeuralNetworkRegressor`（`MLJFlux.Short(n_hidden=10, σ=identity)`、Adam 优化、`epochs=5000`）拟合。对新输入 x 作同样标准化后预测并打印；再对已知数据回测得相对误差，最后绘制 1990–2009 年原始数据与预测数据的对比曲线。
 """
 
 # ╔═╡ cbd79fd0-f972-11f1-b6fc-6730b9926509
@@ -376,13 +311,17 @@ let
     m1 = vec(maximum(x0, dims=1))
     m2 = vec(minimum(x0, dims=1))
     bx0 = 2 .* (x0 .- m2') ./ (m1' .- m2') .- 1
-    md = mlp_train(bx0, y0, 10; task=:reg, act=:identity, seed=3, fscale=1e6)
     x = [73.39 3.9635 0.9880; 75.55 4.0975 1.0268]
     bx = 2 .* (x .- m2') ./ (m1' .- m2') .- 1
-    yh = md.predict(bx)
-    println("预测值为：,", round.(yh, digits=4))
-    yh0 = md.predict(bx0)
-    delta = abs.(yh0 .- y0) ./ y0 .* 100
+    builder = MLJFlux.Short(n_hidden=10, dropout=0.0, σ=identity)
+    model = MLJFlux.NeuralNetworkRegressor(builder=builder, epochs=5000, batch_size=20,
+        optimiser=MLJFlux.Optimisers.Adam(0.2), rng=MersenneTwister(3))
+    md = machine(model, DataFrame(bx0, :auto), y0)
+    fit!(md, verbosity=0)
+    yh = predict(md, DataFrame(bx, :auto))
+    println("预测值为：,", round.(Float64.(yh), digits=4))
+    yh0 = predict(md, DataFrame(bx0, :auto))
+    delta = abs.(Float64.(yh0) .- y0) ./ y0 .* 100
     println("已知数据预测的相对误差：", round.(delta, digits=4))
     t = collect(1990:2009)
     fig = Figure(size=(800, 480))
