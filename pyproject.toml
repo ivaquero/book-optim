@@ -1,0 +1,94 @@
+[project]
+name = "book-optim"
+version = "0.1.0"
+requires-python = ">=3.12"
+dependencies = [
+  "cvxpy>=1.10.0",
+  "factor-analyzer>=0.5.1",
+  "loro<1.19",
+  "marimo>=0.25,<0.26",
+  "marimo-book>=0.1.13,<0.2",
+  "matplotlib>=3.11.2",
+  "networkx>=3.7",
+  "numpy>=2.5.5",
+  "pandas>=3.1.2",
+  "pillow>=13.0.0",
+  "scikit-learn>=1.10.0",
+  "scipy>=1.18.1",
+  "statsmodels>=0.15.0",
+  "sympy>=1.14.0",
+]
+
+[tool.ruff]
+extend-include = ["*.ipynb"]
+fix = true
+target-version = "py314"
+line-length = 88
+
+[tool.ruff.format]
+# Enable reformatting of code snippets in docstrings
+docstring-code-format = true
+# Format all docstring code snippets with a line length of 60
+docstring-code-line-length = 60
+# Use `\n` line endings for all files
+line-ending = "lf"
+
+skip-magic-trailing-comma = true
+
+[tool.ruff.lint]
+extend-select = [
+  "E",  # pycodestyle errors
+  "W",  # pycodestyle warnings
+  "F",  # pyflakes
+  "B",  # flake8-bugbear
+  "C4",  # flake8-comprehensions
+  "EM",  # flake8-errmsg
+  "FA",  # flake8-future-annotations
+  "G",  # flake8-logging-format
+  "INT",  # flake8-gettext
+  "PIE",  # flake8-pie
+  "PT",  # flake8-pytest-style
+  "PYI",  # flake8-pyi
+  "Q",  # flake8-quotes
+  "RET",  # flake8-return
+  "RSE",  # flake8-raise
+  "SLOT",  # flake8-slots
+  "T10",  # flake8-debugger
+  "YTT",  # flake8-2020
+  "DTZ",  # naive datetime
+  "I",  # import sorting
+  "ISC",  # string concatenation
+  "NPY",  # numpy specific rules
+  "PERF",  # perflint
+  "RUF",  # ruff
+  "S",  # security
+  "SIM",  # simplify
+  "T10",  # debugger
+  "TID",  # tidy imports
+  "UP",  # upgrade
+]
+fixable = ["ALL"]
+ignore = [
+  "B905",  # `zip()` without an explicit `strict=` parameter
+  "EM101",  # exception must not use a string literal
+  "EM102",  # exception must not use an f-string literal
+  "ISC001",  # conflicts with formatter
+  "NPY002",  # replace legacy `np.random.random`
+  "E501",  # line too long
+  "E741",
+  "F403",
+  "F405",
+  "RUF001",  # string contains ambiguous character (such as greek letters)
+  "RUF002",  # docstring contains ambiguous character (such as greek letters)
+  "RUF003",  # string contains non-ASCII character
+]
+unfixable = []
+
+[tool.ruff.lint.pydocstyle]
+convention = "numpy"
+
+[tool.ruff.lint.isort]
+case-sensitive = true
+combine-as-imports = true
+force-wrap-aliases = true
+order-by-type = true
