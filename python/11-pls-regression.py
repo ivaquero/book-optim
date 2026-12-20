@@ -52,7 +52,7 @@ def _(mo):
 
 @app.cell
 def _(plt):
-    plt.rc("font", family="SimHei")
+    plt.rc("font", family=["SimHei", "Noto Sans CJK SC", "DejaVu Sans"])
     plt.rc("axes", unicode_minus=False)
     plt.rc("font", size=15)
     return

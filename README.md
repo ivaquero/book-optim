@@ -23,5 +23,10 @@ uv run marimo-book build      # 构建静态站点到 _site/
 
 - 在 Windows 上构建时需设置 `MPLBACKEND=Agg`，以使用无界面 Matplotlib 后端。
 - `marimo-book` 的导出 runner 在 Windows 上存在事件循环死锁，当前虚拟环境中已改用 marimo 的 `asyncio_run`；重建虚拟环境后需重新应用该补丁。
-- `factor_analyzer` 在虚拟环境中已适配新版 scikit-learn 的 `ensure_all_finite` 参数。
+- `scikit-learn` 固定为 `1.7.x`，以兼容 `factor_analyzer 0.5.1` 的 `check_array` 参数；无需再手动修改 site-packages。
+- CI 使用 Ubuntu 并预装 `fonts-noto-cjk`，Matplotlib 字体回退顺序为 SimHei → Noto Sans CJK SC → DejaVu Sans。
 - 静态页面中的代码与输出在构建时预先计算；每页提供 `.py` 源文件下载按钮，便于本地交互修改。
+
+## CI 发布
+
+`.github/workflows/deploy-pages.yml` 在 `master` 分支推送或手动触发时自动执行 `uv sync --frozen` 与 `marimo-book build --clean`，并把 `_site/` 发布到 GitHub Pages。发布地址为 `https://ivaquero.github.io/book-optim/`。

@@ -66,7 +66,7 @@ def _(mo):
 def _(plt):
     plt.rc("text", usetex=False)
     plt.rc("font", size=15)
-    plt.rc("font", family="SimHei")
+    plt.rc("font", family=["SimHei", "Noto Sans CJK SC", "DejaVu Sans"])
     plt.rc("font", size=16)
     plt.rc("axes", unicode_minus=False)
     return
