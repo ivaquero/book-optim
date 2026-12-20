@@ -1,0 +1,12 @@
+# General
+.DS_Store
+
+# Thumbnails
+._*
+
+# extras
+.marimo*
+__marimo__
+
+*.pdf
+test.*

@@ -1,0 +1,47 @@
+title: 数学建模与网络科学
+description: 由线性规划、非线性规划、统计建模与网络分析构成的 marimo 交互式教材。
+authors:
+  - name: book-optim
+copyright: "2026"
+theme:
+  palette:
+    primary: "#1976D2"
+    accent: "#FF9800"
+  font:
+    text: Source Sans Pro
+    code: JetBrains Mono
+launch_buttons:
+  molab: false
+  github: false
+  download: true
+dependencies:
+  mode: env
+defaults:
+  mode: static
+  hide_author_line: true
+  show_source_link: true
+toc:
+  - file: intro.md
+  - section: 优化方法
+    children:
+      - file: python/01-linear.py
+      - file: python/02-linear-programming.py
+      - file: python/03-nonlinear-programming.py
+      - file: python/04-network-optimization.py
+  - section: 网络科学专题
+    children:
+      - file: python/04a-random-graphs-and-global-metrics.py
+      - file: python/04b-node-and-group-analysis.py
+  - section: 数据与统计建模
+    children:
+      - file: python/05-interpolation-fitting.py
+      - file: python/06-differential-equations.py
+      - file: python/07-probability-statistics.py
+      - file: python/08-regression-analysis.py
+      - file: python/09-clustering-discrimination.py
+      - file: python/10-dimensionality-reduction.py
+      - file: python/11-pls-regression.py
+      - file: python/12-comprehensive-evaluation.py
+      - file: python/13-neural-networks.py
+      - file: python/14-game-theory.py
+      - file: python/15-numerical-methods.py
