@@ -94,17 +94,15 @@ def _(mo):
     - 特征向量中心度 / PageRank：相关重要性，谁与最有影响力者最近。
     计算复杂度也分层。度中心度只需数边，$O(d_i)$；近中心度与间中心度要对每个源点跑最短路径，无向图上为$O(n (n + m))$，带权则约$O(m \log m)$每源点；特征向量中心度按$O(n d̄)$每次迭代（$d̄$为平均度），在超大网络上开销可观。
     """)
-    return
 
 
 @app.cell
 def _(nx):
 
-
     _g = nx.Graph()
     _g.add_edges_from([(1, 2), (1, 3), (2, 3), (1, 4), (4, 5), (4, 6), (5, 6)])
-    _ego = nx.ego_graph(_g, 4, radius=1)          # 焦点 4 与三个邻点 1、5、6
-    nx.density(_g), nx.density(_ego)              # 0.47, 0.67
+    _ego = nx.ego_graph(_g, 4, radius=1)  # 焦点 4 与三个邻点 1、5、6
+    nx.density(_g), nx.density(_ego)  # 0.47, 0.67
 
     from operator import itemgetter as _itemgetter
 
@@ -117,16 +115,29 @@ def _(nx):
         print(_name, sorted(_cent.items(), key=_itemgetter(1), reverse=True)[:3])
 
     _g = nx.DiGraph()
-    _g.add_edges_from([("B", "A"), ("C", "A"), ("C", "B"), ("D", "B"),
-                      ("D", "C"), ("E", "D"), ("E", "F"), ("F", "A"),
-                      ("F", "E"), ("G", "D"), ("H", "G"), ("I", "J"),
-                      ("J", "H"), ("J", "I")])          # 10 顶点、14 弧
+    _g.add_edges_from(
+        [
+            ("B", "A"),
+            ("C", "A"),
+            ("C", "B"),
+            ("D", "B"),
+            ("D", "C"),
+            ("E", "D"),
+            ("E", "F"),
+            ("F", "A"),
+            ("F", "E"),
+            ("G", "D"),
+            ("H", "G"),
+            ("I", "J"),
+            ("J", "H"),
+            ("J", "I"),
+        ]
+    )  # 10 顶点、14 弧
     sorted(nx.pagerank(_g, alpha=0.85).items(), key=_itemgetter(1), reverse=True)[:3]
 
-    _g = nx.barbell_graph(6, 0)          # 两个完全图由一条边相接
+    _g = nx.barbell_graph(6, 0)  # 两个完全图由一条边相接
     nx.has_bridges(_g), list(nx.bridges(_g))
     nx.betweenness_centrality(_g)
-    return
 
 
 @app.cell(hide_code=True)
@@ -220,27 +231,26 @@ def _(mo):
     ## 卢浮方法
     卢浮方法（Louvain method，Blondel 等）针对大型网络，同样以模块性最大为目标：先在当前图上做局部模块性优化得到小群落，再把每个群落缩成一个顶点重复上一过程。它是贪婪启发式算法。原论文用一张 260 万用户、630 万条加权通话记录的比利时移动网络识别出语言社群，并在 .uk 网页图（3900 万顶点、7.83 亿条边）与 Stanford WebBase 网页图（1.18 亿顶点、逾 10 亿条边）上测试，后者耗时 152 分钟；作者报告其经验耗时接近$O(n \log n)$。由于枚举全部划分的模块性并不现实，实际使用逐层贪婪近似——理论上继续优化仍可能提高分组质量。
     """)
-    return
 
 
 @app.cell
 def _(nx):
 
-
     _g = nx.karate_club_graph()
-    nx.clustering(_g)              # 每个顶点的 C_i
-    nx.average_clustering(_g)      # 全网平均 C
+    nx.clustering(_g)  # 每个顶点的 C_i
+    nx.average_clustering(_g)  # 全网平均 C
 
     _g = nx.path_graph(10)
     _partition = [[0, 1], [2, 3], [4, 5], [6, 7], [8, 9]]
     _q = nx.quotient_graph(_g, _partition, relabel=True)
-    _q.nodes, _q.edges                 # 折叠后的像图
+    _q.nodes, _q.edges  # noqa: B018  # 折叠后的像图
 
-    from networkx.algorithms.community import louvain_communities as _louvain_communities
+    from networkx.algorithms.community import (
+        louvain_communities as _louvain_communities,
+    )
 
     _communities = _louvain_communities(_g, seed=42)
     nx.community.modularity(_g, _communities)
-    return
 
 
 if __name__ == "__main__":

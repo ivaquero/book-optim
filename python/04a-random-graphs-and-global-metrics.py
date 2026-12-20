@@ -137,19 +137,17 @@ def _(mo):
     读图提示：双对数坐标下，BA 的 CCDF 近似直线（幂律尾），ER 的曲线向下弯（指数尾）；散点为 PMF，其斜率比同一分布的 CCDF 陡$1$。
     真实网络常需同时刻画「分布主体」与「尾部极端」，单一指标不足以区分小世界与无标度两类结构。
     """)
-    return
 
 
 @app.cell
 def _(nx):
 
-
-    _g = nx.krackhardt_kite_graph()        # 10 节点、18 边的示例图
+    _g = nx.krackhardt_kite_graph()  # 10 节点、18 边的示例图
     _g.number_of_nodes(), _g.number_of_edges()
-    dict(_g.degree())                      # 各顶点度数
-    nx.to_numpy_array(_g)                  # 邻接矩阵
+    dict(_g.degree())  # 各顶点度数
+    nx.to_numpy_array(_g)  # 邻接矩阵
 
-    from heapq import heappush as _heappush, heappop as _heappop
+    from heapq import heappop as _heappop, heappush as _heappush
 
     def _dijkstra(_g, source):
         _dist = {source: 0}
@@ -165,11 +163,8 @@ def _(nx):
                     _heappush(_heap, (_alt, _v))
         return _dist
 
-
-
     _g = nx.watts_strogatz_graph(n=1000, k=10, p=0.01, seed=42)
     nx.average_clustering(_g), nx.average_shortest_path_length(_g)
-    return
 
 
 @app.cell(hide_code=True)
@@ -248,15 +243,14 @@ def _(mo):
     [img-22]: ../images/network/network_homophily.png
     同嗜性与结构洞是一枚硬币的两面：同质群体内部联系紧密，群体之间若只靠少数边相连，那些边上的顶点便获得了中介位置。
     """)
-    return
 
 
 @app.cell
 def _(nx):
     _g = nx.karate_club_graph()
-    nx.shortest_path(_g, 0, 8)               # [0, 8]
-    nx.shortest_path_length(_g, 0, 8)        # 1
-    nx.average_shortest_path_length(_g)      # ≈ 2.41
+    nx.shortest_path(_g, 0, 8)  # [0, 8]
+    nx.shortest_path_length(_g, 0, 8)  # 1
+    nx.average_shortest_path_length(_g)  # ≈ 2.41
 
     import itertools as _itertools
 
@@ -267,7 +261,7 @@ def _(nx):
         for _u, _v in _itertools.combinations(sorted(top), 2):
             _w = len(_nbr[_u] & _nbr[_v])
             if _w:
-                _g.add_edge(_u, _v, weight=_w)     # 权重 = 线倍数
+                _g.add_edge(_u, _v, weight=_w)  # 权重 = 线倍数
         return _g
 
     _g = nx.Graph()
@@ -276,7 +270,6 @@ def _(nx):
     _g.add_edges_from([(_i, _j) for _i in range(10) for _j in range(_i + 1, 10)])
     _g.add_edges_from([(_i, _j) for _i in range(10, 20) for _j in range(_i + 1, 20)])
     nx.attribute_assortativity_coefficient(_g, "color")
-    return
 
 
 if __name__ == "__main__":

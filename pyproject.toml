@@ -92,5 +92,6 @@ convention = "numpy"
 [tool.ruff.lint.isort]
 case-sensitive = true
 combine-as-imports = true
-force-wrap-aliases = true
+force-wrap-aliases = false
 order-by-type = true
+split-on-trailing-comma = false
