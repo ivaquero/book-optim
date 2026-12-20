@@ -27,8 +27,26 @@ def _():
     import matplotlib.pyplot as plt
     import numpy as np
     from numpy.linalg import norm
-    from scipy.interpolate import UnivariateSpline, griddata, interp1d, interp2d, lagrange
+    from scipy.interpolate import (
+        UnivariateSpline,
+        RegularGridInterpolator,
+        griddata,
+        interp1d,
+        lagrange,
+    )
     from scipy.optimize import curve_fit, least_squares, leastsq
+
+    def interp2d(x, y, z, kind='linear'):
+        """Compatibility shim for the removed scipy.interpolate.interp2d."""
+        grid = RegularGridInterpolator(
+            (y, x), z, method=kind, bounds_error=False, fill_value=None
+        )
+
+        def evaluate(xi, yi):
+            _gx, _gy = np.meshgrid(xi, yi)
+            return grid(np.stack([_gy, _gx], axis=-1))
+
+        return evaluate
 
     return (
         UnivariateSpline,
@@ -58,7 +76,7 @@ def _(mo):
 
 @app.cell
 def _(plt):
-    plt.rc("text", usetex=True)
+    plt.rc("text", usetex=False)
     plt.rc("font", size=15)
     plt.rc("font", family="SimHei")
     plt.rc("axes", unicode_minus=False)

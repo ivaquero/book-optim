@@ -58,9 +58,9 @@ def _(np, pd):
     np.savetxt('data/14_1_2.txt', R1, fmt='%.4f')
     _f = pd.ExcelWriter('data/14_1_3.xlsx')
     pd.DataFrame(R1).to_excel(_f, index=None)
-    pd.DataFrame(R2).to_excel(_f, 'Sheet2', index=None)
-    pd.DataFrame(R3).to_excel(_f, 'Sheet3', index=None)
-    _f.save()
+    pd.DataFrame(R2).to_excel(_f, sheet_name='Sheet2', index=None)
+    pd.DataFrame(R3).to_excel(_f, sheet_name='Sheet3', index=None)
+    _f.close()
     return
 
 
@@ -69,7 +69,7 @@ def _(mo):
     mo.md(r"""
     综合测评隶属度标定示例（源程序 anli14_1_1.py）。用 `fsolve` 解出 Logistic 型隶属函数的待定参数：
     对增长型部分 `f1` 由 f(1)=0.01、f(3)=0.8 定出 c1（alpha、beta）；对饱和型部分 `f2` 由对数直线在 x=3、x=5 处取值 0.8、1 定出 c2（a、b）。`fx(x)` 将两段按 x∈[1,3]、x∈(3,5] 拼接成分段隶属函数，并绘出曲线（x0=np.linspace(1,5,100)）。
-    随后读 `data/14_1_1.txt`：第 0 列为初试成绩 d1，第 3 列起为复试指标 d2，经 `fx` 打分后按行取均值再极差标准化得复试成绩 e2，初试成绩同样标准化得 e1，综合得分 f=(e1+e2)/2；`np.argsort(-f)` 从大到小取逆序、再映射为 1..n 的名次，打印得分与名次并把 f 写入 `data/14_1_2.txt`。（原代码中 `f2=fx(2)`、`f4=fx(4)` 为演示标定值的死变量，已删。）
+    随后读 `data/14_1_1.txt`：第 0 列为初试成绩 d1，第 3 列起为复试指标 d2，经 `fx` 打分后按行取均值再极差标准化得复试成绩 e2，初试成绩同样标准化得 e1，综合得分 f=(e1+e2)/2；    `np.argsort(-f)` 从大到小取逆序、再映射为 1..n 的名次，打印得分与名次并把 f 写入 `data/14_1_2_score.txt`，避免覆盖后续综合评价使用的规范化矩阵 `data/14_1_2.txt`。（原代码中 `f2=fx(2)`、`f4=fx(4)` 为演示标定值的死变量，已删。）
     """)
     return
 
@@ -101,7 +101,7 @@ def _(fsolve, np, plt):
     _ind[_ind] = np.arange(1, len(_ind) + 1)
     print('综合得分：\n', _f)
     print('综合得分排序：\n', _ind)
-    np.savetxt('data/14_1_2.txt', _f)
+    np.savetxt('data/14_1_2_score.txt', _f)
     plt.show()
     return
 
@@ -110,7 +110,7 @@ def _(fsolve, np, plt):
 def _(mo):
     mo.md(r"""
     人岗匹配 0-1 整数规划（源程序 anli14_1_2.py）。方法与上一格类似，但增长段端点改为 f(1)=0.01、f(4)=0.8，饱和段对数直线过 (4,0.8)、(7,1)，得隶属函数 f(x)。`g(x)` 把评分差值映射为等级分（差 0→4、-1→5、…、≥3→1），对每位应聘者 i 与每个部门 j，用 `f(g(b_j-a_i)).mean()` 得到部门对应聘者的评分矩阵 s。
-    读取综合得分 `data/14_1_2.txt` 为 d。用 `cvxpy` 构造 0-1 整数变量 x（n 名应聘者 × m 个部门），目标 `Maximize` 综合得分与匹配评分之和，约束：总录用 8 人、每人至多 1 部门、每部门 1~2 人。以 `GLPK_MI` 求解后打印最优值与最优解，提取非零匹配 `np.nonzero`，按部门序号排序后与评分矩阵 s 一起写入 `data/14_1_4.xlsx`。（原代码中 `f17=f(np.arange(1,8))` 为演示死变量，已删。）
+    读取 16 名应聘者的指标 `data/til14_1_1.txt`、综合得分 `data/til14_1_2.txt` 与 7 个部门的指标 `data/14_1_3.txt`。用 `cvxpy` 构造 0-1 整数变量 x（n 名应聘者 × m 个部门），目标 `Maximize` 综合得分与匹配评分之和，约束：总录用 8 人、每人至多 1 部门、每部门 1~2 人。以 `GLPK_MI` 求解后打印最优值与最优解，提取非零匹配 `np.nonzero`，按部门序号排序后与评分矩阵 s 一起写入 `data/14_1_4.xlsx`。（原代码中 `f17=f(np.arange(1,8))` 为演示死变量，已删。）
     """)
     return
 
@@ -127,7 +127,7 @@ def _(cp, fsolve, np, pd):
 
     def _f(x):
         return 1 / (1 + _c1[0] / (x - _c1[1]) ** 2) * ((x >= 1) & (x <= 4)) + (_c2[0] * np.log(x) + _c2[1]) * ((x > 4) & (x <= 7))
-    _d1 = np.loadtxt('data/14_1_1.txt')
+    _d1 = np.loadtxt('data/til14_1_1.txt')
     _d2 = np.loadtxt('data/14_1_3.txt')
     _a = _d1[:, 3:]
     _b = _d2[:, 6:]
@@ -142,7 +142,7 @@ def _(cp, fsolve, np, pd):
             t1 = _g(_b[_j, :] - _a[_i, :])
             t2 = _f(t1)
             _s[_i, _j] = t2.mean()
-    _d = np.loadtxt('data/14_1_2.txt')
+    _d = np.loadtxt('data/til14_1_2.txt')
     _x = cp.Variable((_n, m), integer=True)
     _obj = cp.Maximize(cp.sum(cp.multiply(_d, cp.sum(_x, axis=1))) + cp.sum(cp.multiply(_s, _x)))
     _con = [cp.sum(_x) == 8, cp.sum(_x, axis=1) <= 1, cp.sum(_x, axis=0) >= 1, cp.sum(_x, axis=0) <= 2, _x >= 0, _x <= 1]
@@ -158,15 +158,15 @@ def _(cp, fsolve, np, pd):
     _out = _out[:, _ind]
     fid = pd.ExcelWriter('data/14_1_4.xlsx')
     pd.DataFrame(_s).to_excel(fid, index=None)
-    pd.DataFrame(_out).to_excel(fid, 'Sheet2', index=None)
-    fid.save()
+    pd.DataFrame(_out).to_excel(fid, sheet_name='Sheet2', index=None)
+    fid.close()
     return
 
 
 @app.cell(hide_code=True)
 def _(mo):
     mo.md(r"""
-    基于相互满意度的人岗匹配（源程序 anli14_1_3.py）。`fx(x)=log(4-x)/log(3)` 在 x=1,2,3 处取值得到权重向量 w，用于部门满意度的分档加权。读取 `data/14_1_1.txt` 的志愿类别列 a（第 1、2 列）与 `data/14_1_3.txt` 的部门客观评分列，`g(x)` 把志愿类别映射到部门编号。构造权重矩阵 wij（第一志愿权重 1、第二志愿权重 w[1]），与部门客观均值相乘得应聘者对部门的满意度 t；读取上一步结果 `data/14_1_4.xlsx` 得部门对应聘者的评分 s，相互满意度 `r=sqrt(s*t)`。再用 `cvxpy` 求与上一格相同约束的 0-1 最大匹配，打印最优值/最优解、提取非零满意度并按部门排序，写入 `data/14_1_5.xlsx`。
+    基于相互满意度的人岗匹配（源程序 anli14_1_3.py）。`fx(x)=log(4-x)/log(3)` 在 x=1,2,3 处取值得到权重向量 w，用于部门满意度的分档加权。    读取 `data/til14_1_1.txt` 的志愿类别列 a（第 1、2 列）与 `data/14_1_3.txt` 的部门客观评分列，`g(x)` 把志愿类别映射到部门编号。构造权重矩阵 wij（第一志愿权重 1、第二志愿权重 w[1]），与部门客观均值相乘得应聘者对部门的满意度 t；读取上一步结果 `data/14_1_4.xlsx` 得部门对应聘者的评分 s，相互满意度 `r=sqrt(s*t)`。再用 `cvxpy` 求与上一格相同约束的 0-1 最大匹配，打印最优值/最优解、提取非零满意度并按部门排序，写入 `data/14_1_5.xlsx`。
     """)
     return
 
@@ -176,7 +176,7 @@ def _(cp, np, pd):
     def _fx(x):
         return np.log(4 - x) / np.log(3)
     _w = _fx(np.arange(1, 4))
-    _d1 = np.loadtxt('data/14_1_1.txt')
+    _d1 = np.loadtxt('data/til14_1_1.txt')
     _d2 = np.loadtxt('data/14_1_3.txt')
     _a = _d1[:, [1, 2]]
 

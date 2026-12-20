@@ -268,8 +268,8 @@ def _(np, pd):
     _b = 0.5 * np.corrcoef(_a.T) + 0.5
     _c = pd.DataFrame(_b)
     _c.to_excel('data/3_6_2.xlsx', index=False)
-    print('请输入人员编号 1-18')
-    _user = int(input())
+    print('示例人员编号：1')
+    _user = 1  # 静态构建时使用固定示例值，避免 input() 阻塞
     _n = _a.shape[1]
     _no = np.where(_a[_user - 1, :] == 0)[0]
     _yb = set(range(_n)) - set(_no)
@@ -307,8 +307,8 @@ def _(np, pd):
     _d = 0.5 * _b.T @ _b / (_c.T @ _c) + 0.5
     dd = pd.DataFrame(_d)
     dd.to_excel('data/3_6_3.xlsx', index=False)
-    print('请输入人员编号 1-18')
-    _user = int(input())
+    print('示例人员编号：1')
+    _user = 1  # 静态构建时使用固定示例值，避免 input() 阻塞
     _n = _a.shape[1]
     _no = np.where(_a[_user - 1, :] == 0)[0]
     _yb = set(range(_n)) - set(_no)

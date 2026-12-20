@@ -46,7 +46,7 @@ def _(mo):
 @app.cell
 def _(plt):
     plt.rc("font", size=15)
-    plt.rc("text", usetex=True)
+    plt.rc("text", usetex=False)
     plt.rc("font", size=16)
     return
 
@@ -323,7 +323,7 @@ def _(np, sm):
     _yi = np.log(_pi / (1 - _pi))
     _md = sm.OLS(_yi, _X).fit()
     print(_md.summary())
-    _p0 = 1 / (1 + np.exp(-_md.predict([1, 9])))
+    _p0 = float((1 / (1 + np.exp(-_md.predict([1, 9]))))[0])
     _b = _md.params
     print(f'所求比例 p0={_p0:.4f}')
     np.savetxt('data/10_7_2.txt', _b)
@@ -416,7 +416,7 @@ def _(norm, np, sm):
     _X = sm.add_constant(_x)
     _md = sm.OLS(_yi, _X).fit()
     print(_md.summary())
-    _p0 = norm.cdf(_md.predict([1, 9]))
+    _p0 = float(norm.cdf(_md.predict([1, 9]))[0])
     print(f'所求比例 p0={_p0:.4f}')
     return
 

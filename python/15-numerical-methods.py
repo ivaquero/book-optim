@@ -42,7 +42,7 @@ def _(mo):
 
 @app.cell
 def _(plt):
-    plt.rc("text", usetex=True)
+    plt.rc("text", usetex=False)
     plt.rc("font", size=15)
     return
 

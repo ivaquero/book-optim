@@ -64,7 +64,7 @@ def _(mo):
 
 @app.cell
 def _(plt):
-    plt.rc("text", usetex=True)
+    plt.rc("text", usetex=False)
     plt.rc("font", size=15)
     plt.rc("font", family="SimHei")
     plt.rc("font", size=16)
@@ -117,7 +117,7 @@ def _(binom, np, plt):
     _fig, (_ax, _ax2) = plt.subplots(1, 2)
     _ax.plot(_x, _y, 'ro')
     _ax.vlines(_x, 0, _y, 'k', lw=2, alpha=0.5)
-    _ax2.stem(_x, _y, use_line_collection=True)
+    _ax2.stem(_x, _y)
     _fig.savefig('data/9_2.png', dpi=500)
     plt.show()
     return
@@ -135,10 +135,10 @@ def _(mo):
 
 @app.cell
 def _(fsolve, norm):
-    c1 = norm.ppf(0.25, 3, 2)
+    c1 = norm.ppf(0.25, loc=3, scale=2)
 
     def _fc(c):
-        return 1 - norm.cdf(c, 3, 2) - 3 * norm.cdf(c, 3, 2)
+        return 1 - norm.cdf(c, loc=3, scale=2) - 3 * norm.cdf(c, loc=3, scale=2)
     c2 = fsolve(_fc, 1)
     print('c1=', c1)
     print('c2=', c2)
@@ -241,7 +241,7 @@ def _(mo):
 def _(pd, plt):
     _df = pd.read_csv('data/9_5.txt', header=None).T
     _fig, _ax = plt.subplots()
-    _ax.boxplot(_df, labels=['甲班', '乙班'])
+    _ax.boxplot(_df, tick_labels=['甲班', '乙班'])
     plt.show()
     return
 
@@ -456,7 +456,7 @@ def _(np, ss):
         _d = _fh.readlines()
     _b = np.array([float(e) for line in _d for e in line.split()])
     _xb, _s = (_b.mean(), _b.std(ddof=1))
-    _st, _p = ss.kstest(_b, 'norm', (_xb, _s))
+    _st, _p = ss.kstest(_b, ss.norm(loc=_xb, scale=_s).cdf)
     print('统计量：', round(_st, 4))
     print('p 值', round(_p, 4))
     return
@@ -503,7 +503,7 @@ def _(f, np, sm):
     _data = {'x': _x, 'y': _y}
     _m = sm.formula.ols('y~C(x)', _data).fit()
     _s = sm.stats.anova_lm(_m)
-    fa = f.ppf(0.95, _s.df[0], _s.df[1])
+    fa = f.ppf(0.95, _s.df.iloc[0], _s.df.iloc[1])
     _ts = _s.sum_sq.sum()
     print(_s)
     print('临界值：', round(fa, 4))

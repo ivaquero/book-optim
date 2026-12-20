@@ -88,8 +88,8 @@ def _(PCA, np, sm):
     d3 = {'y': _a[:, -1], 'z': _f}
     md3 = sm.formula.ols('y~z', d3).fit()
     xs3 = md3.params
-    xs40 = xs3[0] - sum(xs3[1:] @ xs[:_n, :] * mu[:-1] / s[:-1])
-    xs4 = xs3[1:] @ xs[:_n, :] / s[:-1]
+    xs40 = xs3.iloc[0] - sum(xs3.iloc[1:] @ xs[:_n, :] * mu[:-1] / s[:-1])
+    xs4 = xs3.iloc[1:] @ xs[:_n, :] / s[:-1]
     print('回归方程的常数项：', round(xs40, 4))
     print('回归方程的其他系数：', np.round(xs4, 4))
     print('直接回归的残差方差：', _md2.mse_resid)
@@ -169,7 +169,7 @@ def _(np):
     _val, _vec = np.linalg.eig(_r)
     A0 = _vec * np.sqrt(_val)
     print('特征值:', _val, '\n载荷矩阵：\n', A0, '\n----------')
-    num = int(input('请输入选择公共因子的个数：'))
+    num = 2  # 静态构建时使用固定示例值，避免 input() 阻塞
     _A = A0[:, :num]
     Ac = np.sum(_A ** 2, axis=0)
     Ar = np.sum(_A ** 2, axis=1)
@@ -217,16 +217,16 @@ def _(FA, np, pd, zscore):
     print('排名次序为：', ind)
     F = pd.ExcelWriter('data/12_5_2.xlsx')
     pd.DataFrame(_r).to_excel(F)
-    pd.DataFrame(_df).to_excel(F, 'Sheet2', index=False)
-    pd.DataFrame(_pj).to_excel(F, 'Sheet3', index=False)
-    F.save()
+    pd.DataFrame(_df).to_excel(F, sheet_name='Sheet2', index=False)
+    pd.DataFrame(_pj).to_excel(F, sheet_name='Sheet3', index=False)
+    F.close()
     return
 
 
 @app.cell(hide_code=True)
 def _(mo):
     mo.md(r"""
-    同一数据的第二种写法：改用 `fa.components_.T` 作为载荷矩阵 `A`，其余信息贡献 `gx`、特殊方差 `s2`、因子得分 `df` 与综合评价值 `pj` 的计算相同，输出载荷矩阵、特殊方差并计算得分 `pj`（源程序 ex12_5.py）。
+    同一数据的第二种写法：改用 `fa.loadings_.T` 作为载荷矩阵 `A`，其余信息贡献 `gx`、特殊方差 `s2`、因子得分 `df` 与综合评价值 `pj` 的计算相同，输出载荷矩阵、特殊方差并计算得分 `pj`（源程序 ex12_5.py）。
     """)
     return
 
@@ -242,11 +242,11 @@ def _(FA, np, zscore):
     print('特征值为：', _val, '\n贡献率为：', _rate)
     _fa = FA(3, rotation='varimax')
     _fa.fit(_d)
-    _A = _fa.components_.T
-    _gx = np.sum(_A ** 2, axis=0)
-    _s2 = 1 - np.sum(_A ** 2, axis=1)
+    _A = _fa.loadings_.T  # 因子数 × 变量数
+    _gx = np.sum(_A ** 2, axis=1)  # 每个因子的方差贡献
+    _s2 = 1 - np.sum(_A ** 2, axis=0)  # 每个变量的特殊方差
     _ss = np.linalg.inv(np.diag(_s2))
-    _df = _d @ _ss @ _A @ np.linalg.inv(_A.T @ _ss @ _A)
+    _df = _d @ _ss @ _A.T @ np.linalg.inv(_A @ _ss @ _A.T)
     print('载荷矩阵为：\n', _A)
     print('特殊方差为：\n', _s2)
     _pj = _df @ _gx / sum(_gx)

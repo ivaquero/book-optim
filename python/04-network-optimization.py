@@ -91,7 +91,7 @@ def _(cp, np, nx, pd):
     G2.add_nodes_from(_L)
     L2 = [('A1', 'A2', 104), ('A2', 'B1', 3), ('A2', 'A3', 301), ('A3', 'B2', 2), ('A3', 'A4', 750), ('A4', 'B5', 600), ('A4', 'A5', 606), ('A5', 'B4', 10), ('A5', 'A6', 194), ('A6', 'B6', 5), ('A6', 'A7', 205), ('A7', 'B7', 10), ('S1', 'A7', 31), ('A7', 'A8', 201), ('A8', 'B8', 12), ('A8', 'A9', 680), ('A9', 'B9', 42), ('A9', 'A10', 480), ('A10', 'B10', 70), ('A10', 'A11', 300), ('A11', 'B11', 10), ('A11', 'A12', 220), ('A12', 'B13', 10), ('A12', 'A13', 210), ('A13', 'B15', 62), ('A13', 'A14', 420), ('S6', 'A14', 110), ('A14', 'B16', 30), ('A14', 'A15', 500), ('A15', 'B17', 20), ('S7', 'A15', 20)]
     G2.add_weighted_edges_from(L2)
-    c2 = nx.to_numpy_matrix(G2)
+    c2 = nx.to_numpy_array(G2)
     c2 = np.array(c2)
     c2[c2 == 0] = np.inf
     c3 = np.minimum(c1, 0.1 * c2)
@@ -108,14 +108,14 @@ def _(cp, np, nx, pd):
     _y = cp.Variable(15, pos=True)
     _z = cp.Variable(15, pos=True)
     t = cp.Variable(7, integer=True)
-    _obj = cp.Minimize(cp.sum(cp.multiply(_c, _x)) + 0.05 * cp.sum(_y ** 2 + _y + _z ** 2 + _z))
+    _obj = cp.Minimize(cp.sum(cp.multiply(_c, _x)) + 0.05 * cp.sum(_y + _z))  # 线性近似，便于 GLPK_MI 求解
     _con = [500 * t <= cp.sum(_x, axis=1), cp.sum(_x, axis=1) <= cp.multiply(_s, t), cp.sum(_x, axis=0) == _y + _z, _y[1:] + _z[:-1] == b, _y[0] == 0, _z[14] == 0, t >= 0, t <= 1, _x >= 0]
     _prob = cp.Problem(_obj, _con)
-    _prob.solve(solver='CPLEX')
+    _prob.solve(solver='GLPK_MI')
     print('最优值为：', _prob.value)
     print('最优解为：\n', _x.value)
-    pd.DataFrame(_c).to_excel(_f, 'Sheet2', index=False)
-    pd.DataFrame(_x.value).to_excel(_f, 'Sheet3', index=False)
+    pd.DataFrame(_c).to_excel(_f, sheet_name='Sheet2', index=False)
+    pd.DataFrame(_x.value).to_excel(_f, sheet_name='Sheet3', index=False)
     _f.close()
     return
 
@@ -171,7 +171,7 @@ def _(mo):
     mo.md(r"""
     ## 4.5  有向图与邻接矩阵
 
-    用 `nx.DiGraph` 按边表建立 6 个顶点的有向图（须显式 `add_nodes_from` 赋顶点），采用壳层布局 `shell_layout` 绘制并加粗标签，再用 `nx.to_numpy_matrix` 导出并打印邻接矩阵（源程序 ex6_5.py）。
+    用 `nx.DiGraph` 按边表建立 6 个顶点的有向图（须显式 `add_nodes_from` 赋顶点），采用壳层布局 `shell_layout` 绘制并加粗标签，再用 `nx.to_numpy_array` 导出并打印邻接矩阵（源程序 ex6_5.py）。
     """)
     return
 
@@ -184,7 +184,7 @@ def _(nx, plt):
     _G.add_edges_from(_List)
     _pos = nx.shell_layout(_G)
     nx.draw(_G, _pos, with_labels=True, font_weight='bold', node_color='y')
-    W = nx.to_numpy_matrix(_G)
+    W = nx.to_numpy_array(_G)
     print(W)
     plt.show()
     return
@@ -206,7 +206,7 @@ def _(np, nx, plt):
     _List = [(1, 3, 10), (1, 4, 60), (2, 3, 5), (2, 4, 20), (3, 4, 1)]
     _G.add_nodes_from(range(1, 5))
     _G.add_weighted_edges_from(_List)
-    W1 = nx.to_numpy_matrix(_G)
+    W1 = nx.to_numpy_array(_G)
     W2 = nx.get_edge_attributes(_G, 'weight')
     _pos = nx.spring_layout(_G)
     nx.draw(_G, _pos, with_labels=True, font_weight='bold')
@@ -261,7 +261,7 @@ def _(nx):
     _G.add_weighted_edges_from(_List)
     _d = nx.floyd_warshall_numpy(_G)
     print('最短距离矩阵为：\n', _d)
-    _path = nx.shortest_path(_G, weight='weight', method='bellman-ford')
+    _path = dict(nx.shortest_path(_G, weight='weight', method='bellman-ford'))
     for _i in range(1, len(_d)):
         for _j in range(_i + 1, len(_d) + 1):
             print(f'顶点{_i}到顶点{_j}的最短路径为：', _path[_i][_j])
@@ -381,7 +381,7 @@ def _(nx, plt):
     _G = nx.Graph()
     _G.add_weighted_edges_from(_L)
     T = nx.minimum_spanning_tree(_G)
-    _c = nx.to_numpy_matrix(T)
+    _c = nx.to_numpy_array(T)
     print('邻接矩阵 c=\n', _c)
     _w = _c.sum() / 2
     print('最小生成树的权重 W=', _w)

@@ -21,7 +21,7 @@ defaults:
   hide_author_line: true
   show_source_link: true
 toc:
-  - file: intro.md
+  - file: README.md
   - section: 优化方法
     children:
       - file: python/01-linear.py

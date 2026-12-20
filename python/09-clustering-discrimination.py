@@ -58,7 +58,7 @@ def _(mo):
 
 @app.cell
 def _(plt):
-    plt.rc("text", usetex=True)
+    plt.rc("text", usetex=False)
     plt.rc("font", size=16)
     return
 
@@ -145,7 +145,7 @@ def _(np, plt, sch):
     _s = ['$\\omega_' + str(i + 1) + '$' for i in range(_n)]
     sch.dendrogram(_c, labels=_s)
     plt.show()
-    n0 = int(input('请输入聚类的类数 n0:\n'))
+    n0 = 3  # 静态构建时使用固定示例值，避免 input() 阻塞
     cluster = sch.fcluster(_c, t=n0, criterion='maxclust')
     print('聚类的结果为：', cluster)
     return

@@ -336,9 +336,9 @@ def _(minimize, np, pd):
                 b0[m, n] = np.angle((xy2[n] - xy2[m]) / (xy1[m] - xy1[n]))
     b0 = b0 * 180 / np.pi
     f = pd.ExcelWriter('data/5_10.xlsx')
-    pd.DataFrame(a0).to_excel(f, 'sheet1', index=None)
-    pd.DataFrame(b0).to_excel(f, 'sheet2', index=None)
-    f.save()
+    pd.DataFrame(a0).to_excel(f, sheet_name='sheet1', index=None)
+    pd.DataFrame(b0).to_excel(f, sheet_name='sheet2', index=None)
+    f.close()
 
     def _obj(x):
         return sum(np.abs(x))

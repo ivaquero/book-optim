@@ -10,3 +10,12 @@ __marimo__
 
 *.pdf
 test.*
+
+# uv / marimo-book build artifacts
+.venv/
+_site/
+_site_src/
+build.log
+
+# WorkBuddy workspace data
+.workbuddy/

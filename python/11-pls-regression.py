@@ -157,7 +157,8 @@ def _(PLSRegression, cross_val_predict, mean_squared_error, np, zscore):
     print('均方误差：\n', mse)
     print('建议的成分个数: ', _nmin + 1)
     _md = PLSRegression(2).fit(_a, _b)
-    _b = _md.coef_
+    # sklearn 1.10 的 coef_ 形状为 (目标数, 特征数)；换算回原始尺度需要 (特征数, 目标数)。
+    _b = _md.coef_.T
     print('标准化数据的回归系数 (列)：\n', _b)
     _b0 = np.zeros((_n + 1, _m))
     _b0[0, :] = _mu[_n:] - _mu[:_n] / _s[:_n] @ _b * _s[_n:]
