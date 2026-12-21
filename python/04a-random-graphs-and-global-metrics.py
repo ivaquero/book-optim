@@ -141,30 +141,13 @@ def _(mo):
 
 @app.cell
 def _(nx):
+    kite = nx.krackhardt_kite_graph()  # 10 节点、18 边的示例图
+    kite.number_of_nodes(), kite.number_of_edges()
+    dict(kite.degree())  # 各顶点度数
+    nx.to_numpy_array(kite)  # 邻接矩阵
 
-    g = nx.krackhardt_kite_graph()  # 10 节点、18 边的示例图
-    g.number_of_nodes(), g.number_of_edges()
-    dict(g.degree())  # 各顶点度数
-    nx.to_numpy_array(g)  # 邻接矩阵
-
-    from heapq import heappop as heappop_2, heappush as heappush_2
-
-    def _dijkstra(g, source):
-        dist = {source: 0}
-        heap = [(0, source)]
-        while heap:
-            d, u = heappop_2(heap)
-            if d > dist.get(u, float("inf")):
-                continue
-            for v, attrs in g[u].items():
-                alt = d + attrs.get("weight", 1)
-                if alt < dist.get(v, float("inf")):
-                    dist[v] = alt
-                    heappush_2(heap, (alt, v))
-        return dist
-
-    g = nx.watts_strogatz_graph(n=1000, k=10, p=0.01, seed=42)
-    nx.average_clustering(g), nx.average_shortest_path_length(g)
+    ws = nx.watts_strogatz_graph(n=1000, k=10, p=0.01, seed=42)
+    nx.average_clustering(ws), nx.average_shortest_path_length(ws)
 
 
 @app.cell(hide_code=True)
@@ -247,29 +230,19 @@ def _(mo):
 
 @app.cell
 def _(nx):
-    g_2 = nx.karate_club_graph()
-    nx.shortest_path(g_2, 0, 8)  # [0, 8]
-    nx.shortest_path_length(g_2, 0, 8)  # 1
-    nx.average_shortest_path_length(g_2)  # ≈ 2.41
+    import itertools
 
-    import itertools as itertools_2
+    karate = nx.karate_club_graph()
+    nx.shortest_path(karate, 0, 8)  # [0, 8]
+    nx.shortest_path_length(karate, 0, 8)  # 1
+    nx.average_shortest_path_length(karate)  # ≈ 2.41
 
-    def _project(B, top):
-        nbr = {v_2: set(B[v_2]) for v_2 in top}
-        g_2 = nx.Graph()
-        g_2.add_nodes_from(top)
-        for u_2, v_2 in itertools_2.combinations(sorted(top), 2):
-            w = len(nbr[u_2] & nbr[v_2])
-            if w:
-                g_2.add_edge(u_2, v_2, weight=w)  # 权重 = 线倍数
-        return g_2
-
-    g_2 = nx.Graph()
-    g_2.add_nodes_from(range(10), color=0)
-    g_2.add_nodes_from(range(10, 20), color=1)
-    g_2.add_edges_from([(i, j) for i in range(10) for j in range(i + 1, 10)])
-    g_2.add_edges_from([(i, j) for i in range(10, 20) for j in range(i + 1, 20)])
-    nx.attribute_assortativity_coefficient(g_2, "color")
+    two_group = nx.Graph()
+    two_group.add_nodes_from(range(10), color=0)
+    two_group.add_nodes_from(range(10, 20), color=1)
+    two_group.add_edges_from(itertools.combinations(range(10), 2))
+    two_group.add_edges_from(itertools.combinations(range(10, 20), 2))
+    nx.attribute_assortativity_coefficient(two_group, "color")
 
 
 if __name__ == "__main__":

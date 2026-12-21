@@ -8,7 +8,6 @@ blockmodels, modularity, components, reciprocity and homophily.
 from __future__ import annotations
 
 import itertools
-from typing import cast
 
 import matplotlib.pyplot as plt
 import networkx as nx
@@ -17,8 +16,17 @@ from matplotlib.figure import Figure
 from matplotlib.ticker import LogLocator, NullLocator
 from scipy.stats import poisson
 
-from ._registry import chart
-from ._style import set_style
+try:
+    from ._registry import chart
+    from ._style import set_style
+except ImportError:  # standalone use without the chart framework
+
+    def chart(_name):
+        return lambda fn: fn
+
+    def set_style():
+        pass
+
 
 # ---------------------------------------------------------------- helpers --
 
@@ -27,9 +35,7 @@ KITE_LABELS = "ABCDEFGHIJ"
 
 def _kite(labels=KITE_LABELS):
     """Krackhardt kite graph, relabelled ``A..J`` (the standard SNA worked example)."""
-    return nx.relabel_nodes(
-        nx.krackhardt_kite_graph(), {i: labels[i] for i in range(10)}
-    )
+    return nx.relabel_nodes(nx.krackhardt_kite_graph(), dict(enumerate(labels)))
 
 
 def _eight_node():
@@ -52,17 +58,20 @@ def _eight_node():
 
 def _diameter_pair(g):
     """A node pair realising the diameter, i.e. the farthest shortest path."""
-    best, pair = -1, (None, None)
-    for dist in nx.all_pairs_shortest_path_length(g):
-        for v, d in dist[1].items():
-            if d > best:
-                best, pair = d, (dist[0], v)
+    _, pair = max(
+        (
+            (d, (u, v))
+            for u, dist in nx.all_pairs_shortest_path_length(g)
+            for v, d in dist.items()
+        ),
+        key=lambda item: item[0],
+    )
     return pair
 
 
 def _degree_sequence(g):
     """Degree of every node as an integer array."""
-    return np.fromiter((d for _, d in g.degree()), dtype=int, count=g.number_of_nodes())
+    return np.array(list(dict(g.degree()).values()), dtype=int)
 
 
 def _pmf_ccdf(degs):
@@ -92,15 +101,13 @@ def _draw(
         or isinstance(color, str | tuple)
         or (isinstance(color, list) and color and isinstance(color[0], str))
     )
-    if literal:
-        cmap = None
     nx.draw_networkx(
         g,
         pos,
         ax=ax,
         node_size=180 if size is None else size,
         node_color="C1" if color is None else color,
-        cmap=cmap,
+        cmap=None if literal else cmap,
         with_labels=labels,
         font_size=font_size,
         font_weight="bold",
@@ -113,14 +120,7 @@ def _draw(
 
 def _project(B, top):
     """One-mode projection of a bipartite graph onto ``top`` (shared-neighbour count)."""
-    nbr = {v: set(B[v]) for v in top}
-    g = nx.Graph()
-    g.add_nodes_from(top)
-    for u, v in itertools.combinations(sorted(top), 2):
-        w = len(nbr[u] & nbr[v])
-        if w:
-            g.add_edge(u, v, weight=w)
-    return g
+    return nx.bipartite.weighted_projected_graph(B, top)
 
 
 # ------------------------------------------------------------- ch.11: 模型 --
@@ -136,12 +136,10 @@ def make_network_er_degree(
     p = mean_degree / (n - 1)
     g = nx.gnp_random_graph(n, p, seed=seed)
     degs = _degree_sequence(g)
-    ks = np.arange(0, max(int(degs.max()), mean_degree * 3) + 1)
+    ks = np.arange(max(int(degs.max()), mean_degree * 3) + 1)
 
     fig, ax = plt.subplots(figsize=(7, 4))
-    ax.hist(
-        degs, bins=list(np.arange(-0.5, ks[-1] + 1.5)), density=True, label="empirical"
-    )
+    ax.hist(degs, bins=np.arange(-0.5, ks[-1] + 1.5), density=True, label="empirical")
     ax.plot(ks, poisson.pmf(ks, (n - 1) * p), "o-", ms=4, label="Poisson((n-1)p)")
     mean_deg = degs.mean()
     ax.axvline(
@@ -263,8 +261,14 @@ def make_network_centrality_panels(
 
     fig, axes = plt.subplots(1, 3, figsize=(11, 4))
     for ax, (name, values) in zip(axes, metrics.items(), strict=True):
-        sizes = [200 + 900 * v for v in values.values()]
-        _draw(g, ax, pos=pos, size=sizes, color=[values[v] for v in g], cmap="Blues")
+        _draw(
+            g,
+            ax,
+            pos=pos,
+            size=[200 + 900 * v for v in values.values()],
+            color=[values[v] for v in g],
+            cmap="Blues",
+        )
         ax.set(title=f"{name} centrality")
     fig.suptitle(title)
     return fig
@@ -297,17 +301,17 @@ def make_network_pagerank(
         ]
     )
     pr = nx.pagerank(g, alpha=alpha)
-    order = sorted(pr, key=pr.get, reverse=True)
+    ranking = sorted(pr, key=pr.get, reverse=True)
 
     fig, (ax0, ax1) = plt.subplots(1, 2, figsize=(10, 4.2))
     _draw(g, ax0, size=[300 + 2600 * pr[v] for v in g], arrows=True)
     ax0.set(title=rf"node size $\propto$ PR ($\alpha$ = {alpha})")
-    ax1.barh(range(len(order)), [pr[v] for v in reversed(order)], color="C1")
+    ax1.barh(range(len(ranking)), [pr[v] for v in ranking[::-1]], color="C1")
     ax1.set(
-        yticks=range(len(order)),
-        yticklabels=list(reversed(order)),
+        yticks=range(len(ranking)),
+        yticklabels=ranking[::-1],
         xlabel="PageRank",
-        title=f"ranking: top = {order[0]} ({pr[order[0]]:.3f})",
+        title=f"ranking: top = {ranking[0]} ({pr[ranking[0]]:.3f})",
     )
     return fig
 
@@ -403,12 +407,12 @@ def make_network_ego_network(
         "E4": [1, 9, 10, 11],
         "E5": [11, 12],
     }
-    people = sorted({m for members in events.values() for m in members})
     g = nx.Graph()
-    g.add_nodes_from(people)
-    for name, members in events.items():
-        for u, v in itertools.combinations(members, 2):
-            g.add_edge(u, v, events=name)
+    g.add_edges_from(
+        (u, v, {"events": name})
+        for name, members in events.items()
+        for u, v in itertools.combinations(members, 2)
+    )
     deg = dict(g.degree())
     ego_net = nx.ego_graph(g, ego, radius=1)
     density_all = nx.density(g)
@@ -421,9 +425,8 @@ def make_network_ego_network(
         pos=nx.spring_layout(g, seed=4),
         size=[90 + 90 * deg[v] for v in g],
         color=["tab:red" if v == ego else "C1" for v in g],
-        font_size=8,
     )
-    ax0.set(title=f"projection (n = {len(people)}, D = {density_all:.2f})")
+    ax0.set(title=f"projection (n = {len(g)}, D = {density_all:.2f})")
     _draw(
         ego_net,
         ax1,
@@ -488,10 +491,9 @@ def make_network_bipartite(
         cmap=None,
     )
     for (u, v), val in weights.items():
-        if val < 2:
-            continue
-        mid = ((pos1[u][0] + pos1[v][0]) / 2, (pos1[u][1] + pos1[v][1]) / 2)
-        ax1.annotate(str(val), mid, fontsize=8, ha="center", color="tab:red")
+        if val >= 2:
+            mid = ((pos1[u][0] + pos1[v][0]) / 2, (pos1[u][1] + pos1[v][1]) / 2)
+            ax1.annotate(str(val), mid, fontsize=8, ha="center", color="tab:red")
     ax1.set(title="projection: labels = shared events (1 omitted)")
     fig.suptitle(title)
     return fig
@@ -527,8 +529,8 @@ def make_network_kcore(*, title="k-Core Decomposition and Coreness") -> Figure:
 
     g = nx.karate_club_graph()
     cn = nx.core_number(g)
-    shades = ["lightgray", "C0", "C1", "C2", "C3", "C4"]
     levels = sorted(set(cn.values()))
+    shades = ["lightgray", "C0", "C1", "C2", "C3", "C4"]
     palette = dict(zip(levels, shades[: len(levels)], strict=True))
 
     fig, ax = plt.subplots(figsize=(6.6, 5.4))
@@ -546,7 +548,7 @@ def make_network_kcore(*, title="k-Core Decomposition and Coreness") -> Figure:
         for k, c in palette.items()
     ]
     ax.legend(handles=handles, fontsize=8, loc="upper right")
-    ax.set(title=f"{title}: max coreness = {max(cn.values())}")
+    ax.set(title=f"{title}: max coreness = {levels[-1]}")
     return fig
 
 
@@ -690,9 +692,10 @@ def make_network_core_periphery(*, title="Core / Periphery Structure") -> Figure
 
     g = nx.karate_club_graph()
     cn = nx.core_number(g)
+    core = max(cn.values())
     order = sorted(g, key=lambda v: (-cn[v], v))
     a = nx.to_numpy_array(g, nodelist=order)
-    split = sum(1 for v in order if cn[v] == max(cn.values()))
+    split = sum(cn[v] == core for v in g)
 
     fig, (ax0, ax1) = plt.subplots(1, 2, figsize=(9.5, 4.4))
     ax0.imshow(a, cmap="Blues", vmin=0, vmax=1.1)
@@ -720,8 +723,8 @@ def make_network_components(
 
     g = nx.gnp_random_graph(n, p, seed=seed)
     comps = sorted(nx.connected_components(g), key=len, reverse=True)
-    giant: set = set(cast("set", comps[0]))
-    isolates = [v for v in g if g.degree(v) == 0]
+    giant = comps[0]
+    isolates = list(nx.isolates(g))
 
     fig, ax = plt.subplots(figsize=(6.8, 5.4))
     _draw(

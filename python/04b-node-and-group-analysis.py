@@ -98,13 +98,12 @@ def _(mo):
 
 @app.cell
 def _(nx):
+    from operator import itemgetter
 
     g = nx.Graph()
     g.add_edges_from([(1, 2), (1, 3), (2, 3), (1, 4), (4, 5), (4, 6), (5, 6)])
     ego = nx.ego_graph(g, 4, radius=1)  # 焦点 4 与三个邻点 1、5、6
     nx.density(g), nx.density(ego)  # 0.47, 0.67
-
-    from operator import itemgetter as itemgetter_2
 
     g = nx.krackhardt_kite_graph()
     for name, cent in (
@@ -112,7 +111,7 @@ def _(nx):
         ("closeness", nx.closeness_centrality(g)),
         ("betweenness", nx.betweenness_centrality(g)),
     ):
-        print(name, sorted(cent.items(), key=itemgetter_2(1), reverse=True)[:3])
+        print(name, sorted(cent.items(), key=itemgetter(1), reverse=True)[:3])
 
     g = nx.DiGraph()
     g.add_edges_from(
@@ -133,7 +132,7 @@ def _(nx):
             ("J", "I"),
         ]
     )  # 10 顶点、14 弧
-    sorted(nx.pagerank(g, alpha=0.85).items(), key=itemgetter_2(1), reverse=True)[:3]
+    sorted(nx.pagerank(g, alpha=0.85).items(), key=itemgetter(1), reverse=True)[:3]
 
     g = nx.barbell_graph(6, 0)  # 两个完全图由一条边相接
     nx.has_bridges(g), list(nx.bridges(g))
@@ -235,22 +234,17 @@ def _(mo):
 
 @app.cell
 def _(nx):
+    karate = nx.karate_club_graph()
+    nx.clustering(karate)  # 每个顶点的 C_i
+    nx.average_clustering(karate)  # 全网平均 C
 
-    g_2 = nx.karate_club_graph()
-    nx.clustering(g_2)  # 每个顶点的 C_i
-    nx.average_clustering(g_2)  # 全网平均 C
-
-    g_2 = nx.path_graph(10)
+    path = nx.path_graph(10)
     partition = [[0, 1], [2, 3], [4, 5], [6, 7], [8, 9]]
-    q = nx.quotient_graph(g_2, partition, relabel=True)
+    q = nx.quotient_graph(path, partition, relabel=True)
     q.nodes, q.edges  # noqa: B018  # 折叠后的像图
 
-    from networkx.algorithms.community import (
-        louvain_communities as louvain_communities_2,
-    )
-
-    communities = louvain_communities_2(g_2, seed=42)
-    nx.community.modularity(g_2, communities)
+    communities = nx.community.louvain_communities(path, seed=42)
+    nx.community.modularity(path, communities)
 
 
 if __name__ == "__main__":
