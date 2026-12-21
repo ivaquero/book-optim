@@ -43,22 +43,22 @@ def _(mo):
 
 @app.cell
 def _(np, pd):
-    _a = np.loadtxt("data/14_1_1.txt")
-    _b = np.linalg.norm(_a, axis=0)
-    _m1 = _a.max(axis=0)
-    _m2 = _a.min(axis=0)
-    R1 = _a / _b
-    R2 = _a / _m1
-    R3 = (_a - _m2) / (_m1 - _m2)
-    R1[:, 3] = 1 - _a[:, 3] / _b[3]
-    R2[:, 3] = _m2[3] / _a[:, 3]
-    R3[:, 3] = (_m1[3] - _a[:, 3]) / (_m1[3] - _m2[3])
+    a = np.loadtxt("data/14_1_1.txt")
+    b = np.linalg.norm(a, axis=0)
+    m1 = a.max(axis=0)
+    m2 = a.min(axis=0)
+    R1 = a / b
+    R2 = a / m1
+    R3 = (a - m2) / (m1 - m2)
+    R1[:, 3] = 1 - a[:, 3] / b[3]
+    R2[:, 3] = m2[3] / a[:, 3]
+    R3[:, 3] = (m1[3] - a[:, 3]) / (m1[3] - m2[3])
     np.savetxt("data/14_1_2.txt", R1, fmt="%.4f")
-    _f = pd.ExcelWriter("data/14_1_3.xlsx")
-    pd.DataFrame(R1).to_excel(_f, index=None)
-    pd.DataFrame(R2).to_excel(_f, sheet_name="Sheet2", index=None)
-    pd.DataFrame(R3).to_excel(_f, sheet_name="Sheet3", index=None)
-    _f.close()
+    f = pd.ExcelWriter("data/14_1_3.xlsx")
+    pd.DataFrame(R1).to_excel(f, index=None)
+    pd.DataFrame(R2).to_excel(f, sheet_name="Sheet2", index=None)
+    pd.DataFrame(R3).to_excel(f, sheet_name="Sheet3", index=None)
+    f.close()
 
 
 @app.cell(hide_code=True)
@@ -72,40 +72,40 @@ def _(mo):
 
 @app.cell
 def _(fsolve, np, plt):
-    def _f1(t):
+    def f1(t):
         return [
             1 / (1 + t[0] / (1 - t[1]) ** 2) - 0.01,
             1 / (1 + t[0] / (3 - t[1]) ** 2) - 0.8,
         ]
 
-    _c1 = fsolve(_f1, [0.5, 0.5])
+    c1 = fsolve(f1, [0.5, 0.5])
 
-    def _f2(t):
+    def f2(t):
         return [t[0] * np.log(3) + t[1] - 0.8, t[0] * np.log(5) + t[1] - 1]
 
-    _c2 = fsolve(_f2, [0.5, 0.5])
+    c2 = fsolve(f2, [0.5, 0.5])
 
-    def _fx(x):
-        return 1 / (1 + _c1[0] / (x - _c1[1]) ** 2) * ((x >= 1) & (x <= 3)) + (
-            _c2[0] * np.log(x) + _c2[1]
+    def fx(x):
+        return 1 / (1 + c1[0] / (x - c1[1]) ** 2) * ((x >= 1) & (x <= 3)) + (
+            c2[0] * np.log(x) + c2[1]
         ) * ((x > 3) & (x <= 5))
 
     x0 = np.linspace(1, 5, 100)
     _fig, ax = plt.subplots()
-    ax.plot(x0, _fx(x0))
+    ax.plot(x0, fx(x0))
     d0 = np.loadtxt("data/14_1_1.txt")
-    _d1 = d0[:, 0]
-    _d2 = d0[:, 3:]
-    e20 = _fx(_d2)
+    d1 = d0[:, 0]
+    d2 = d0[:, 3:]
+    e20 = fx(d2)
     e21 = e20.mean(1)
     e2 = (e21 - min(e21)) / (max(e21) - min(e21))
-    e1 = (_d1 - min(_d1)) / (max(_d1) - min(_d1))
-    _f = (e1 + e2) / 2
-    _ind = np.argsort(-_f)
-    _ind[_ind] = np.arange(1, len(_ind) + 1)
-    print("综合得分：\n", _f)
-    print("综合得分排序：\n", _ind)
-    np.savetxt("data/14_1_2_score.txt", _f)
+    e1 = (d1 - min(d1)) / (max(d1) - min(d1))
+    f_2 = (e1 + e2) / 2
+    ind = np.argsort(-f_2)
+    ind[ind] = np.arange(1, len(ind) + 1)
+    print("综合得分：\n", f_2)
+    print("综合得分排序：\n", ind)
+    np.savetxt("data/14_1_2_score.txt", f_2)
     plt.show()
 
 
@@ -119,30 +119,30 @@ def _(mo):
 
 @app.cell
 def _(cp, fsolve, np, pd):
-    def _f1(t):
+    def f1_2(t):
         return [
             1 / (1 + t[0] / (1 - t[1]) ** 2) - 0.01,
             1 / (1 + t[0] / (4 - t[1]) ** 2) - 0.8,
         ]
 
-    _c1 = fsolve(_f1, [0.5, 0.5])
+    c1_2 = fsolve(f1_2, [0.5, 0.5])
 
-    def _f2(t):
+    def f2_2(t):
         return [t[0] * np.log(4) + t[1] - 0.8, t[0] * np.log(7) + t[1] - 1]
 
-    _c2 = fsolve(_f2, [0.5, 0.5])
+    c2_2 = fsolve(f2_2, [0.5, 0.5])
 
-    def _f(x):
-        return 1 / (1 + _c1[0] / (x - _c1[1]) ** 2) * ((x >= 1) & (x <= 4)) + (
-            _c2[0] * np.log(x) + _c2[1]
+    def f_3(x):
+        return 1 / (1 + c1_2[0] / (x - c1_2[1]) ** 2) * ((x >= 1) & (x <= 4)) + (
+            c2_2[0] * np.log(x) + c2_2[1]
         ) * ((x > 4) & (x <= 7))
 
-    _d1 = np.loadtxt("data/til14_1_1.txt")
-    _d2 = np.loadtxt("data/14_1_3.txt")
-    _a = _d1[:, 3:]
-    _b = _d2[:, 6:]
+    d1_2 = np.loadtxt("data/til14_1_1.txt")
+    d2_2 = np.loadtxt("data/14_1_3.txt")
+    a_2 = d1_2[:, 3:]
+    b_2 = d2_2[:, 6:]
 
-    def _g(x):
+    def g(x):
         return (
             4 * (x == 0)
             + 5 * (x == -1)
@@ -153,40 +153,40 @@ def _(cp, fsolve, np, pd):
             + (x >= 3)
         )
 
-    m = _b.shape[0]
-    _n = _a.shape[0]
-    _s = np.zeros((_n, m))
-    for _i in range(_n):
-        for _j in range(m):
-            t1 = _g(_b[_j, :] - _a[_i, :])
-            t2 = _f(t1)
-            _s[_i, _j] = t2.mean()
-    _d = np.loadtxt("data/til14_1_2.txt")
-    _x = cp.Variable((_n, m), integer=True)
-    _obj = cp.Maximize(
-        cp.sum(cp.multiply(_d, cp.sum(_x, axis=1))) + cp.sum(cp.multiply(_s, _x))
+    m = b_2.shape[0]
+    n = a_2.shape[0]
+    s = np.zeros((n, m))
+    for i_2 in range(n):
+        for j in range(m):
+            t1 = g(b_2[j, :] - a_2[i_2, :])
+            t2 = f_3(t1)
+            s[i_2, j] = t2.mean()
+    d = np.loadtxt("data/til14_1_2.txt")
+    x_2 = cp.Variable((n, m), integer=True)
+    obj = cp.Maximize(
+        cp.sum(cp.multiply(d, cp.sum(x_2, axis=1))) + cp.sum(cp.multiply(s, x_2))
     )
-    _con = [
-        cp.sum(_x) == 8,
-        cp.sum(_x, axis=1) <= 1,
-        cp.sum(_x, axis=0) >= 1,
-        cp.sum(_x, axis=0) <= 2,
-        _x >= 0,
-        _x <= 1,
+    con = [
+        cp.sum(x_2) == 8,
+        cp.sum(x_2, axis=1) <= 1,
+        cp.sum(x_2, axis=0) >= 1,
+        cp.sum(x_2, axis=0) <= 2,
+        x_2 >= 0,
+        x_2 <= 1,
     ]
-    _prob = cp.Problem(_obj, _con)
-    _prob.solve(solver="GLPK_MI")
-    print("最优值：", _prob.value)
-    print("最优解：\n", _x.value)
-    _i, _j = np.nonzero(_x.value)
-    pf0 = _s * _x.value
+    prob = cp.Problem(obj, con)
+    prob.solve(solver="GLPK_MI")
+    print("最优值：", prob.value)
+    print("最优解：\n", x_2.value)
+    i_2, j = np.nonzero(x_2.value)
+    pf0 = s * x_2.value
     pf = pf0[np.nonzero(pf0)]
-    _out = np.vstack([_j + 1, _i + 1, _d[_i], pf])
-    _ind = np.argsort(_j)
-    _out = _out[:, _ind]
+    out = np.vstack([j + 1, i_2 + 1, d[i_2], pf])
+    ind_2 = np.argsort(j)
+    out = out[:, ind_2]
     fid = pd.ExcelWriter("data/14_1_4.xlsx")
-    pd.DataFrame(_s).to_excel(fid, index=None)
-    pd.DataFrame(_out).to_excel(fid, sheet_name="Sheet2", index=None)
+    pd.DataFrame(s).to_excel(fid, index=None)
+    pd.DataFrame(out).to_excel(fid, sheet_name="Sheet2", index=None)
     fid.close()
 
 
@@ -199,15 +199,15 @@ def _(mo):
 
 @app.cell
 def _(cp, np, pd):
-    def _fx(x):
+    def fx_2(x):
         return np.log(4 - x) / np.log(3)
 
-    _w = _fx(np.arange(1, 4))
-    _d1 = np.loadtxt("data/til14_1_1.txt")
-    _d2 = np.loadtxt("data/14_1_3.txt")
-    _a = _d1[:, [1, 2]]
+    w = fx_2(np.arange(1, 4))
+    d1_3 = np.loadtxt("data/til14_1_1.txt")
+    d2_3 = np.loadtxt("data/14_1_3.txt")
+    a_3 = d1_3[:, [1, 2]]
 
-    def _g(x):
+    def g_2(x):
         return (
             0 * (x == 1)
             + np.array([1, 2]) * (x == 2)
@@ -216,35 +216,35 @@ def _(cp, np, pd):
         )
 
     wij = np.zeros((16, 7))
-    for _i in range(16):
-        wij[_i, _g(_a[_i, 0])] = 1
-        wij[_i, _g(_a[_i, 1])] = _w[1]
-    tj = _d2[:, 1:6]
+    for i_3 in range(16):
+        wij[i_3, g_2(a_3[i_3, 0])] = 1
+        wij[i_3, g_2(a_3[i_3, 1])] = w[1]
+    tj = d2_3[:, 1:6]
     t = wij * tj.mean(axis=1)
-    _s = pd.read_excel("data/14_1_4.xlsx").values
-    _r = np.sqrt(_s * t)
-    _x = cp.Variable((16, 7), integer=True)
-    _obj = cp.Maximize(cp.sum(cp.multiply(_r, _x)))
-    _con = [
-        cp.sum(_x) == 8,
-        cp.sum(_x, axis=1) <= 1,
-        cp.sum(_x, axis=0) >= 1,
-        cp.sum(_x, axis=0) <= 2,
-        _x >= 0,
-        _x <= 1,
+    s_2 = pd.read_excel("data/14_1_4.xlsx").values
+    r = np.sqrt(s_2 * t)
+    x_3 = cp.Variable((16, 7), integer=True)
+    obj_2 = cp.Maximize(cp.sum(cp.multiply(r, x_3)))
+    con_2 = [
+        cp.sum(x_3) == 8,
+        cp.sum(x_3, axis=1) <= 1,
+        cp.sum(x_3, axis=0) >= 1,
+        cp.sum(x_3, axis=0) <= 2,
+        x_3 >= 0,
+        x_3 <= 1,
     ]
-    _prob = cp.Problem(_obj, _con)
-    _prob.solve(solver="GLPK_MI")
-    print("最优值：", _prob.value)
-    xx = _x.value
+    prob_2 = cp.Problem(obj_2, con_2)
+    prob_2.solve(solver="GLPK_MI")
+    print("最优值：", prob_2.value)
+    xx = x_3.value
     print("最优解：\n", xx)
-    _i, _j = np.nonzero(xx)
-    fc0 = _r * xx
+    i_3, j_2 = np.nonzero(xx)
+    fc0 = r * xx
     fc = fc0[np.nonzero(fc0)]
-    _out = np.vstack([_j + 1, _i + 1, fc])
-    _ind = np.argsort(_j)
-    _out = _out[:, _ind]
-    pd.DataFrame(_out).to_excel("data/14_1_5.xlsx", index=None)
+    out_2 = np.vstack([j_2 + 1, i_3 + 1, fc])
+    ind_3 = np.argsort(j_2)
+    out_2 = out_2[:, ind_3]
+    pd.DataFrame(out_2).to_excel("data/14_1_5.xlsx", index=None)
 
 
 @app.cell(hide_code=True)
@@ -258,30 +258,30 @@ def _(mo):
 
 @app.cell
 def _(np, rankdata):
-    _a = np.loadtxt("data/14_1_2.txt")
-    bp = _a.max(axis=0)
-    bm = _a.min(axis=0)
-    _d1 = np.linalg.norm(_a - bp, axis=1)
-    _d2 = np.linalg.norm(_a - bm, axis=1)
-    _f1 = _d2 / (_d1 + _d2)
-    print("TOPSIS 评价值：", _f1)
-    c = bp - _a
-    _m1 = c.max()
-    _m2 = c.min()
-    _r = 0.5
-    xs = (_m2 + _r * _m1) / (c + _r * _m1)
-    _f2 = xs.mean(axis=1)
-    print("灰色关联度：", np.round(_f2, 4))
-    _n = _a.shape[0]
-    _s = _a.sum(axis=0)
-    P = _a / _s
-    e = -(P * np.log(P)).sum(axis=0) / np.log(_n)
-    _g = 1 - e
-    _w = _g / _g.sum()
-    _f3 = P @ _w
-    print("评价值：", np.round(_f3, 4))
-    _R = rankdata(_a, axis=0)
-    RSR = _R.mean(axis=1) / _n
+    a_4 = np.loadtxt("data/14_1_2.txt")
+    bp = a_4.max(axis=0)
+    bm = a_4.min(axis=0)
+    d1_4 = np.linalg.norm(a_4 - bp, axis=1)
+    d2_4 = np.linalg.norm(a_4 - bm, axis=1)
+    f1_3 = d2_4 / (d1_4 + d2_4)
+    print("TOPSIS 评价值：", f1_3)
+    c = bp - a_4
+    m1_2 = c.max()
+    m2_2 = c.min()
+    r_2 = 0.5
+    xs = (m2_2 + r_2 * m1_2) / (c + r_2 * m1_2)
+    f2_3 = xs.mean(axis=1)
+    print("灰色关联度：", np.round(f2_3, 4))
+    n_2 = a_4.shape[0]
+    s_3 = a_4.sum(axis=0)
+    P = a_4 / s_3
+    e = -(P * np.log(P)).sum(axis=0) / np.log(n_2)
+    g_3 = 1 - e
+    w_2 = g_3 / g_3.sum()
+    f3 = P @ w_2
+    print("评价值：", np.round(f3, 4))
+    R = rankdata(a_4, axis=0)
+    RSR = R.mean(axis=1) / n_2
     print("秩和比：", np.round(RSR, 4))
 
 
@@ -296,9 +296,9 @@ def _(mo):
 
 @app.cell
 def _(np):
-    _a = np.array([[0.4, 0.3, 0.5, 0.3], [0.3, 0.3, 0.4, 0.4], [0.2, 0.3, 0.3, 0.3]])
-    _b = np.array([0.2, 0.3, 0.4, 0.3])
-    N = np.array([1 - abs(e - _b).sum() / 3 for e in _a])
+    a_5 = np.array([[0.4, 0.3, 0.5, 0.3], [0.3, 0.3, 0.4, 0.4], [0.2, 0.3, 0.3, 0.3]])
+    b_3 = np.array([0.2, 0.3, 0.4, 0.3])
+    N = np.array([1 - abs(e - b_3).sum() / 3 for e in a_5])
     print("贴近度为：", np.round(N, 4))
 
 
@@ -313,15 +313,15 @@ def _(mo):
 
 @app.cell
 def _(np):
-    _a = np.loadtxt("data/14_4.txt")
+    a_6 = np.loadtxt("data/14_4.txt")
 
-    def _f1(x):
+    def f1_4(x):
         return x / 8800
 
-    def _f2(x):
+    def f2_4(x):
         return 1 - x / 8000
 
-    def _f3(x):
+    def f3_2(x):
         return (x <= 5.5) + (8 - x) / (8 - 5.5) * ((x > 5.5) & (x < 8))
 
     def f4(x):
@@ -330,10 +330,10 @@ def _(np):
     def f5(x):
         return (x - 50) / (1500 - 50)
 
-    funcs = [_f1, _f2, _f3, f4, f5]
-    _R = np.array([funcs[i](_a[i]) for i in range(len(_a))])
-    _w = np.array([0.25, 0.2, 0.2, 0.1, 0.25])
-    B = _w @ _R
+    funcs = [f1_4, f2_4, f3_2, f4, f5]
+    R_2 = np.array([funcs[i](a_6[i]) for i in range(len(a_6))])
+    w_3 = np.array([0.25, 0.2, 0.2, 0.1, 0.25])
+    B = w_3 @ R_2
     print("评价值：", np.round(B, 4))
 
 
@@ -348,17 +348,17 @@ def _(mo):
 
 @app.cell
 def _(cp, np):
-    _d = np.loadtxt("data/14_5.txt")
-    _a = _d[:, :3]
-    _b = _d[:, 3:]
+    d_2 = np.loadtxt("data/14_5.txt")
+    a_7 = d_2[:, :3]
+    b_4 = d_2[:, 3:]
     u = cp.Variable(3, pos=True)
     v = cp.Variable(2, pos=True)
-    for _j in range(10):
-        _con = [_a @ u >= _b @ v, _a[_j] @ u == 1]
-        _obj = cp.Maximize(_b[_j] @ v)
-        _prob = cp.Problem(_obj, _con)
-        _prob.solve(solver="GLPK_MI")
-        print("第", str(_j + 1), "个对象最优值：", round(_prob.value, 4))
+    for j_3 in range(10):
+        con_3 = [a_7 @ u >= b_4 @ v, a_7[j_3] @ u == 1]
+        obj_3 = cp.Maximize(b_4[j_3] @ v)
+        prob_3 = cp.Problem(obj_3, con_3)
+        prob_3.solve(solver="GLPK_MI")
+        print("第", str(j_3 + 1), "个对象最优值：", round(prob_3.value, 4))
         print("最优解：\n", np.round(u.value, 4), "\n", np.round(v.value, 4))
 
 

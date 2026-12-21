@@ -41,7 +41,7 @@ def _(mo):
 
 @app.cell
 def _(np, sp):
-    _A = np.array(
+    A = np.array(
         [
             [3, 1, 1, 1, 1, -1],
             [1, 3, 1, 1, -1, 1],
@@ -52,7 +52,7 @@ def _(np, sp):
         ],
         dtype=int,
     )
-    Az1 = np.hstack([_A.T, -np.ones((6, 1))])
+    Az1 = np.hstack([A.T, -np.ones((6, 1))])
     Az2 = np.vstack([Az1, [1, 1, 1, 1, 1, 1, 0]])
     B = np.array([[0, 0, 0, 0, 0, 0, 1]]).T
     Az3 = np.hstack([Az2, B])
@@ -61,7 +61,7 @@ def _(np, sp):
     s2 = np.linalg.pinv(Az2) @ B
     print("行最简形为：\n", s1[0])
     print("最小范数解为：\n", s2)
-    np.savetxt("data/16_3.txt", _A, fmt="%.0f")
+    np.savetxt("data/16_3.txt", A, fmt="%.0f")
 
 
 @app.cell(hide_code=True)
@@ -75,23 +75,23 @@ def _(mo):
 
 @app.cell
 def _(cp, np):
-    _A = np.loadtxt("data/16_3.txt")
-    _x = cp.Variable(6, pos=True)
-    _y = cp.Variable(6, pos=True)
-    _u = cp.Variable()
-    _v = cp.Variable()
-    _ob1 = cp.Maximize(_u)
-    _con1 = [_A.T @ _x >= _u, sum(_x) == 1]
-    _prob1 = cp.Problem(_ob1, _con1)
-    _prob1.solve(solver="GLPK_MI")
-    print("最优值 u:", _prob1.value)
-    print("最优解 x:\n", _x.value)
-    _ob2 = cp.Minimize(_v)
-    _con2 = [_A @ _y <= _v, sum(_y) == 1]
-    _prob2 = cp.Problem(_ob2, _con2)
-    _prob2.solve(solver="GLPK_MI")
-    print("最优解 v:", _prob2.value)
-    print("最优解 y:\n", _y.value)
+    A_2 = np.loadtxt("data/16_3.txt")
+    x_2 = cp.Variable(6, pos=True)
+    y = cp.Variable(6, pos=True)
+    u = cp.Variable()
+    v = cp.Variable()
+    ob1 = cp.Maximize(u)
+    con1 = [A_2.T @ x_2 >= u, sum(x_2) == 1]
+    prob1 = cp.Problem(ob1, con1)
+    prob1.solve(solver="GLPK_MI")
+    print("最优值 u:", prob1.value)
+    print("最优解 x:\n", x_2.value)
+    ob2 = cp.Minimize(v)
+    con2 = [A_2 @ y <= v, sum(y) == 1]
+    prob2 = cp.Problem(ob2, con2)
+    prob2.solve(solver="GLPK_MI")
+    print("最优解 v:", prob2.value)
+    print("最优解 y:\n", y.value)
 
 
 @app.cell(hide_code=True)
@@ -105,25 +105,25 @@ def _(mo):
 
 @app.cell
 def _(cp, np):
-    _A = np.array(
+    A_3 = np.array(
         [[1 / 3, 1 / 2, -1 / 3], [-2 / 5, 1 / 5, -1 / 2], [1 / 2, -3 / 5, 1 / 3]]
     )
-    _x = cp.Variable(3, pos=True)
-    _y = cp.Variable(3, pos=True)
-    _u = cp.Variable()
-    _v = cp.Variable()
-    _ob1 = cp.Maximize(_u)
-    _con1 = [_A.T @ _x >= _u, sum(_x) == 1]
-    _prob1 = cp.Problem(_ob1, _con1)
-    _prob1.solve(solver="GLPK_MI")
-    print("最优值 u:", _prob1.value)
-    print("最优解 x:\n", np.round(_x.value, 4))
-    _ob2 = cp.Minimize(_v)
-    _con2 = [_A @ _y <= _v, sum(_y) == 1]
-    _prob2 = cp.Problem(_ob2, _con2)
-    _prob2.solve(solver="GLPK_MI")
-    print("最优解 v:", _prob2.value)
-    print("最优解 y:\n", np.round(_y.value, 4))
+    x_3 = cp.Variable(3, pos=True)
+    y_2 = cp.Variable(3, pos=True)
+    u_2 = cp.Variable()
+    v_2 = cp.Variable()
+    ob1_2 = cp.Maximize(u_2)
+    con1_2 = [A_3.T @ x_3 >= u_2, sum(x_3) == 1]
+    prob1_2 = cp.Problem(ob1_2, con1_2)
+    prob1_2.solve(solver="GLPK_MI")
+    print("最优值 u:", prob1_2.value)
+    print("最优解 x:\n", np.round(x_3.value, 4))
+    ob2_2 = cp.Minimize(v_2)
+    con2_2 = [A_3 @ y_2 <= v_2, sum(y_2) == 1]
+    prob2_2 = cp.Problem(ob2_2, con2_2)
+    prob2_2.solve(solver="GLPK_MI")
+    print("最优解 v:", prob2_2.value)
+    print("最优解 y:\n", np.round(y_2.value, 4))
 
 
 @app.cell(hide_code=True)
@@ -143,20 +143,20 @@ def _(minimize, np):
     def obj(z):
         return z.sum()
 
-    _con1 = {"type": "ineq", "fun": lambda z: z[:3] @ a @ z[3:] - a @ z[3:]}
-    _con2 = {"type": "ineq", "fun": lambda z: z[:3] @ b @ z[3:] - b.T @ z[:3]}
+    con1_3 = {"type": "ineq", "fun": lambda z: z[:3] @ a @ z[3:] - a @ z[3:]}
+    con2_3 = {"type": "ineq", "fun": lambda z: z[:3] @ b @ z[3:] - b.T @ z[:3]}
     con3 = {"type": "eq", "fun": lambda z: z[:3].sum() - 1}
     con4 = {"type": "eq", "fun": lambda z: z[3:].sum() - 1}
-    con = [_con1, _con2, con3, con4]
+    con = [con1_3, con2_3, con3, con4]
     bd = [(0, 1) for i in range(6)]
     s = minimize(obj, np.ones(6), constraints=con, bounds=bd)
     print("解的详细信息如下：\n", s)
-    _x = s.x[:3]
-    _y = s.x[3:]
-    print("x 的解为:", _x)
-    print("y 的解为:", _y)
-    print("甲队平均得分:", _x @ a @ _y)
-    print("乙队平均得分:", _x @ b @ _y)
+    x_4 = s.x[:3]
+    y_3 = s.x[3:]
+    print("x 的解为:", x_4)
+    print("y 的解为:", y_3)
+    print("甲队平均得分:", x_4 @ a @ y_3)
+    print("乙队平均得分:", x_4 @ b @ y_3)
 
 
 if __name__ == "__main__":

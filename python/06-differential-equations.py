@@ -31,15 +31,6 @@ def _():
     return curve_fit, minimize, np, odeint, pd, plt
 
 
-@app.cell(hide_code=True)
-def _(mo):
-    mo.md(r"""
-    ## 全局绘图配置
-
-    用 `plt.rc` 设置全局绘图：启用 TeX 渲染数学公式（`usetex=True`），统一中文字体与字号（字号最终为 15），保证后续各图的公式标签正常显示。
-    """)
-
-
 @app.cell
 def _(plt):
     plt.rc("text", usetex=False)
@@ -60,22 +51,22 @@ def _(mo):
 @app.cell
 def _(np, plt):
     i0 = 0.1
-    _r = 0.01
+    r_2 = 0.01
 
     def it(t):
-        return 1 / (1 + (1 / i0 - 1) * np.exp(-_r * t))
+        return 1 / (1 + (1 / i0 - 1) * np.exp(-r_2 * t))
 
     def dit(t):
-        return _r * it(t) * (1 - it(t))
+        return r_2 * it(t) * (1 - it(t))
 
-    _t = np.linspace(0, 800, 801)
-    _fig, (_ax, _ax2) = plt.subplots(1, 2)
-    _ax.plot(_t, dit(_t))
-    _ax.set(xlabel="$t$")
-    _ax.set_ylabel("$\\frac{di}{dt}$", rotation=0)
-    _ax2.plot(_t, it(_t))
-    _ax2.set(xlabel="$t$")
-    _ax2.set_ylabel("$i(t)$", rotation=0)
+    t_2 = np.linspace(0, 800, 801)
+    _fig, (ax, ax2) = plt.subplots(1, 2)
+    ax.plot(t_2, dit(t_2))
+    ax.set(xlabel="$t$")
+    ax.set_ylabel("$\\frac{di}{dt}$", rotation=0)
+    ax2.plot(t_2, it(t_2))
+    ax2.set(xlabel="$t$")
+    ax2.set_ylabel("$i(t)$", rotation=0)
     plt.show()
 
 
@@ -93,10 +84,10 @@ def _(np, odeint, plt):
     def yx(y, x):
         return [y[1], np.sqrt(1 + y[1] ** 2) / 5 / (1 - x)]
 
-    _x0 = np.arange(0, 1, 1e-05)
-    _y0 = odeint(yx, [0, 0], _x0)
-    _fig, _ax = plt.subplots()
-    _ax.plot(_x0, _y0[:, 0])
+    x0 = np.arange(0, 1, 1e-05)
+    y0 = odeint(yx, [0, 0], x0)
+    _fig, ax_2 = plt.subplots()
+    ax_2.plot(x0, y0[:, 0])
     plt.show()
 
 
@@ -124,18 +115,18 @@ def _(np, odeint, plt):
         ]
 
     s01 = np.random.rand(3)
-    _t0 = np.linspace(0, 50, 5000)
-    _s1 = odeint(g, s01, _t0)
-    _fig = plt.figure()
-    _ax = _fig.add_subplot(1, 2, 1, projection="3d")
-    _ax.plot(_s1[:, 0], _s1[:, 1], _s1[:, 2], "r")
-    _ax.set(xlabel="$x$", ylabel="$y$", zlabel="$z$")
+    t0 = np.linspace(0, 50, 5000)
+    s1 = odeint(g, s01, t0)
+    fig = plt.figure()
+    ax_3 = fig.add_subplot(1, 2, 1, projection="3d")
+    ax_3.plot(s1[:, 0], s1[:, 1], s1[:, 2], "r")
+    ax_3.set(xlabel="$x$", ylabel="$y$", zlabel="$z$")
     s02 = s01 + 1e-06
-    _s2 = odeint(g, s02, _t0)
-    _ax2 = _fig.add_subplot(1, 2, 2)
-    _ax2.plot(_t0, _s1[:, 0] - _s2[:, 0], ".-")
-    _ax2.set(xlabel="$t$")
-    _ax2.set_ylabel("$x_1(t)-x_2(t)$", rotation=90)
+    s2 = odeint(g, s02, t0)
+    ax2_2 = fig.add_subplot(1, 2, 2)
+    ax2_2.plot(t0, s1[:, 0] - s2[:, 0], ".-")
+    ax2_2.set(xlabel="$t$")
+    ax2_2.set_ylabel("$x_1(t)-x_2(t)$", rotation=90)
     plt.show()
 
 
@@ -171,19 +162,19 @@ def _(np, odeint, plt):
         )
 
     t1 = np.linspace(0, 3.4068, 100)
-    _s1 = odeint(df, [0, 0], t1, args=(20,))
-    d1 = d(_s1, t1)
-    _fig, _ax = plt.subplots()
-    _ax.plot(t1, d1)
-    _ax.set(xlabel="$t$")
-    _ax.set_ylabel("$d$", rotation=0)
-    _fig2, _ax2 = plt.subplots()
+    s1_2 = odeint(df, [0, 0], t1, args=(20,))
+    d1 = d(s1_2, t1)
+    _fig, ax_4 = plt.subplots()
+    ax_4.plot(t1, d1)
+    ax_4.set(xlabel="$t$")
+    ax_4.set_ylabel("$d$", rotation=0)
+    _fig2, ax2_3 = plt.subplots()
     t2 = np.linspace(0, 50, 501)
-    _s2 = odeint(df, [0, 0], t2, args=(5,))
-    d2 = d(_s2, t2)
-    _ax2.plot(t2, d2)
-    _ax2.set(xlabel="$t$")
-    _ax2.set_ylabel("$d$", rotation=0)
+    s2_2 = odeint(df, [0, 0], t2, args=(5,))
+    d2 = d(s2_2, t2)
+    ax2_3.plot(t2, d2)
+    ax2_3.set(xlabel="$t$")
+    ax2_3.set_ylabel("$d$", rotation=0)
     plt.show()
 
 
@@ -215,10 +206,10 @@ def _(np, odeint, plt):
             - mu * z[2] / ((z[0] + lamda) ** 2 + z[2] ** 2) ** (3 / 2),
         ]
 
-    _t = np.linspace(0, 100, 1001)
-    s = odeint(dz, [1.2, 0, 0, -1.0494], _t)
-    _fig, _ax = plt.subplots()
-    _ax.plot(s[:, 0], s[:, 2])
+    t_3 = np.linspace(0, 100, 1001)
+    s = odeint(dz, [1.2, 0, 0, -1.0494], t_3)
+    _fig, ax_5 = plt.subplots()
+    ax_5.plot(s[:, 0], s[:, 2])
     plt.show()
 
 
@@ -233,38 +224,38 @@ def _(mo):
 
 @app.cell
 def _(curve_fit, np, pd):
-    _a = pd.read_excel("data/8_13.xlsx", header=None)
-    _b = _a.values
-    _xd = _b[1::2, :]
-    _xd = _xd[~np.isnan(_xd)]
+    a = pd.read_excel("data/8_13.xlsx", header=None)
+    b = a.values
+    xd = b[1::2, :]
+    xd = xd[~np.isnan(xd)]
     td = np.linspace(1790, 2000, 22)
 
-    def _x(t, r, xm):
+    def x_2(t, r, xm):
         return xm / (1 + (xm / 3.9 - 1) * np.exp(-r * (t - 1790)))
 
-    _bd = [(0, 200), (0.1, 1000)]
-    p1 = curve_fit(_x, td[1:], _xd[1:], bounds=_bd)[0]
+    bd = [(0, 200), (0.1, 1000)]
+    p1 = curve_fit(x_2, td[1:], xd[1:], bounds=bd)[0]
     print(p1)
-    print("2010 年的预测值为：", round(_x(2010, *p1), 4))
-    _n = len(_xd)
-    b1 = np.diff(_xd) / 10 / _xd[:-1]
-    a1 = np.vstack([np.ones(_n - 1), -_xd[:-1]]).T
+    print("2010 年的预测值为：", round(x_2(2010, *p1), 4))
+    n = len(xd)
+    b1 = np.diff(xd) / 10 / xd[:-1]
+    a1 = np.vstack([np.ones(n - 1), -xd[:-1]]).T
     p2 = np.linalg.pinv(a1) @ b1
-    _r = p2[0]
-    xm = _r / p2[1]
-    xh2 = _x(2010, _r, xm)
+    r_3 = p2[0]
+    xm = r_3 / p2[1]
+    xh2 = x_2(2010, r_3, xm)
     print("----------")
-    print(round(_r, 4))
+    print(round(r_3, 4))
     print(round(xm, 4))
     print(round(xh2, 4))
-    b2 = np.diff(_xd) / 10 / _xd[1:]
-    a2 = np.vstack([np.ones(_n - 1), -_xd[1:]]).T
+    b2 = np.diff(xd) / 10 / xd[1:]
+    a2 = np.vstack([np.ones(n - 1), -xd[1:]]).T
     p3 = np.linalg.pinv(a2) @ b2
-    _r = p3[0]
-    xm = _r / p3[1]
-    xh3 = _x(2010, _r, xm)
+    r_3 = p3[0]
+    xm = r_3 / p3[1]
+    xh3 = x_2(2010, r_3, xm)
     print("----------")
-    print(round(_r, 4))
+    print(round(r_3, 4))
     print(round(xm, 4))
     print(round(xh3, 4))
 
@@ -280,19 +271,19 @@ def _(mo):
 
 @app.cell
 def _(np):
-    _t0 = np.array([0, 1, 2, 3, 4, 5, 6, 8, 10, 12, 14, 16, 18])
-    _x0 = np.array([60, 63, 64, 63, 61, 58, 53, 44, 39, 38, 41, 46, 53])
-    _y0 = np.array([30, 34, 38, 44, 50, 55, 58, 56, 47, 38, 30, 27, 26])
-    _dt = np.diff(_t0)
-    dx = np.diff(_x0)
-    dy = np.diff(_y0)
-    temp = _x0[:-1] * _y0[:-1]
-    mat1 = np.vstack([_x0[:-1], -temp, np.zeros((2, 12))]).T
-    mat2 = np.vstack([np.zeros((2, 12)), -_y0[:-1], temp]).T
+    t0_2 = np.array([0, 1, 2, 3, 4, 5, 6, 8, 10, 12, 14, 16, 18])
+    x0_2 = np.array([60, 63, 64, 63, 61, 58, 53, 44, 39, 38, 41, 46, 53])
+    y0_2 = np.array([30, 34, 38, 44, 50, 55, 58, 56, 47, 38, 30, 27, 26])
+    dt = np.diff(t0_2)
+    dx = np.diff(x0_2)
+    dy = np.diff(y0_2)
+    temp = x0_2[:-1] * y0_2[:-1]
+    mat1 = np.vstack([x0_2[:-1], -temp, np.zeros((2, 12))]).T
+    mat2 = np.vstack([np.zeros((2, 12)), -y0_2[:-1], temp]).T
     mat = np.vstack([mat1, mat2])
-    _b = np.hstack([dx / _dt, dy / _dt])
-    _cs = np.linalg.pinv(mat) @ _b
-    print("参数 a,b,c,d 的值分别为:", np.round(_cs, 4))
+    b_2 = np.hstack([dx / dt, dy / dt])
+    cs = np.linalg.pinv(mat) @ b_2
+    print("参数 a,b,c,d 的值分别为:", np.round(cs, 4))
 
 
 @app.cell(hide_code=True)
@@ -307,11 +298,11 @@ def _(mo):
 @app.cell
 def _():
     Q = 300000
-    _r = 0.051 / 12
-    _N = 360
-    _x = round((1 + _r) ** _N * Q * _r / ((1 + _r) ** _N - 1), 2)
-    print(_x)
-    print(_x * _N)
+    r_4 = 0.051 / 12
+    N = 360
+    x_3 = round((1 + r_4) ** N * Q * r_4 / ((1 + r_4) ** N - 1), 2)
+    print(x_3)
+    print(x_3 * N)
 
 
 @app.cell(hide_code=True)
@@ -325,14 +316,14 @@ def _(mo):
 
 @app.cell
 def _(np, pd):
-    _a = pd.read_excel("data/8_13.xlsx", header=None)
-    _b = _a.values
-    _xd = _b[1::2, :]
-    _xd = _xd[~np.isnan(_xd)]
-    A = np.vstack([_xd[:-1], _xd[:-1] ** 2]).T
-    _cs = np.linalg.pinv(A) @ _xd[1:]
-    xh = _cs[0] * _xd[-1] + _cs[1] * _xd[-1] ** 2
-    print("参数值为：", np.round(_cs, 4))
+    a_2 = pd.read_excel("data/8_13.xlsx", header=None)
+    b_3 = a_2.values
+    xd_2 = b_3[1::2, :]
+    xd_2 = xd_2[~np.isnan(xd_2)]
+    A = np.vstack([xd_2[:-1], xd_2[:-1] ** 2]).T
+    cs_2 = np.linalg.pinv(A) @ xd_2[1:]
+    xh = cs_2[0] * xd_2[-1] + cs_2[1] * xd_2[-1] ** 2
+    print("参数值为：", np.round(cs_2, 4))
     print("2010 年人口预测值为：", round(xh, 4))
 
 
@@ -349,23 +340,23 @@ def _(mo):
 def _(np, plt):
     v = 1
     u = 5 * v
-    _dt = 4e-05
-    _x = 0
+    dt_2 = 4e-05
+    x_4 = 0
     y = 0
-    _t = 0
-    _fig, _ax = plt.subplots()
-    _ax.plot(_x, y, ".")
-    while _x <= 0.99999:
-        pq = [1 - _x, v * _t - y]
-        _x = _x + u * pq[0] / np.linalg.norm(pq) * _dt
-        y = y + u * pq[1] / np.linalg.norm(pq) * _dt
-        _t = _t + _dt
-        _ax.plot(_x, y, ".")
-    print("x=", round(_x, 4))
+    t_4 = 0
+    _fig, ax_6 = plt.subplots()
+    ax_6.plot(x_4, y, ".")
+    while x_4 <= 0.99999:
+        pq = [1 - x_4, v * t_4 - y]
+        x_4 = x_4 + u * pq[0] / np.linalg.norm(pq) * dt_2
+        y = y + u * pq[1] / np.linalg.norm(pq) * dt_2
+        t_4 = t_4 + dt_2
+        ax_6.plot(x_4, y, ".")
+    print("x=", round(x_4, 4))
     print("y=", round(y, 4))
-    print("t=", round(_t, 4))
-    _ax.set(xlabel="$x$")
-    _ax.set_ylabel("$y$", rotation=0)
+    print("t=", round(t_4, 4))
+    ax_6.set(xlabel="$x$")
+    ax_6.set_ylabel("$y$", rotation=0)
     plt.show()
 
 
@@ -380,13 +371,13 @@ def _(mo):
 
 @app.cell
 def _(np, plt):
-    _a = 1 - 0.2 ** (1 / 12)
-    _m = 1.109 * 10**5
+    a_3 = 1 - 0.2 ** (1 / 12)
+    m = 1.109 * 10**5
     w3 = 17.86
     w4 = 22.99
     X = []
     Z = []
-    _N = []
+    N_2 = []
     for k in np.arange(0, 0.875, 0.001):
         x1 = (
             1.22
@@ -395,28 +386,28 @@ def _(np, plt):
                 1
                 - 1
                 / (
-                    _m
-                    * (1 - _a - 0.42 * k) ** 8
-                    * (1 - _a) ** 24
-                    * (1 / 2 + (1 - _a - k) ** 8 * (1 - _a) ** 4)
+                    m
+                    * (1 - a_3 - 0.42 * k) ** 8
+                    * (1 - a_3) ** 24
+                    * (1 / 2 + (1 - a_3 - k) ** 8 * (1 - a_3) ** 4)
                 )
             )
         )
-        x2 = (1 - _a) ** 12 * x1
-        x3 = (1 - _a) ** 12 * x2
-        x4 = (1 - _a - 0.42 * k) ** 8 * (1 - _a) ** 4 * x3
+        x2 = (1 - a_3) ** 12 * x1
+        x3 = (1 - a_3) ** 12 * x2
+        x4 = (1 - a_3 - 0.42 * k) ** 8 * (1 - a_3) ** 4 * x3
         X.append([x1, x2, x3, x4])
-        _n = (
-            _m
-            * (1 - _a - 0.42 * k) ** 8
-            * (1 - _a) ** 24
-            * (1 / 2 + (1 - _a - k) ** 8 * (1 - _a) ** 4)
+        n_2 = (
+            m
+            * (1 - a_3 - 0.42 * k) ** 8
+            * (1 - a_3) ** 24
+            * (1 / 2 + (1 - a_3 - k) ** 8 * (1 - a_3) ** 4)
             * x1
         )
-        _N.append(_n)
+        N_2.append(n_2)
         z = (
-            0.42 * k * w3 * (1 - (1 - _a - 0.42 * k) ** 8) / (_a + 0.42 * k) * x3
-            + k * w4 * (1 - (1 - _a - k) ** 8) / (_a + k) * x4
+            0.42 * k * w3 * (1 - (1 - a_3 - 0.42 * k) ** 8) / (a_3 + 0.42 * k) * x3
+            + k * w4 * (1 - (1 - a_3 - k) ** 8) / (a_3 + k) * x4
         )
         Z.append(z)
     mz = max(np.array(Z))
@@ -427,10 +418,10 @@ def _(np, plt):
     print("各年龄组鱼群数：", X[ind])
     print("k4=", k4)
     print("k3=", k3)
-    _fig, _ax = plt.subplots()
-    _ax.plot(np.arange(0, 0.875, 0.001), Z)
-    _ax.set_ylabel("$z$", rotation=0)
-    _ax.set(xlabel="$k$")
+    _fig, ax_7 = plt.subplots()
+    ax_7.plot(np.arange(0, 0.875, 0.001), Z)
+    ax_7.set_ylabel("$z$", rotation=0)
+    ax_7.set(xlabel="$k$")
     plt.show()
 
 
@@ -443,42 +434,42 @@ def _(mo):
 
 @app.cell
 def _(minimize, np):
-    _a = 1 - 0.2 ** (1 / 12)
-    _m = 1.109 * 10**5
+    a_4 = 1 - 0.2 ** (1 / 12)
+    m_2 = 1.109 * 10**5
     w = [5.07, 11.55, 17.86, 22.99]
 
-    def _n(z):
+    def n_3(z):
         return (
-            _m / 2 * (1 - _a - 0.42 * z[4]) ** 8 * z[2]
-            + _m * (1 - _a - z[4]) ** 8 * z[3]
+            m_2 / 2 * (1 - a_4 - 0.42 * z[4]) ** 8 * z[2]
+            + m_2 * (1 - a_4 - z[4]) ** 8 * z[3]
         )
 
-    def _b(z):
-        return 1.22 * 10**11 / (1.22 * 10**11 + _n(z))
+    def b_4(z):
+        return 1.22 * 10**11 / (1.22 * 10**11 + n_3(z))
 
     def obj(z):
         return -(
             0.42
             * z[4]
             * w[2]
-            * (1 - (1 - _a - 0.42 * z[4]) ** 8)
-            / (_a + 0.42 * z[4])
+            * (1 - (1 - a_4 - 0.42 * z[4]) ** 8)
+            / (a_4 + 0.42 * z[4])
             * z[2]
-            + z[4] * w[3] * (1 - (1 - _a - z[4]) ** 8) / (_a + z[4]) * z[3]
+            + z[4] * w[3] * (1 - (1 - a_4 - z[4]) ** 8) / (a_4 + z[4]) * z[3]
         )
 
     con = [
-        {"type": "eq", "fun": lambda z: z[0] - _b(z) * _n(z)},
-        {"type": "eq", "fun": lambda z: z[1] - (1 - _a) ** 12 * z[0]},
-        {"type": "eq", "fun": lambda z: z[2] - (1 - _a) ** 12 * z[1]},
+        {"type": "eq", "fun": lambda z: z[0] - b_4(z) * n_3(z)},
+        {"type": "eq", "fun": lambda z: z[1] - (1 - a_4) ** 12 * z[0]},
+        {"type": "eq", "fun": lambda z: z[2] - (1 - a_4) ** 12 * z[1]},
         {
             "type": "eq",
-            "fun": lambda z: z[3] - (1 - _a - 0.42 * z[4]) ** 8 * (1 - _a) ** 4 * z[2],
+            "fun": lambda z: z[3] - (1 - a_4 - 0.42 * z[4]) ** 8 * (1 - a_4) ** 4 * z[2],
         },
     ]
-    _bd = [(10**9, np.inf) for i in range(4)]
-    _bd.append((0, 1 - _a))
-    res = minimize(obj, 1000 * np.random.rand(5), constraints=con, bounds=_bd)
+    bd_2 = [(10**9, np.inf) for i in range(4)]
+    bd_2.append((0, 1 - a_4))
+    res = minimize(obj, 1000 * np.random.rand(5), constraints=con, bounds=bd_2)
     print(res)
     print("最优解：", np.round(res.x, 4))
     print("目标函数的最优值：", round(res.fun, 4))

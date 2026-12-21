@@ -35,15 +35,6 @@ def _():
     return (KMeans, LDA, cross_val_score, inv, np, pd, plt, sch, silhouette_score)
 
 
-@app.cell(hide_code=True)
-def _(mo):
-    mo.md(r"""
-    ## 全局绘图配置
-
-    设置全局 `plt.rc`：启用 TeX 渲染数学公式、字号 16，保证后续谱系图与曲线的公式标签正常显示。
-    """)
-
-
 @app.cell
 def _(plt):
     plt.rc("text", usetex=False)
@@ -61,10 +52,10 @@ def _(mo):
 
 @app.cell
 def _(np, plt, sch):
-    _a = np.array([[2, 3, 3.5, 7, 9]]).T
-    _c = sch.linkage(_a)
-    _s = ["$\\omega_" + str(i + 1) + "$" for i in range(5)]
-    sch.dendrogram(_c, labels=_s)
+    a = np.array([[2, 3, 3.5, 7, 9]]).T
+    c = sch.linkage(a)
+    s = ["$\\omega_" + str(i + 1) + "$" for i in range(5)]
+    sch.dendrogram(c, labels=s)
     plt.show()
 
 
@@ -79,12 +70,12 @@ def _(mo):
 
 @app.cell
 def _(plt, sch):
-    _a = [2, 3, 3.5, 7, 9]
-    _n = len(_a)
-    _d = [abs(_a[i] - _a[j]) for i in range(_n - 1) for j in range(i + 1, _n)]
-    _c = sch.linkage(_d)
-    _s = ["$\\omega_" + str(i + 1) + "$" for i in range(_n)]
-    sch.dendrogram(_c, labels=_s)
+    a_2 = [2, 3, 3.5, 7, 9]
+    n = len(a_2)
+    d = [abs(a_2[i] - a_2[j]) for i in range(n - 1) for j in range(i + 1, n)]
+    c_2 = sch.linkage(d)
+    s_2 = ["$\\omega_" + str(i + 1) + "$" for i in range(n)]
+    sch.dendrogram(c_2, labels=s_2)
     plt.show()
 
 
@@ -99,12 +90,12 @@ def _(mo):
 
 @app.cell
 def _(np, plt, sch):
-    _a = np.loadtxt("data/11_2.txt")
-    _n = _a.shape[0]
-    _b = (_a - _a.min(axis=0)) / (_a.max(axis=0) - _a.min(axis=0))
-    _z = sch.linkage(_b)
-    _s = ["$\\omega_" + str(i + 1) + "$" for i in range(_n)]
-    sch.dendrogram(_z, labels=_s)
+    a_3 = np.loadtxt("data/11_2.txt")
+    n_2 = a_3.shape[0]
+    b = (a_3 - a_3.min(axis=0)) / (a_3.max(axis=0) - a_3.min(axis=0))
+    z = sch.linkage(b)
+    s_3 = ["$\\omega_" + str(i + 1) + "$" for i in range(n_2)]
+    sch.dendrogram(z, labels=s_3)
     plt.show()
 
 
@@ -119,14 +110,14 @@ def _(mo):
 
 @app.cell
 def _(np, plt, sch):
-    _a = np.array([[2, 3, 3.5, 7, 9]]).T
-    _n = len(_a)
-    _c = sch.linkage(_a, "complete", "mahalanobis")
-    _s = ["$\\omega_" + str(i + 1) + "$" for i in range(_n)]
-    sch.dendrogram(_c, labels=_s)
+    a_4 = np.array([[2, 3, 3.5, 7, 9]]).T
+    n_3 = len(a_4)
+    c_3 = sch.linkage(a_4, "complete", "mahalanobis")
+    s_4 = ["$\\omega_" + str(i + 1) + "$" for i in range(n_3)]
+    sch.dendrogram(c_3, labels=s_4)
     plt.show()
     n0 = 3  # 静态构建时使用固定示例值，避免 input() 阻塞
-    cluster = sch.fcluster(_c, t=n0, criterion="maxclust")
+    cluster = sch.fcluster(c_3, t=n0, criterion="maxclust")
     print("聚类的结果为：", cluster)
 
 
@@ -141,11 +132,11 @@ def _(mo):
 
 @app.cell
 def _(KMeans, np):
-    _a = np.array([[1, 3], [1.5, 3.2], [1.3, 2.8], [3, 1]])
-    _md = KMeans(2).fit(_a)
-    _labels = _md.labels_
-    _centers = _md.cluster_centers_
-    print(_labels, "\n-----------\n", _centers)
+    a_5 = np.array([[1, 3], [1.5, 3.2], [1.3, 2.8], [3, 1]])
+    md_2 = KMeans(2).fit(a_5)
+    labels_2 = md_2.labels_
+    centers = md_2.cluster_centers_
+    print(labels_2, "\n-----------\n", centers)
 
 
 @app.cell(hide_code=True)
@@ -159,11 +150,11 @@ def _(mo):
 
 @app.cell
 def _(KMeans, np):
-    _a = np.array([[2, 3, 3.5, 7, 9]]).T
-    _md = KMeans(2).fit(_a)
-    _labels = _md.labels_
-    _centers = _md.cluster_centers_
-    print(_labels, "\n-----------\n", _centers)
+    a_6 = np.array([[2, 3, 3.5, 7, 9]]).T
+    md_3 = KMeans(2).fit(a_6)
+    labels_3 = md_3.labels_
+    centers_2 = md_3.cluster_centers_
+    print(labels_3, "\n-----------\n", centers_2)
 
 
 @app.cell(hide_code=True)
@@ -177,15 +168,15 @@ def _(mo):
 
 @app.cell
 def _(KMeans, np, plt):
-    _a = np.loadtxt("data/11_2.txt")
-    _b = (_a - _a.min(axis=0)) / (_a.max(axis=0) - _a.min(axis=0))
+    a_7 = np.loadtxt("data/11_2.txt")
+    b_2 = (a_7 - a_7.min(axis=0)) / (a_7.max(axis=0) - a_7.min(axis=0))
     SSE = []
-    _K = range(1, len(_a) + 1)
-    for _i in _K:
-        _md = KMeans(_i).fit(_b)
-        SSE.append(_md.inertia_)
-    _fig, _ax = plt.subplots()
-    _ax.plot(_K, SSE, "*-")
+    K = range(1, len(a_7) + 1)
+    for i_2 in K:
+        md_4 = KMeans(i_2).fit(b_2)
+        SSE.append(md_4.inertia_)
+    _fig, ax = plt.subplots()
+    ax.plot(K, SSE, "*-")
     plt.show()
 
 
@@ -200,16 +191,16 @@ def _(mo):
 
 @app.cell
 def _(KMeans, np, plt, silhouette_score):
-    _a = np.loadtxt("data/11_2.txt")
-    _b = (_a - _a.min(axis=0)) / (_a.max(axis=0) - _a.min(axis=0))
+    a_8 = np.loadtxt("data/11_2.txt")
+    b_3 = (a_8 - a_8.min(axis=0)) / (a_8.max(axis=0) - a_8.min(axis=0))
     S = []
-    _K = range(2, len(_a))
-    for _i in _K:
-        _md = KMeans(_i).fit(_b)
-        _labels = _md.labels_
-        S.append(silhouette_score(_b, _labels))
-    _fig, _ax = plt.subplots()
-    _ax.plot(_K, S, "*-")
+    K_2 = range(2, len(a_8))
+    for i_3 in K_2:
+        md_5 = KMeans(i_3).fit(b_3)
+        labels_4 = md_5.labels_
+        S.append(silhouette_score(b_3, labels_4))
+    _fig, ax_2 = plt.subplots()
+    ax_2.plot(K_2, S, "*-")
     plt.show()
 
 
@@ -224,13 +215,13 @@ def _(mo):
 
 @app.cell
 def _(np, pd, plt, sch):
-    _a = pd.read_excel("data/11_8.xlsx", header=None)
-    _b = _a.values.T
-    _b = np.triu(_b, k=1)
-    r = _b[np.nonzero(_b)]
-    _d = 1 - abs(r)
-    _z = sch.linkage(_d, "complete")
-    sch.dendrogram(_z, labels=range(1, 15))
+    a_9 = pd.read_excel("data/11_8.xlsx", header=None)
+    b_4 = a_9.values.T
+    b_4 = np.triu(b_4, k=1)
+    r = b_4[np.nonzero(b_4)]
+    d_2 = 1 - abs(r)
+    z_2 = sch.linkage(d_2, "complete")
+    sch.dendrogram(z_2, labels=range(1, 15))
     plt.show()
 
 
@@ -245,30 +236,30 @@ def _(mo):
 
 @app.cell
 def _(inv, np, pd):
-    _a = pd.read_excel("data/11_10.xlsx", header=None)
-    _b = _a.values
-    _x0 = _b[:-2, :-1].astype(float)
-    _y0 = _b[:-2, -1].astype(float)
-    _x = _b[-2:, :-1].astype(float)
-    A1 = _x0[:10, :]
-    A2 = _x0[10:16, :]
-    _mu1 = A1.mean(axis=0)
-    _mu2 = A2.mean(axis=0)
+    a_10 = pd.read_excel("data/11_10.xlsx", header=None)
+    b_5 = a_10.values
+    x0 = b_5[:-2, :-1].astype(float)
+    y0 = b_5[:-2, -1].astype(float)
+    x = b_5[-2:, :-1].astype(float)
+    A1 = x0[:10, :]
+    A2 = x0[10:16, :]
+    mu1 = A1.mean(axis=0)
+    mu2 = A2.mean(axis=0)
     s1 = np.cov(A1.T, ddof=1)
     s2 = np.cov(A2.T, ddof=1)
     D = []
-    for _i in _x:
-        d1 = np.sqrt((_i - _mu1) @ inv(s1) @ (_i - _mu1))
-        d2 = np.sqrt((_i - _mu2) @ inv(s2) @ (_i - _mu2))
+    for i_4 in x:
+        d1 = np.sqrt((i_4 - mu1) @ inv(s1) @ (i_4 - mu1))
+        d2 = np.sqrt((i_4 - mu2) @ inv(s2) @ (i_4 - mu2))
         D.append([d1, d2])
     ind = np.argmin(D, axis=1) + 1
-    _check = []
-    for _i in _x0:
-        d1 = np.sqrt((_i - _mu1) @ inv(s1) @ (_i - _mu1))
-        d2 = np.sqrt((_i - _mu2) @ inv(s2) @ (_i - _mu2))
-        _check.append([d1, d2])
-    ind2 = np.argmin(_check, axis=1) + 1
-    _rate = (_y0 - ind2).sum() / len(_y0)
+    check = []
+    for i_4 in x0:
+        d1 = np.sqrt((i_4 - mu1) @ inv(s1) @ (i_4 - mu1))
+        d2 = np.sqrt((i_4 - mu2) @ inv(s2) @ (i_4 - mu2))
+        check.append([d1, d2])
+    ind2 = np.argmin(check, axis=1) + 1
+    _rate = (y0 - ind2).sum() / len(y0)
     print("待判样本的分类：", ind)
     print("已知样本的检验：", ind2)
 
@@ -284,32 +275,32 @@ def _(mo):
 
 @app.cell
 def _(LDA, inv, np):
-    _a = np.loadtxt("data/11_11.txt")
-    a1 = _a[:5, :]
-    a2 = _a[5:10, :]
-    _x = _a[10:, :]
-    V = np.cov(_a[:10, :].T, ddof=1)
+    a_11 = np.loadtxt("data/11_11.txt")
+    a1 = a_11[:5, :]
+    a2 = a_11[5:10, :]
+    x_2 = a_11[10:, :]
+    V = np.cov(a_11[:10, :].T, ddof=1)
     VI = inv(V)
-    _mu1 = a1.mean(axis=0)
-    _mu2 = a2.mean(axis=0)
-    k = VI @ (_mu1 - _mu2)
-    _b = -(_mu1 + _mu2) @ VI @ (_mu1 - _mu2) / 2
-    val = _x @ k + _b
+    mu1_2 = a1.mean(axis=0)
+    mu2_2 = a2.mean(axis=0)
+    k = VI @ (mu1_2 - mu2_2)
+    b_6 = -(mu1_2 + mu2_2) @ VI @ (mu1_2 - mu2_2) / 2
+    val = x_2 @ k + b_6
     print("判别函数的值：", val)
-    _d = {0: "B", 1: "A"}
-    print("直接计算结果：", [_d[e > 0] for e in val])
-    _y0 = np.hstack([np.ones(5), np.zeros(5)])
-    _md = LDA().fit(_a[:10, :], _y0)
-    k2 = _md.coef_
-    b2 = _md.intercept_
-    _c = b2 / _b
-    _check = k * _c
-    val2 = _md.predict(_x)
-    print("库函数结果：  ", [_d[e] for e in val2])
-    print("k=", k, ",b=", _b)
+    d_3 = {0: "B", 1: "A"}
+    print("直接计算结果：", [d_3[e > 0] for e in val])
+    y0_2 = np.hstack([np.ones(5), np.zeros(5)])
+    md_6 = LDA().fit(a_11[:10, :], y0_2)
+    k2 = md_6.coef_
+    b2 = md_6.intercept_
+    c_4 = b2 / b_6
+    _check = k * c_4
+    val2 = md_6.predict(x_2)
+    print("库函数结果：  ", [d_3[e] for e in val2])
+    print("k=", k, ",b=", b_6)
     print("k2=", k2, ",b2=", b2)
-    print("比例 c=", _c)
-    print("已知样本误判率为：", 1 - _md.score(_a[:10, :], _y0))
+    print("比例 c=", c_4)
+    print("已知样本误判率为：", 1 - md_6.score(a_11[:10, :], y0_2))
 
 
 @app.cell(hide_code=True)
@@ -323,12 +314,12 @@ def _(mo):
 
 @app.cell
 def _(LDA, cross_val_score, pd):
-    _a = pd.read_excel("data/11_10.xlsx", header=None)
-    _b = _a.values
-    _x0 = _b[:-2, :-1].astype(float)
-    _y0 = _b[:-2, -1].astype(float)
-    _md = LDA()
-    print(cross_val_score(_md, _x0, _y0, cv=2))
+    a_12 = pd.read_excel("data/11_10.xlsx", header=None)
+    b_7 = a_12.values
+    x0_2 = b_7[:-2, :-1].astype(float)
+    y0_3 = b_7[:-2, -1].astype(float)
+    md_7 = LDA()
+    print(cross_val_score(md_7, x0_2, y0_3, cv=2))
 
 
 if __name__ == "__main__":

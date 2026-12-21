@@ -42,8 +42,8 @@ def _():
         )
 
         def evaluate(xi, yi):
-            _gx, _gy = np.meshgrid(xi, yi)
-            return grid(np.stack([_gy, _gx], axis=-1))
+            gx, gy = np.meshgrid(xi, yi)
+            return grid(np.stack([gy, gx], axis=-1))
 
         return evaluate
 
@@ -63,20 +63,15 @@ def _():
     )
 
 
-@app.cell(hide_code=True)
-def _(mo):
-    mo.md(r"""
-    ## 全局绘图配置
-
-    设置全局 `plt.rc`：启用 TeX 渲染数学公式，中文字体 SimHei 用于正常显示中文标签，字号先设 15 再设为 16，并关闭坐标轴负号的 Unicode 显示，保证后续各图的中文标题与公式标签正常显示。
-    """)
-
-
 @app.cell
 def _(plt):
+    from matplotlib import font_manager
+
+    installed_fonts = {f.name for f in font_manager.fontManager.ttflist}
+    cjk_fonts = ["SimHei", "Noto Sans CJK SC", "Noto Sans SC", "Microsoft YaHei"]
     plt.rc("text", usetex=False)
     plt.rc("font", size=15)
-    plt.rc("font", family=["SimHei", "Noto Sans CJK SC", "DejaVu Sans"])
+    plt.rc("font", family=[f for f in cjk_fonts if f in installed_fonts] or ["DejaVu Sans"])
     plt.rc("axes", unicode_minus=False)
     plt.rc("font", size=16)
 
@@ -92,17 +87,17 @@ def _(mo):
 
 @app.cell
 def _(np, plt):
-    _x0 = np.arange(1, 7)
-    _y0 = np.array([16, 18, 21, 17, 15, 12])
-    _A = np.vander(_x0)
-    _p = np.linalg.inv(_A) @ _y0
-    print("从高次幂到低次幂的系数为：", np.round(_p, 4))
-    _yh = np.polyval(_p, [1.5, 2.6])
-    print("预测值为：", np.round(_yh, 4))
-    _fig, _ax = plt.subplots()
-    _ax.plot(_x0, _y0, "o")
-    _xt = np.linspace(1, 6, 100)
-    _ax.plot(_xt, np.polyval(_p, _xt))
+    x0 = np.arange(1, 7)
+    y0 = np.array([16, 18, 21, 17, 15, 12])
+    A = np.vander(x0)
+    p = np.linalg.inv(A) @ y0
+    print("从高次幂到低次幂的系数为：", np.round(p, 4))
+    yh = np.polyval(p, [1.5, 2.6])
+    print("预测值为：", np.round(yh, 4))
+    _fig, ax = plt.subplots()
+    ax.plot(x0, y0, "o")
+    xt = np.linspace(1, 6, 100)
+    ax.plot(xt, np.polyval(p, xt))
     plt.show()
 
 
@@ -117,12 +112,12 @@ def _(mo):
 
 @app.cell
 def _(lagrange, np):
-    _x0 = np.arange(1, 7)
-    _y0 = np.array([16, 18, 21, 17, 15, 12])
-    _p = lagrange(_x0, _y0)
-    print("从高次幂到低次幂的系数为：", np.round(_p, 4))
-    _yh = np.polyval(_p, [1.5, 2.6])
-    print("预测值为：", np.round(_yh, 4))
+    x0_2 = np.arange(1, 7)
+    y0_2 = np.array([16, 18, 21, 17, 15, 12])
+    p_2 = lagrange(x0_2, y0_2)
+    print("从高次幂到低次幂的系数为：", np.round(p_2, 4))
+    yh_2 = np.polyval(p_2, [1.5, 2.6])
+    print("预测值为：", np.round(yh_2, 4))
 
 
 @app.cell(hide_code=True)
@@ -139,19 +134,19 @@ def _(lagrange, np, plt):
     def yx(x):
         return 1 / (1 + x**2)
 
-    def _fun(n):
+    def fun(n):
         x = np.linspace(-5, 5, n + 1)
         return lagrange(x, yx(x))
 
-    _x0 = np.linspace(-5, 5, 100)
+    x0_3 = np.linspace(-5, 5, 100)
     N = [6, 8, 10]
-    _s = ["--*b", "-.", "-p"]
+    s_2 = ["--*b", "-.", "-p"]
     for k in range(len(N)):
-        _p = _fun(N[k])
-        _fig, _ax = plt.subplots()
-        _ax.plot(_x0, np.polyval(_p, _x0), _s[k])
-    _ax.plot(_x0, yx(_x0))
-    _ax.legend(["$n=6$", "$n=8$", "$n=10$", "$1/(1+x^2)$"])
+        p_3 = fun(N[k])
+        _fig, ax_2 = plt.subplots()
+        ax_2.plot(x0_3, np.polyval(p_3, x0_3), s_2[k])
+    ax_2.plot(x0_3, yx(x0_3))
+    ax_2.legend(["$n=6$", "$n=8$", "$n=10$", "$1/(1+x^2)$"])
     plt.show()
 
 
@@ -166,33 +161,33 @@ def _(mo):
 
 @app.cell
 def _(interp1d, lagrange, np, plt):
-    _a = np.loadtxt("data/7_4.txt")
-    _x0 = _a[0]
-    _y0 = _a[1]
-    _x = np.linspace(0, 15, 151)
-    yx1 = interp1d(_x0, _y0)
-    _y1 = yx1(_x)
-    _p2 = lagrange(_x0, _y0)
-    _y2 = np.polyval(_p2, _x)
-    yx3 = interp1d(_x0, _y0, "cubic")
-    _y3 = yx3(_x)
-    dx = np.diff(_x)
-    dy = np.diff(_y3)
+    a_2 = np.loadtxt("data/7_4.txt")
+    x0_4 = a_2[0]
+    y0_3 = a_2[1]
+    x_2 = np.linspace(0, 15, 151)
+    yx1 = interp1d(x0_4, y0_3)
+    y1 = yx1(x_2)
+    p2 = lagrange(x0_4, y0_3)
+    y2 = np.polyval(p2, x_2)
+    yx3 = interp1d(x0_4, y0_3, "cubic")
+    y3 = yx3(x_2)
+    dx = np.diff(x_2)
+    dy = np.diff(y3)
     dyx = dy / dx
     dyx0 = dyx[0]
-    _xt = _x[130:]
-    yt = _y3[130:]
+    xt_2 = x_2[130:]
+    yt = y3[130:]
     ymin = min(yt)
-    xmin = [_xt[ind] for ind, v in enumerate(yt) if v == ymin]
+    xmin = [xt_2[ind] for ind, v in enumerate(yt) if v == ymin]
     print("x=0 处斜率的数值解为：", dyx0)
     print("xmin=", xmin)
     print("ymin=", ymin)
-    _fig, (_ax, _ax2, ax3) = plt.subplots(1, 3)
-    _ax.plot(_x, _y1)
-    _ax.set(title="分段线性插值")
-    _ax2.plot(_x, _y2)
-    _ax2.set(title="Lagrange 插值")
-    ax3.plot(_x, _y3)
+    _fig, (ax_3, ax2, ax3) = plt.subplots(1, 3)
+    ax_3.plot(x_2, y1)
+    ax_3.set(title="分段线性插值")
+    ax2.plot(x_2, y2)
+    ax2.set(title="Lagrange 插值")
+    ax3.plot(x_2, y3)
     ax3.set(title="三次样条插值")
     plt.show()
 
@@ -208,12 +203,12 @@ def _(mo):
 
 @app.cell
 def _(UnivariateSpline, interp1d, np):
-    _t0 = np.linspace(0.15, 0.18, 4)
+    t0 = np.linspace(0.15, 0.18, 4)
     v0 = np.array([3.5, 1.5, 2.5, 2.8])
-    sp1 = UnivariateSpline(_t0, v0)
+    sp1 = UnivariateSpline(t0, v0)
     print(sp1.get_coeffs())
     print("第 1 种方法的积分值：", sp1.integral(0.15, 0.18))
-    sp2 = interp1d(_t0, v0, "cubic")
+    sp2 = interp1d(t0, v0, "cubic")
     tn = np.linspace(0.15, 0.18, 200)
     vn = sp2(tn)
     I2 = np.trapezoid(vn, tn)
@@ -231,28 +226,28 @@ def _(mo):
 
 @app.cell
 def _(UnivariateSpline, np, plt):
-    _a = np.loadtxt("data/7_6.txt")
-    _x0 = _a[::3].flatten()
-    _y1 = _a[1::3].flatten()
-    _y2 = _a[2::3].flatten()
-    _fig, _ax = plt.subplots()
-    _ax.plot(_x0, _y1, "*-")
-    _ax.plot(_x0, _y2, ".-")
-    f1 = UnivariateSpline(_x0, _y1)
-    f2 = UnivariateSpline(_x0, _y2)
+    a_3 = np.loadtxt("data/7_6.txt")
+    x0_5 = a_3[::3].flatten()
+    y1_2 = a_3[1::3].flatten()
+    y2_2 = a_3[2::3].flatten()
+    _fig, ax_4 = plt.subplots()
+    ax_4.plot(x0_5, y1_2, "*-")
+    ax_4.plot(x0_5, y2_2, ".-")
+    f1 = UnivariateSpline(x0_5, y1_2)
+    f2 = UnivariateSpline(x0_5, y2_2)
     d1 = f1.derivative(1)
     d2 = f2.derivative(1)
-    _x = np.linspace(_x0[0], _x0[-1], 1000)
-    d10 = d1(_x)
-    d20 = d2(_x)
-    _L = np.trapezoid(np.sqrt(1 + d10**2) + np.sqrt(1 + d20**2), _x)
-    _L = _L / 18 * 40
-    print("周长 L=", round(_L, 4))
-    _S = np.trapezoid(f2(_x) - f1(_x), _x)
-    _S = _S / 18**2 * 1600
-    print("面积 S=", round(_S, 4))
-    _delta = (_S - 41288) / 41288
-    print("相对误差 delta=", round(_delta, 4))
+    x_3 = np.linspace(x0_5[0], x0_5[-1], 1000)
+    d10 = d1(x_3)
+    d20 = d2(x_3)
+    L = np.trapezoid(np.sqrt(1 + d10**2) + np.sqrt(1 + d20**2), x_3)
+    L = L / 18 * 40
+    print("周长 L=", round(L, 4))
+    S = np.trapezoid(f2(x_3) - f1(x_3), x_3)
+    S = S / 18**2 * 1600
+    print("面积 S=", round(S, 4))
+    delta = (S - 41288) / 41288
+    print("相对误差 delta=", round(delta, 4))
     plt.show()
 
 
@@ -265,22 +260,22 @@ def _(mo):
 
 @app.cell
 def _(np):
-    _a = np.loadtxt("data/7_6.txt")
-    _x0 = _a[::3].flatten()
-    _y1 = _a[1::3].flatten()
-    _y2 = _a[2::3].flatten()
-    _L = np.trapezoid(
-        np.sqrt(1 + np.gradient(_y1, _x0) ** 2)
-        + np.sqrt(1 + np.gradient(_y2, _x0) ** 2),
-        _x0,
+    a_4 = np.loadtxt("data/7_6.txt")
+    x0_6 = a_4[::3].flatten()
+    y1_3 = a_4[1::3].flatten()
+    y2_3 = a_4[2::3].flatten()
+    L_2 = np.trapezoid(
+        np.sqrt(1 + np.gradient(y1_3, x0_6) ** 2)
+        + np.sqrt(1 + np.gradient(y2_3, x0_6) ** 2),
+        x0_6,
     )
-    _L = _L / 18 * 40
-    print("周长 L=", round(_L, 4))
-    _S = np.trapezoid(_y2 - _y1, _x0)
-    _S = _S / 18**2 * 1600
-    print("面积 S=", round(_S, 4))
-    _delta = (_S - 41288) / 41288
-    print("相对误差 delta=", round(_delta, 4))
+    L_2 = L_2 / 18 * 40
+    print("周长 L=", round(L_2, 4))
+    S_2 = np.trapezoid(y2_3 - y1_3, x0_6)
+    S_2 = S_2 / 18**2 * 1600
+    print("面积 S=", round(S_2, 4))
+    delta_2 = (S_2 - 41288) / 41288
+    print("相对误差 delta=", round(delta_2, 4))
 
 
 @app.cell(hide_code=True)
@@ -294,43 +289,43 @@ def _(mo):
 
 @app.cell
 def _(interp2d, norm, np, plt):
-    _z = np.loadtxt("data/7_7.txt")
-    _x = np.arange(0, 1500, 100)
-    _y = np.arange(1200, -100, -100)
-    _f = interp2d(_x, _y, _z)
-    _xn = np.linspace(0, 1400, 141)
-    _yn = np.linspace(0, 1200, 121)
-    _zn = _f(_xn, _yn)
-    _m = len(_xn)
-    _n = len(_yn)
-    _s = 0
-    for _i in np.arange(_m - 1):
-        for j in np.arange(_n - 1):
-            _p1 = np.array([_xn[_i], _yn[j], _zn[j, _i]])
-            _p2 = np.array([_xn[_i + 1], _yn[j], _zn[j, _i + 1]])
-            _p3 = np.array([_xn[_i + 1], _yn[j + 1], _zn[j + 1, _i + 1]])
-            p4 = np.array([_xn[_i], _yn[j + 1], _zn[j + 1, _i]])
-            p12 = norm(_p1 - _p2)
-            p23 = norm(_p3 - _p2)
-            p13 = norm(_p3 - _p1)
-            p14 = norm(p4 - _p1)
-            p34 = norm(p4 - _p3)
+    z_2 = np.loadtxt("data/7_7.txt")
+    x_4 = np.arange(0, 1500, 100)
+    y_2 = np.arange(1200, -100, -100)
+    f_2 = interp2d(x_4, y_2, z_2)
+    xn = np.linspace(0, 1400, 141)
+    yn = np.linspace(0, 1200, 121)
+    zn = f_2(xn, yn)
+    m_2 = len(xn)
+    n_2 = len(yn)
+    s_3 = 0
+    for i in np.arange(m_2 - 1):
+        for j in np.arange(n_2 - 1):
+            p1 = np.array([xn[i], yn[j], zn[j, i]])
+            p2_2 = np.array([xn[i + 1], yn[j], zn[j, i + 1]])
+            p3 = np.array([xn[i + 1], yn[j + 1], zn[j + 1, i + 1]])
+            p4 = np.array([xn[i], yn[j + 1], zn[j + 1, i]])
+            p12 = norm(p1 - p2_2)
+            p23 = norm(p3 - p2_2)
+            p13 = norm(p3 - p1)
+            p14 = norm(p4 - p1)
+            p34 = norm(p4 - p3)
             L1 = (p12 + p23 + p13) / 2
             s1 = np.sqrt(L1 * (L1 - p12) * (L1 - p23) * (L1 - p13))
             L2 = (p13 + p14 + p34) / 2
             s2 = np.sqrt(L2 * (L2 - p13) * (L2 - p14) * (L2 - p34))
-            _s = _s + s1 + s2
-    print("区域的面积为：", _s)
-    _fig = plt.figure()
-    _ax2 = _fig.add_subplot(1, 2, 1)
-    contr = _ax2.contour(_xn, _yn, _zn)
-    _ax2.clabel(contr)
-    _ax2.set(xlabel="$x$")
-    _ax2.set_ylabel("$y$", rotation=0)
-    _ax = _fig.add_subplot(1, 2, 2, projection="3d")
-    X, Y = np.meshgrid(_xn, _yn)
-    _ax.plot_surface(X, Y, _zn, cmap="viridis")
-    _ax.set(xlabel="$x$", ylabel="$y$", zlabel="$z$")
+            s_3 = s_3 + s1 + s2
+    print("区域的面积为：", s_3)
+    fig = plt.figure()
+    ax2_2 = fig.add_subplot(1, 2, 1)
+    contr = ax2_2.contour(xn, yn, zn)
+    ax2_2.clabel(contr)
+    ax2_2.set(xlabel="$x$")
+    ax2_2.set_ylabel("$y$", rotation=0)
+    ax_5 = fig.add_subplot(1, 2, 2, projection="3d")
+    X, Y = np.meshgrid(xn, yn)
+    ax_5.plot_surface(X, Y, zn, cmap="viridis")
+    ax_5.set(xlabel="$x$", ylabel="$y$", zlabel="$z$")
     plt.show()
 
 
@@ -345,17 +340,17 @@ def _(mo):
 
 @app.cell
 def _(interp2d, np):
-    _z0 = np.loadtxt("data/7_8.txt")
-    _x0 = np.linspace(100, 500, 5)
-    _y0 = np.linspace(100, 400, 4)
-    _f = interp2d(_x0, _y0, _z0, "cubic")
-    _xn = np.linspace(100, 500, 41)
-    _yn = np.linspace(100, 400, 31)
-    _zn = _f(_xn, _yn)
-    zm = _zn.max()
-    iy, ix = np.where(_zn == zm)
-    print("x=", _xn[ix])
-    print("y=", _yn[iy])
+    z0 = np.loadtxt("data/7_8.txt")
+    x0_7 = np.linspace(100, 500, 5)
+    y0_4 = np.linspace(100, 400, 4)
+    f_3 = interp2d(x0_7, y0_4, z0, "cubic")
+    xn_2 = np.linspace(100, 500, 41)
+    yn_2 = np.linspace(100, 400, 31)
+    zn_2 = f_3(xn_2, yn_2)
+    zm = zn_2.max()
+    iy, ix = np.where(zn_2 == zm)
+    print("x=", xn_2[ix])
+    print("y=", yn_2[iy])
     print("最大高程为：", round(zm, 4))
 
 
@@ -370,25 +365,25 @@ def _(mo):
 
 @app.cell
 def _(griddata, np, plt):
-    _a = np.loadtxt("data/7_9.txt")
-    _x = _a[0]
-    _y = _a[1]
-    _z = -_a[2]
-    _xy = np.vstack([_x, _y]).T
-    _xn = np.linspace(_x.min(), _x.max(), 100)
-    _yn = np.linspace(_y.min(), _y.max(), 100)
-    xng, yng = np.meshgrid(_xn, _yn)
-    zn1 = griddata(_xy, _z, (xng, yng), method="cubic")
-    _zn2 = griddata(_xy, _z, (xng, yng), method="nearest")
-    zn1[np.isnan(zn1)] = _zn2[np.isnan(zn1)]
-    _fig = plt.figure()
-    _ax = _fig.add_subplot(1, 2, 1, projection="3d")
-    _ax.plot_surface(xng, yng, zn1, cmap="viridis")
-    _ax.set(xlabel="$x$", ylabel="$y$", zlabel="$z$")
-    _ax2 = _fig.add_subplot(1, 2, 2)
-    _c = _ax2.contour(_xn, _yn, zn1)
-    _ax2.clabel(_c)
-    _fig.savefig("data/7_9.png", dpi=500)
+    a_5 = np.loadtxt("data/7_9.txt")
+    x_5 = a_5[0]
+    y_3 = a_5[1]
+    z_3 = -a_5[2]
+    xy = np.vstack([x_5, y_3]).T
+    xn_3 = np.linspace(x_5.min(), x_5.max(), 100)
+    yn_3 = np.linspace(y_3.min(), y_3.max(), 100)
+    xng, yng = np.meshgrid(xn_3, yn_3)
+    zn1 = griddata(xy, z_3, (xng, yng), method="cubic")
+    zn2 = griddata(xy, z_3, (xng, yng), method="nearest")
+    zn1[np.isnan(zn1)] = zn2[np.isnan(zn1)]
+    fig_2 = plt.figure()
+    ax_6 = fig_2.add_subplot(1, 2, 1, projection="3d")
+    ax_6.plot_surface(xng, yng, zn1, cmap="viridis")
+    ax_6.set(xlabel="$x$", ylabel="$y$", zlabel="$z$")
+    ax2_3 = fig_2.add_subplot(1, 2, 2)
+    c_2 = ax2_3.contour(xn_3, yn_3, zn1)
+    ax2_3.clabel(c_2)
+    fig_2.savefig("data/7_9.png", dpi=500)
     plt.show()
 
 
@@ -403,16 +398,16 @@ def _(mo):
 
 @app.cell
 def _(np):
-    _t = np.arange(8)
-    _y = np.array([27.0, 26.8, 26.5, 26.3, 26.1, 25.7, 25.3, 24.8])
-    tb = _t.mean()
-    yb = _y.mean()
-    a1 = ((_t - tb) * (_y - yb)).sum() / ((_t - tb) ** 2).sum()
+    t_2 = np.arange(8)
+    y_4 = np.array([27.0, 26.8, 26.5, 26.3, 26.1, 25.7, 25.3, 24.8])
+    tb = t_2.mean()
+    yb = y_4.mean()
+    a1 = ((t_2 - tb) * (y_4 - yb)).sum() / ((t_2 - tb) ** 2).sum()
     b1 = yb - a1 * tb
     print("拟合的多项式系数：", [a1, b1])
-    _A = np.vstack([_t, np.ones(len(_t))]).T
-    _p = np.linalg.pinv(_A) @ _y
-    print("拟合的多项式系数：", _p)
+    A_2 = np.vstack([t_2, np.ones(len(t_2))]).T
+    p_4 = np.linalg.pinv(A_2) @ y_4
+    print("拟合的多项式系数：", p_4)
 
 
 @app.cell(hide_code=True)
@@ -426,25 +421,25 @@ def _(mo):
 
 @app.cell
 def _(np, plt):
-    _a = np.loadtxt("data/7_11.txt")
-    _x = _a[0]
-    _y = _a[1]
-    _A = np.vstack([_x**2, _x * _y, _y**2, _x, _y]).T
+    a_6 = np.loadtxt("data/7_11.txt")
+    x_6 = a_6[0]
+    y_5 = a_6[1]
+    A_3 = np.vstack([x_6**2, x_6 * y_5, y_5**2, x_6, y_5]).T
     b = -np.ones(5)
-    _c = np.linalg.inv(_A) @ b
-    print("拟合的系数为：\n", np.round(_c, 4))
+    c_3 = np.linalg.inv(A_3) @ b
+    print("拟合的系数为：\n", np.round(c_3, 4))
 
-    def _f(x, y):
-        return _c[0] * x**2 + _c[1] * x * y + _c[2] * y**2 + _c[3] * x + _c[4] * y
+    def f_4(x, y):
+        return c_3[0] * x**2 + c_3[1] * x * y + c_3[2] * y**2 + c_3[3] * x + c_3[4] * y
 
-    _x = np.linspace(3, 8, 100)
-    _y = np.linspace(-1, 5, 100)
-    _x, _y = np.meshgrid(_x, _y)
-    _z = _f(_x, _y)
-    _fig, _ax = plt.subplots()
-    _ax.contour(_x, _y, _z, [-1])
-    _ax.set(xlabel="$x$")
-    _ax.set_ylabel("$y$", rotation=0)
+    x_6 = np.linspace(3, 8, 100)
+    y_5 = np.linspace(-1, 5, 100)
+    x_6, y_5 = np.meshgrid(x_6, y_5)
+    z_4 = f_4(x_6, y_5)
+    _fig, ax_7 = plt.subplots()
+    ax_7.contour(x_6, y_5, z_4, [-1])
+    ax_7.set(xlabel="$x$")
+    ax_7.set_ylabel("$y$", rotation=0)
     plt.show()
 
 
@@ -459,16 +454,16 @@ def _(mo):
 
 @app.cell
 def _(cp, np):
-    _a = np.loadtxt("data/7_12.txt")
-    _x0 = _a[0]
-    _y0 = _a[1]
-    _t = cp.Variable(2, pos=True)
-    _c = np.vstack([np.exp(_x0), np.log(_x0)]).T
-    obj = cp.Minimize(cp.sum_squares(_c @ _t - _y0))
-    con = [sum(_t) <= 1]
+    a_7 = np.loadtxt("data/7_12.txt")
+    x0_8 = a_7[0]
+    y0_5 = a_7[1]
+    t_3 = cp.Variable(2, pos=True)
+    c_4 = np.vstack([np.exp(x0_8), np.log(x0_8)]).T
+    obj = cp.Minimize(cp.sum_squares(c_4 @ t_3 - y0_5))
+    con = [sum(t_3) <= 1]
     prob = cp.Problem(obj, con)
     prob.solve(solver="CVXOPT")
-    print("最优解为：\n", _t.value)
+    print("最优解为：\n", t_3.value)
 
 
 @app.cell(hide_code=True)
@@ -482,13 +477,13 @@ def _(mo):
 
 @app.cell
 def _(np):
-    _a = np.loadtxt("data/7_13.txt")
-    _t = _a[0]
-    _y = np.log(_a[1])
-    _p = np.polyfit(_t, _y, 1)
-    print("多项式的系数为：", _p)
-    print("m=", round(_p[0], 4))
-    print("k=", round(np.exp(_p[1]), 4))
+    a_8 = np.loadtxt("data/7_13.txt")
+    t_4 = a_8[0]
+    y_6 = np.log(a_8[1])
+    p_5 = np.polyfit(t_4, y_6, 1)
+    print("多项式的系数为：", p_5)
+    print("m=", round(p_5[0], 4))
+    print("k=", round(np.exp(p_5[1]), 4))
 
 
 @app.cell(hide_code=True)
@@ -502,17 +497,17 @@ def _(mo):
 
 @app.cell
 def _(curve_fit, np):
-    _a = np.loadtxt("data/7_13.txt")
-    _t0 = _a[0]
-    _y0 = _a[1]
+    a_9 = np.loadtxt("data/7_13.txt")
+    t0_2 = a_9[0]
+    y0_6 = a_9[1]
 
-    def _y(t, k, m):
+    def y_7(t, k, m):
         return k * np.exp(m * t)
 
-    _p, _pcov = curve_fit(_y, _t0, _y0)
-    print("拟合的参数为：", np.round(_p, 4))
-    _yh = _y(np.array([5, 8]), *_p)
-    print("预测值为：", np.round(_yh, 4))
+    p_6, _pcov = curve_fit(y_7, t0_2, y0_6)
+    print("拟合的参数为：", np.round(p_6, 4))
+    yh_3 = y_7(np.array([5, 8]), *p_6)
+    print("预测值为：", np.round(yh_3, 4))
 
 
 @app.cell(hide_code=True)
@@ -527,13 +522,13 @@ def _(mo):
 @app.cell
 def _(curve_fit, np):
     xy0 = np.array([[6, 2, 6, 7, 4, 2, 5, 9], [4, 9, 5, 3, 8, 5, 8, 2]])
-    _z0 = np.array([5, 2, 1, 9, 7, 4, 3, 3])
+    z0_2 = np.array([5, 2, 1, 9, 7, 4, 3, 3])
 
-    def _z(t, a, b, c):
+    def z_5(t, a, b, c):
         return a * np.exp(b * t[0]) + c * t[1] ** 2
 
-    _p, _pcov = curve_fit(_z, xy0, _z0)
-    print("a，b，c 的拟合值为：", _p)
+    p_7, _pcov = curve_fit(z_5, xy0, z0_2)
+    print("a，b，c 的拟合值为：", p_7)
 
 
 @app.cell(hide_code=True)
@@ -548,40 +543,40 @@ def _(mo):
 @app.cell
 def _(curve_fit, least_squares, leastsq, np, plt):
     np.random.seed(1)
-    _m = 200
-    _n = 300
-    _x = np.linspace(-6, 6, _m)
-    _y = np.linspace(-8, 8, _n)
-    x2, _y2 = np.meshgrid(_x, _y)
+    m_3 = 200
+    n_3 = 300
+    x_7 = np.linspace(-6, 6, m_3)
+    y_8 = np.linspace(-8, 8, n_3)
+    x2, y2_4 = np.meshgrid(x_7, y_8)
     x3 = x2.flatten()
-    _y3 = _y2.flatten()
-    _xy = np.vstack([x3, _y3])
+    y3_2 = y2_4.flatten()
+    xy_2 = np.vstack([x3, y3_2])
 
     def zxy(t, m1, m2, s):
         return np.exp(-((t[0] - m1) ** 2 + (t[1] - m2) ** 2) / (2 * s**2))
 
-    _z = zxy(_xy, 1, 4, 6)
-    zr = _z + 0.2 * np.random.normal(size=_z.shape)
-    _p1 = curve_fit(zxy, _xy, zr)[0]
-    print("三个参数的拟合值分别为：", _p1)
-    _zn = zxy(_xy, *_p1)
-    _zn2 = np.reshape(_zn, x2.shape)
-    _fig = plt.figure()
-    _ax = _fig.add_subplot(projection="3d")
-    _ax.plot_surface(x2, _y2, _zn2, cmap="gist_rainbow")
+    z_6 = zxy(xy_2, 1, 4, 6)
+    zr = z_6 + 0.2 * np.random.normal(size=z_6.shape)
+    p1_2 = curve_fit(zxy, xy_2, zr)[0]
+    print("三个参数的拟合值分别为：", p1_2)
+    zn_3 = zxy(xy_2, *p1_2)
+    zn2_2 = np.reshape(zn_3, x2.shape)
+    fig_3 = plt.figure()
+    ax_8 = fig_3.add_subplot(projection="3d")
+    ax_8.plot_surface(x2, y2_4, zn2_2, cmap="gist_rainbow")
     p0 = np.random.randn(3)
 
-    def _fun(t, x, y):
+    def fun_2(t, x, y):
         return np.exp(-((x - t[0]) ** 2 + (y - t[1]) ** 2) / (2 * t[2] ** 2))
 
     def err(t, x, y, z):
-        return _fun(t, x, y) - z
+        return fun_2(t, x, y) - z
 
-    _p2 = least_squares(err, p0, args=(x3, _y3, zr))
-    print("p2:", _p2)
-    _p3 = leastsq(err, p0, args=(x3, _y3, zr))
-    print("p3:", _p3)
-    _fig.savefig("data/7_15.png", dpi=500)
+    p2_3 = least_squares(err, p0, args=(x3, y3_2, zr))
+    print("p2:", p2_3)
+    p3_2 = leastsq(err, p0, args=(x3, y3_2, zr))
+    print("p3:", p3_2)
+    fig_3.savefig("data/7_15.png", dpi=500)
     plt.show()
 
 
@@ -596,10 +591,10 @@ def _(mo):
 
 @app.cell
 def _(curve_fit, np, plt):
-    _x0 = np.array(
+    x0_9 = np.array(
         [0.81, 0.91, 0.13, 0.91, 0.63, 0.098, 0.28, 0.55, 0.96, 0.96, 0.16, 0.97, 0.96]
     )
-    _y0 = np.array(
+    y0_7 = np.array(
         [
             0.17,
             0.12,
@@ -617,20 +612,20 @@ def _(curve_fit, np, plt):
         ]
     )
 
-    def _y(x, a, b, c, d, k):
+    def y_9(x, a, b, c, d, k):
         return (a + b * x) * (x < k) + (c + d * x) * (x >= k)
 
     LB = [-np.inf] * 4
-    LB.append(_x0.min())
+    LB.append(x0_9.min())
     UB = [np.inf] * 4
-    UB.append(_x0.max())
-    _p = curve_fit(_y, _x0, _y0, bounds=(LB, UB))[0]
-    print("拟合参数为:", _p)
-    _x = np.linspace(_x0.min(), _x0.max(), 100)
-    _fig, _ax = plt.subplots()
-    _ax.plot(_x0, _y0, "*", label="data")
-    _ax.plot(_x, _y(_x, *_p), label="fitted")
-    _ax.legend()
+    UB.append(x0_9.max())
+    p_8 = curve_fit(y_9, x0_9, y0_7, bounds=(LB, UB))[0]
+    print("拟合参数为:", p_8)
+    x_8 = np.linspace(x0_9.min(), x0_9.max(), 100)
+    _fig, ax_9 = plt.subplots()
+    ax_9.plot(x0_9, y0_7, "*", label="data")
+    ax_9.plot(x_8, y_9(x_8, *p_8), label="fitted")
+    ax_9.legend()
     plt.show()
 
 
@@ -645,38 +640,38 @@ def _(mo):
 
 @app.cell
 def _(interp1d, np, plt):
-    _a = np.loadtxt("data/7_19.txt")
-    liu = _a[::2, :].flatten()
-    sha = _a[1::2, :].flatten()
-    _y = sha * liu
-    _i = np.arange(1, 25)
-    _t = (12 * _i - 4) * 3600
-    t1 = _t[0]
-    t2 = _t[-1]
-    _f = interp1d(_t, _y, "cubic")
+    a_10 = np.loadtxt("data/7_19.txt")
+    liu = a_10[::2, :].flatten()
+    sha = a_10[1::2, :].flatten()
+    y_10 = sha * liu
+    i_2 = np.arange(1, 25)
+    t_5 = (12 * i_2 - 4) * 3600
+    t1 = t_5[0]
+    t2 = t_5[-1]
+    f_5 = interp1d(t_5, y_10, "cubic")
     tt = np.linspace(t1, t2, 10000)
-    TL = np.trapezoid(_f(tt), tt)
+    TL = np.trapezoid(f_5(tt), tt)
     print("总含沙量为：", TL)
-    _fig, (_ax, _ax2) = plt.subplots(1, 2)
-    _ax.plot(liu[:11], _y[:11], "*")
-    _ax.set(xlabel="第一阶段")
-    _ax2.plot(liu[11:], _y[11:], "*")
-    _ax2.set(xlabel="第二阶段")
+    _fig, (ax_10, ax2_4) = plt.subplots(1, 2)
+    ax_10.plot(liu[:11], y_10[:11], "*")
+    ax_10.set(xlabel="第一阶段")
+    ax2_4.plot(liu[11:], y_10[11:], "*")
+    ax2_4.set(xlabel="第二阶段")
     rmse1 = np.zeros(2)
     rmse2 = np.zeros(2)
-    for _i in range(1, 3):
-        nh1 = np.polyfit(liu[:11], _y[:11], _i)
-        print("第一阶段，", _i, "次多项式系数:", nh1)
+    for i_2 in range(1, 3):
+        nh1 = np.polyfit(liu[:11], y_10[:11], i_2)
+        print("第一阶段，", i_2, "次多项式系数:", nh1)
         yh1 = np.polyval(nh1, liu[:11])
-        cha1 = sum((_y[:11] - yh1) ** 2)
-        rmse1[_i - 1] = np.sqrt(cha1 / (10 - _i))
+        cha1 = sum((y_10[:11] - yh1) ** 2)
+        rmse1[i_2 - 1] = np.sqrt(cha1 / (10 - i_2))
     print("剩余标准差分别为：", rmse1)
-    for _i in range(1, 3):
-        nh2 = np.polyfit(liu[11:], _y[11:], _i)
-        print("第二阶段，", _i, "次多项式系数:", nh2)
+    for i_2 in range(1, 3):
+        nh2 = np.polyfit(liu[11:], y_10[11:], i_2)
+        print("第二阶段，", i_2, "次多项式系数:", nh2)
         yh2 = np.polyval(nh2, liu[11:])
-        cha2 = sum((_y[11:] - yh2) ** 2)
-        rmse2[_i - 1] = np.sqrt(cha2 / (12 - _i))
+        cha2 = sum((y_10[11:] - yh2) ** 2)
+        rmse2[i_2 - 1] = np.sqrt(cha2 / (12 - i_2))
     print("剩余标准差分别为：", rmse2)
     plt.show()
 

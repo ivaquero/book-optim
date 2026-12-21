@@ -31,20 +31,15 @@ def _():
     return array, cp, np, pd, plt
 
 
-@app.cell(hide_code=True)
-def _(mo):
-    mo.md(r"""
-    ## 全局绘图配置
-
-    设置全局 `plt.rc`：启用 TeX 渲染数学公式、字号 15、中文字体 SimHei，保证 2.12 节收益随风险变化的曲线等图的中文与公式标签正常显示。
-    """)
-
-
 @app.cell
 def _(plt):
+    from matplotlib import font_manager
+
+    installed_fonts = {f.name for f in font_manager.fontManager.ttflist}
+    cjk_fonts = ["SimHei", "Noto Sans CJK SC", "Noto Sans SC", "Microsoft YaHei"]
     plt.rc("text", usetex=False)
     plt.rc("font", size=15)
-    plt.rc("font", family=["SimHei", "Noto Sans CJK SC", "DejaVu Sans"])
+    plt.rc("font", family=[f for f in cjk_fonts if f in installed_fonts] or ["DejaVu Sans"])
 
 
 @app.cell(hide_code=True)
@@ -58,16 +53,16 @@ def _(mo):
 
 @app.cell
 def _(array, cp):
-    _c = array([70, 50, 60])
-    _a = array([[2, 4, 3], [3, 1, 5], [7, 3, 5]])
-    _b = array([150, 160, 200])
-    _x = cp.Variable(3, pos=True)
-    _obj = cp.Maximize(_c @ _x)
-    _cons = [_a @ _x <= _b]
-    _prob = cp.Problem(_obj, _cons)
-    _prob.solve(solver="GLPK_MI")
-    print("最优解为：", _x.value)
-    print("最优值为：", _prob.value)
+    c = array([70, 50, 60])
+    a = array([[2, 4, 3], [3, 1, 5], [7, 3, 5]])
+    b = array([150, 160, 200])
+    x = cp.Variable(3, pos=True)
+    obj_2 = cp.Maximize(c @ x)
+    cons = [a @ x <= b]
+    prob_2 = cp.Problem(obj_2, cons)
+    prob_2.solve(solver="GLPK_MI")
+    print("最优解为：", x.value)
+    print("最优值为：", prob_2.value)
 
 
 @app.cell(hide_code=True)
@@ -81,23 +76,23 @@ def _(mo):
 
 @app.cell
 def _(cp):
-    _x = cp.Variable((5, 4), pos=True)
-    _obj = cp.Maximize(
-        1.15 * _x[3, 0] + 1.4 * _x[1, 2] + 1.25 * _x[2, 1] + 1.06 * _x[4, 3]
+    x_2 = cp.Variable((5, 4), pos=True)
+    obj_3 = cp.Maximize(
+        1.15 * x_2[3, 0] + 1.4 * x_2[1, 2] + 1.25 * x_2[2, 1] + 1.06 * x_2[4, 3]
     )
-    _cons = [
-        _x[0, 0] + _x[0, 3] == 100000,
-        _x[1, 0] + _x[1, 2] + _x[1, 3] == 1.06 * _x[0, 3],
-        _x[2, 0] + _x[2, 1] + _x[2, 3] == 1.15 * _x[0, 0] + 1.06 * _x[1, 3],
-        _x[3, 0] + _x[3, 3] == 1.15 * _x[1, 0] + 1.06 * _x[2, 3],
-        _x[4, 3] == 1.15 * _x[2, 0] + 1.06 * _x[3, 3],
-        _x[2, 1] <= 40000,
-        _x[1, 2] <= 30000,
+    cons_2 = [
+        x_2[0, 0] + x_2[0, 3] == 100000,
+        x_2[1, 0] + x_2[1, 2] + x_2[1, 3] == 1.06 * x_2[0, 3],
+        x_2[2, 0] + x_2[2, 1] + x_2[2, 3] == 1.15 * x_2[0, 0] + 1.06 * x_2[1, 3],
+        x_2[3, 0] + x_2[3, 3] == 1.15 * x_2[1, 0] + 1.06 * x_2[2, 3],
+        x_2[4, 3] == 1.15 * x_2[2, 0] + 1.06 * x_2[3, 3],
+        x_2[2, 1] <= 40000,
+        x_2[1, 2] <= 30000,
     ]
-    _prob = cp.Problem(_obj, _cons)
-    _prob.solve(solver="GLPK_MI")
-    print("最优值为：", _prob.value)
-    print("最优解为：", _x.value)
+    prob_3 = cp.Problem(obj_3, cons_2)
+    prob_3.solve(solver="GLPK_MI")
+    print("最优值为：", prob_3.value)
+    print("最优解为：", x_2.value)
 
 
 @app.cell(hide_code=True)
@@ -111,23 +106,23 @@ def _(mo):
 
 @app.cell
 def _(cp):
-    _x = cp.Variable((4, 4), pos=True)
-    _obj = cp.Minimize(
-        2800 * sum(_x[:, 0])
-        + 4500 * sum(_x[:3, 1])
-        + 6000 * sum(_x[:2, 2])
-        + 7300 * _x[0, 3]
+    x_3 = cp.Variable((4, 4), pos=True)
+    obj_4 = cp.Minimize(
+        2800 * sum(x_3[:, 0])
+        + 4500 * sum(x_3[:3, 1])
+        + 6000 * sum(x_3[:2, 2])
+        + 7300 * x_3[0, 3]
     )
-    _cons = [
-        sum(_x[0, :]) >= 15,
-        sum(_x[0, 1:]) + sum(_x[2, :3]) >= 10,
-        sum(_x[0, 2:4]) + sum(_x[1, 1:3]) + sum(_x[2, :2]) >= 20,
-        _x[0, 3] + _x[1, 2] + _x[2, 1] + [3, 0] >= 12,
+    cons_3 = [
+        sum(x_3[0, :]) >= 15,
+        sum(x_3[0, 1:]) + sum(x_3[2, :3]) >= 10,
+        sum(x_3[0, 2:4]) + sum(x_3[1, 1:3]) + sum(x_3[2, :2]) >= 20,
+        x_3[0, 3] + x_3[1, 2] + x_3[2, 1] + [3, 0] >= 12,
     ]
-    _prob = cp.Problem(_obj, _cons)
-    _prob.solve(solver="GLPK_MI")
-    print("最优值为：", _prob.value)
-    print("最优解为：\n", _x.value)
+    prob_4 = cp.Problem(obj_4, cons_3)
+    prob_4.solve(solver="GLPK_MI")
+    print("最优值为：", prob_4.value)
+    print("最优解为：\n", x_3.value)
 
 
 @app.cell(hide_code=True)
@@ -141,18 +136,18 @@ def _(mo):
 
 @app.cell
 def _(cp, np, pd):
-    _c = np.genfromtxt("data/4_5_1.txt", dtype=float, max_rows=6, usecols=range(8))
-    _e = np.genfromtxt("data/4_5_1.txt", dtype=float, max_rows=6, usecols=8)
-    _d = np.genfromtxt("data/4_5_1.txt", dtype=float, skip_header=6)
-    _x = cp.Variable((6, 8), pos=True)
-    _obj = cp.Minimize(cp.sum(cp.multiply(_c, _x)))
-    _con = [cp.sum(_x, axis=0) == _d, cp.sum(_x, axis=1) <= _e]
-    _prob = cp.Problem(_obj, _con)
-    _prob.solve(solver="GLPK_MI")
-    print("最优值为:", _prob.value)
-    print("最优解为：\n", _x.value)
-    _xd = pd.DataFrame(_x.value)
-    _xd.to_excel("data/4_5_2.xlsx")
+    c_2 = np.genfromtxt("data/4_5_1.txt", dtype=float, max_rows=6, usecols=range(8))
+    e = np.genfromtxt("data/4_5_1.txt", dtype=float, max_rows=6, usecols=8)
+    d = np.genfromtxt("data/4_5_1.txt", dtype=float, skip_header=6)
+    x_4 = cp.Variable((6, 8), pos=True)
+    obj_5 = cp.Minimize(cp.sum(cp.multiply(c_2, x_4)))
+    con_2 = [cp.sum(x_4, axis=0) == d, cp.sum(x_4, axis=1) <= e]
+    prob_5 = cp.Problem(obj_5, con_2)
+    prob_5.solve(solver="GLPK_MI")
+    print("最优值为:", prob_5.value)
+    print("最优解为：\n", x_4.value)
+    xd = pd.DataFrame(x_4.value)
+    xd.to_excel("data/4_5_2.xlsx")
 
 
 @app.cell(hide_code=True)
@@ -168,18 +163,18 @@ def _(mo):
 def _(cp, pd):
     data = pd.read_excel("data/4_5_3.xlsx", header=None)
     data = data.values
-    _c = data[:-1, :-1]
-    _d = data[-1, :-1]
-    _e = data[:-1, -1]
-    _x = cp.Variable((6, 8), pos=True)
-    _obj = cp.Minimize(cp.sum(cp.multiply(_c, _x)))
-    _con = [cp.sum(_x, axis=0) == _d, cp.sum(_x, axis=1) <= _e]
-    _prob = cp.Problem(_obj, _con)
-    _prob.solve(solver="GLPK_MI")
-    print("最优值为:", _prob.value)
-    print("最优解为：\n", _x.value)
-    _xd = pd.DataFrame(_x.value)
-    _xd.to_excel("data/4_5_4.xlsx")
+    c_3 = data[:-1, :-1]
+    d_2 = data[-1, :-1]
+    e_2 = data[:-1, -1]
+    x_5 = cp.Variable((6, 8), pos=True)
+    obj_6 = cp.Minimize(cp.sum(cp.multiply(c_3, x_5)))
+    con_3 = [cp.sum(x_5, axis=0) == d_2, cp.sum(x_5, axis=1) <= e_2]
+    prob_6 = cp.Problem(obj_6, con_3)
+    prob_6.solve(solver="GLPK_MI")
+    print("最优值为:", prob_6.value)
+    print("最优解为：\n", x_5.value)
+    xd_2 = pd.DataFrame(x_5.value)
+    xd_2.to_excel("data/4_5_4.xlsx")
 
 
 @app.cell(hide_code=True)
@@ -193,21 +188,21 @@ def _(mo):
 
 @app.cell
 def _(cp):
-    _x = cp.Variable(6, integer=True)
-    _obj = cp.Minimize(sum(_x))
-    _cons = [
-        _x[0] + _x[5] >= 35,
-        _x[0] + _x[1] >= 40,
-        _x[1] + _x[2] >= 50,
-        _x[2] + _x[3] >= 45,
-        _x[3] + _x[4] >= 55,
-        _x[4] + _x[5] >= 30,
-        _x >= 0,
+    x_6 = cp.Variable(6, integer=True)
+    obj_7 = cp.Minimize(sum(x_6))
+    cons_4 = [
+        x_6[0] + x_6[5] >= 35,
+        x_6[0] + x_6[1] >= 40,
+        x_6[1] + x_6[2] >= 50,
+        x_6[2] + x_6[3] >= 45,
+        x_6[3] + x_6[4] >= 55,
+        x_6[4] + x_6[5] >= 30,
+        x_6 >= 0,
     ]
-    _prob = cp.Problem(_obj, _cons)
-    _prob.solve(solver="GLPK_MI")
-    print("最优值为：", _prob.value)
-    print("最优解为：", _x.value)
+    prob_7 = cp.Problem(obj_7, cons_4)
+    prob_7.solve(solver="GLPK_MI")
+    print("最优值为：", prob_7.value)
+    print("最优解为：", x_6.value)
 
 
 @app.cell(hide_code=True)
@@ -221,15 +216,15 @@ def _(mo):
 
 @app.cell
 def _(cp, np):
-    _a = np.array([35, 40, 50, 45, 55, 30])
-    _x = cp.Variable(6, integer=True)
-    _obj = cp.Minimize(sum(_x))
-    _cons = [_x >= 0]
-    _cons.extend(_x[(_i - 1) % 6] + _x[_i] >= _a[_i] for _i in range(6))
-    _prob = cp.Problem(_obj, _cons)
-    _prob.solve(solver="GLPK_MI")
-    print("最优值为：", _prob.value)
-    print("最优解为：", _x.value)
+    a_2 = np.array([35, 40, 50, 45, 55, 30])
+    x_7 = cp.Variable(6, integer=True)
+    obj_8 = cp.Minimize(sum(x_7))
+    cons_5 = [x_7 >= 0]
+    cons_5.extend(x_7[(i_2 - 1) % 6] + x_7[i_2] >= a_2[i_2] for i_2 in range(6))
+    prob_8 = cp.Problem(obj_8, cons_5)
+    prob_8.solve(solver="GLPK_MI")
+    print("最优值为：", prob_8.value)
+    print("最优解为：", x_7.value)
 
 
 @app.cell(hide_code=True)
@@ -243,14 +238,14 @@ def _(mo):
 
 @app.cell
 def _(cp, np):
-    _c = np.loadtxt("data/4_10.txt")
-    _x = cp.Variable((4, 5), integer=True)
-    _obj = cp.Minimize(cp.sum(cp.multiply(_c, _x)))
-    _cons = [_x >= 0, _x <= 1, cp.sum(_x, axis=0) == 1, cp.sum(_x, axis=1) <= 2]
-    _prob = cp.Problem(_obj, _cons)
-    _prob.solve(solver="GLPK_MI")
-    print("最优解为：\n", _x.value)
-    print("最优值为：", _prob.value)
+    c_4 = np.loadtxt("data/4_10.txt")
+    x_8 = cp.Variable((4, 5), integer=True)
+    obj_9 = cp.Minimize(cp.sum(cp.multiply(c_4, x_8)))
+    cons_6 = [x_8 >= 0, x_8 <= 1, cp.sum(x_8, axis=0) == 1, cp.sum(x_8, axis=1) <= 2]
+    prob_9 = cp.Problem(obj_9, cons_6)
+    prob_9.solve(solver="GLPK_MI")
+    print("最优解为：\n", x_8.value)
+    print("最优值为：", prob_9.value)
 
 
 @app.cell(hide_code=True)
@@ -264,24 +259,24 @@ def _(mo):
 
 @app.cell
 def _(cp, np):
-    _a = np.loadtxt("data/4_11.txt")
-    _d = np.zeros((10, 10))
-    for _i in range(10):
-        for _j in range(10):
-            _d[_i, _j] = np.linalg.norm(_a[:, _i] - _a[:, _j])
-    _x = cp.Variable(10, integer=True)
+    a_3 = np.loadtxt("data/4_11.txt")
+    d_3 = np.zeros((10, 10))
+    for i_3 in range(10):
+        for j in range(10):
+            d_3[i_3, j] = np.linalg.norm(a_3[:, i_3] - a_3[:, j])
+    x_9 = cp.Variable(10, integer=True)
     y = cp.Variable((10, 10), integer=True)
-    _obj = cp.Minimize(sum(_x))
-    _con = [sum(y) >= 1, cp.sum(y, axis=1) <= 5, _x >= 0, _x <= 1, y >= 0, y <= 1]
-    for _i in range(10):
-        _con.append(_x[_i] == y[_i, _i])
-        for _j in range(10):
-            _con.append(_d[_i, _j] * y[_i, _j] <= 10 * _x[_i])
-            _con.append(_x[_i] >= y[_i, _j])
-    _prob = cp.Problem(_obj, _con)
-    _prob.solve(solver="GLPK_MI")
-    print("最优值为:", _prob.value)
-    print("最优解为：\n", _x.value)
+    obj_10 = cp.Minimize(sum(x_9))
+    con_4 = [sum(y) >= 1, cp.sum(y, axis=1) <= 5, x_9 >= 0, x_9 <= 1, y >= 0, y <= 1]
+    for i_3 in range(10):
+        con_4.append(x_9[i_3] == y[i_3, i_3])
+        for j in range(10):
+            con_4.append(d_3[i_3, j] * y[i_3, j] <= 10 * x_9[i_3])
+            con_4.append(x_9[i_3] >= y[i_3, j])
+    prob_10 = cp.Problem(obj_10, con_4)
+    prob_10.solve(solver="GLPK_MI")
+    print("最优值为:", prob_10.value)
+    print("最优解为：\n", x_9.value)
     print("----------\n", y.value)
 
 
@@ -296,24 +291,24 @@ def _(mo):
 
 @app.cell
 def _(cp, np, plt):
-    _b = np.array([0.025, 0.015, 0.055, 0.026])
-    _c = np.array([0.05, 0.27, 0.19, 0.185, 0.185])
-    _x = cp.Variable(5, pos=True)
+    b_2 = np.array([0.025, 0.015, 0.055, 0.026])
+    c_5 = np.array([0.05, 0.27, 0.19, 0.185, 0.185])
+    x_10 = cp.Variable(5, pos=True)
     aeq = np.array([1, 1.01, 1.02, 1.045, 1.065])
-    _obj = cp.Maximize(_c @ _x)
-    _a = 0
+    obj_11 = cp.Maximize(c_5 @ x_10)
+    a_4 = 0
     aa = []
     Q = []
-    _X = []
+    X_2 = []
     M = 10000
-    while _a < 0.05:
-        _con = [aeq @ _x == M, cp.multiply(_b, _x[1:]) <= _a * M]
-        _prob = cp.Problem(_obj, _con)
-        _prob.solve(solver="GLPK_MI")
-        aa.append(_a)
-        Q.append(_prob.value)
-        _X.append(_x.value)
-        _a = _a + 0.001
+    while a_4 < 0.05:
+        con_5 = [aeq @ x_10 == M, cp.multiply(b_2, x_10[1:]) <= a_4 * M]
+        prob_11 = cp.Problem(obj_11, con_5)
+        prob_11.solve(solver="GLPK_MI")
+        aa.append(a_4)
+        Q.append(prob_11.value)
+        X_2.append(x_10.value)
+        a_4 = a_4 + 0.001
     _fig, ax = plt.subplots()
     ax.plot(aa, Q, "r*")
     ax.set(xlabel="$a$")
@@ -332,7 +327,7 @@ def _(mo):
 
 @app.cell
 def _(cp, np, plt):
-    _x = cp.Variable(6, pos=True)
+    x_11 = cp.Variable(6, pos=True)
     r = np.array([0.05, 0.28, 0.21, 0.23, 0.25])
     p = np.array([0, 0.01, 0.02, 0.045, 0.065])
     q = np.array([0, 0.025, 0.015, 0.055, 0.026])
@@ -341,12 +336,12 @@ def _(cp, np, plt):
         V = []
         Q = []
         X = []
-        con = [(1 + p) @ _x[:-1] == 10000, cp.multiply(q[1:], _x[1:5]) <= _x[5]]
+        con = [(1 + p) @ x_11[:-1] == 10000, cp.multiply(q[1:], x_11[1:5]) <= x_11[5]]
         for i in range(len(w)):
-            obj = cp.Minimize(w[i] * _x[5] - (1 - w[i]) * ((r - p) @ _x[:-1]))
+            obj = cp.Minimize(w[i] * x_11[5] - (1 - w[i]) * ((r - p) @ x_11[:-1]))
             prob = cp.Problem(obj, con)
             prob.solve(solver="GLPK_MI")
-            xx = _x.value
+            xx = x_11.value
             V.append(max(q * xx[:-1]))
             Q.append((r - p) @ xx[:-1])
             X.append(xx)
@@ -363,8 +358,8 @@ def _(cp, np, plt):
     LP(w1)
     print("--------------")
     w2 = np.array([0.766, 0.767, 0.81, 0.811, 0.824, 0.825, 0.962, 0.963, 1.0])
-    _X = LP(w2)
-    print(_X[-3])
+    X_3 = LP(w2)
+    print(X_3[-3])
     plt.show()
 
 
@@ -379,45 +374,45 @@ def _(mo):
 
 @app.cell
 def _(cp, np, pd):
-    _a = pd.read_excel("data/4_13_1.xlsx", header=None)
-    _a = _a.values
-    _a[np.isnan(_a)] = 0
-    _m, n = _a.shape
+    a_5 = pd.read_excel("data/4_13_1.xlsx", header=None)
+    a_5 = a_5.values
+    a_5[np.isnan(a_5)] = 0
+    _m, n = a_5.shape
     w = np.ones((n + 1, n + 1)) * 10000000
-    for _i in range(n):
-        for _j in range(n):
-            if _i != _j:
-                w[_i, _j] = sum(_a[:, _i] * _a[:, _j])
-    for _i in range(n):
-        w[_i, n] = 0
-        w[n, _i] = 0
+    for i_4 in range(n):
+        for j_2 in range(n):
+            if i_4 != j_2:
+                w[i_4, j_2] = sum(a_5[:, i_4] * a_5[:, j_2])
+    for i_4 in range(n):
+        w[i_4, n] = 0
+        w[n, i_4] = 0
     wd = pd.DataFrame(w)
     wd.to_excel("data/4_13_2.xlsx")
-    _x = cp.Variable((n + 1, n + 1), integer=True)
+    x_12 = cp.Variable((n + 1, n + 1), integer=True)
     u = cp.Variable(n + 1, integer=True)
-    _obj = cp.Minimize(cp.sum(cp.multiply(w, _x)))
-    _con = [
-        cp.sum(_x, axis=0) == 1,
-        cp.sum(_x, axis=1) == 1,
-        _x >= 0,
-        _x <= 1,
+    obj_12 = cp.Minimize(cp.sum(cp.multiply(w, x_12)))
+    con_6 = [
+        cp.sum(x_12, axis=0) == 1,
+        cp.sum(x_12, axis=1) == 1,
+        x_12 >= 0,
+        x_12 <= 1,
         u[0] == 0,
         u[1:] >= 1,
         u[1:] <= n,
     ]
-    _con.extend(
-        u[_i] - u[_j] + (n + 1) * _x[_i, _j] <= n
-        for _i in range(n + 1)
-        for _j in range(1, n + 1)
+    con_6.extend(
+        u[i_4] - u[j_2] + (n + 1) * x_12[i_4, j_2] <= n
+        for i_4 in range(n + 1)
+        for j_2 in range(1, n + 1)
     )
-    _prob = cp.Problem(_obj, _con)
-    _prob.solve(solver="GLPK_MI")
-    print("最优值为:", _prob.value)
-    print("最优解为：\n", _x.value)
-    _i, _j = np.nonzero(_x.value)
+    prob_12 = cp.Problem(obj_12, con_6)
+    prob_12.solve(solver="GLPK_MI")
+    print("最优值为:", prob_12.value)
+    print("最优解为：\n", x_12.value)
+    i_4, j_2 = np.nonzero(x_12.value)
     print("xij=1 对应的行列位置如下：")
-    print(_i + 1)
-    print(_j + 1)
+    print(i_4 + 1)
+    print(j_2 + 1)
 
 
 if __name__ == "__main__":

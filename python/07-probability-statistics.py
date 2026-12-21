@@ -51,20 +51,15 @@ def _():
     )
 
 
-@app.cell(hide_code=True)
-def _(mo):
-    mo.md(r"""
-    ## 全局绘图配置
-
-    设置全局 `plt.rc`：启用 TeX 渲染数学公式、中文字体 SimHei、字号 16、关闭坐标轴负号的Unicode 显示，保证后续各图的中文与公式标签正常显示。
-    """)
-
-
 @app.cell
 def _(plt):
+    from matplotlib import font_manager
+
+    installed_fonts = {f.name for f in font_manager.fontManager.ttflist}
+    cjk_fonts = ["SimHei", "Noto Sans CJK SC", "Noto Sans SC", "Microsoft YaHei"]
     plt.rc("text", usetex=False)
     plt.rc("font", size=15)
-    plt.rc("font", family=["SimHei", "Noto Sans CJK SC", "DejaVu Sans"])
+    plt.rc("font", family=[f for f in cjk_fonts if f in installed_fonts] or ["DejaVu Sans"])
     plt.rc("font", size=16)
     plt.rc("axes", unicode_minus=False)
 
@@ -80,17 +75,17 @@ def _(mo):
 
 @app.cell
 def _(expon, gamma, np, plt):
-    _x = np.linspace(0, 3, 100)
+    x = np.linspace(0, 3, 100)
     scales = [1 / 3, 1, 2]
     styles = ["*-", ".-", "o-"]
     labels = ["$\\theta=\\frac{1}{3}$", "$\\theta=1$", "$\\theta=2$"]
-    _fig, (_ax, _ax2) = plt.subplots(1, 2)
-    for sc, _st, lb in zip(scales, styles, labels):
-        _ax.plot(_x, gamma.pdf(_x, 1, scale=sc), _st, label=lb)
-        _ax2.plot(_x, expon.pdf(_x, scale=sc), _st, label=lb)
-    for _a in (_ax, _ax2):
-        _a.set(xlabel="$x$", ylabel="$f(x)$")
-        _a.legend()
+    _fig, (ax, ax2) = plt.subplots(1, 2)
+    for sc, st, lb in zip(scales, styles, labels):
+        ax.plot(x, gamma.pdf(x, 1, scale=sc), st, label=lb)
+        ax2.plot(x, expon.pdf(x, scale=sc), st, label=lb)
+    for a in (ax, ax2):
+        a.set(xlabel="$x$", ylabel="$f(x)$")
+        a.legend()
     plt.show()
 
 
@@ -105,14 +100,14 @@ def _(mo):
 
 @app.cell
 def _(binom, np, plt):
-    _n, _p = (6, 0.3)
-    _x = np.arange(7)
-    _y = binom.pmf(_x, _n, _p)
-    _fig, (_ax, _ax2) = plt.subplots(1, 2)
-    _ax.plot(_x, _y, "ro")
-    _ax.vlines(_x, 0, _y, "k", lw=2, alpha=0.5)
-    _ax2.stem(_x, _y)
-    _fig.savefig("data/9_2.png", dpi=500)
+    n, p = (6, 0.3)
+    x_2 = np.arange(7)
+    y = binom.pmf(x_2, n, p)
+    fig, (ax_2, ax2_2) = plt.subplots(1, 2)
+    ax_2.plot(x_2, y, "ro")
+    ax_2.vlines(x_2, 0, y, "k", lw=2, alpha=0.5)
+    ax2_2.stem(x_2, y)
+    fig.savefig("data/9_2.png", dpi=500)
     plt.show()
 
 
@@ -129,10 +124,10 @@ def _(mo):
 def _(fsolve, norm):
     c1 = norm.ppf(0.25, loc=3, scale=2)
 
-    def _fc(c):
+    def fc(c):
         return 1 - norm.cdf(c, loc=3, scale=2) - 3 * norm.cdf(c, loc=3, scale=2)
 
-    c2 = fsolve(_fc, 1)
+    c2 = fsolve(fc, 1)
     print("c1=", c1)
     print("c2=", c2)
 
@@ -162,15 +157,15 @@ def _(mo):
 
 @app.cell
 def _(np, pd):
-    _a = pd.read_csv("data/9_5.txt", header=None)
-    _b = _a.values
-    _mu = np.mean(_b, axis=1)
-    _zw = np.median(_b, axis=1)
-    _jc = np.ptp(_b, axis=1)
-    _fc = np.var(_b, axis=1, ddof=1)
-    _bz = np.std(_b, axis=1, ddof=1)
-    _xf = np.cov(_b)
-    _xs = np.corrcoef(_b)
+    a_2 = pd.read_csv("data/9_5.txt", header=None)
+    b = a_2.values
+    _mu = np.mean(b, axis=1)
+    _zw = np.median(b, axis=1)
+    _jc = np.ptp(b, axis=1)
+    _fc = np.var(b, axis=1, ddof=1)
+    _bz = np.std(b, axis=1, ddof=1)
+    _xf = np.cov(b)
+    _xs = np.corrcoef(b)
 
 
 @app.cell(hide_code=True)
@@ -184,11 +179,11 @@ def _(mo):
 
 @app.cell
 def _(pd):
-    _df = pd.read_csv("data/9_5.txt", header=None).T
-    print(_df.describe())
-    print("-----\n偏度：\n", _df.skew())
-    print("-----\n峰度：\n", _df.kurt())
-    print("-----\n90% 分位数：\n", _df.quantile(0.9))
+    df_2 = pd.read_csv("data/9_5.txt", header=None).T
+    print(df_2.describe())
+    print("-----\n偏度：\n", df_2.skew())
+    print("-----\n峰度：\n", df_2.kurt())
+    print("-----\n90% 分位数：\n", df_2.quantile(0.9))
 
 
 @app.cell(hide_code=True)
@@ -202,12 +197,12 @@ def _(mo):
 
 @app.cell
 def _(pd, plt):
-    _df = pd.read_csv("data/9_5.txt", header=None).T
-    _fig, (_ax, _ax2) = plt.subplots(1, 2)
-    h1 = _ax.hist(_df[0], 5)
+    df_3 = pd.read_csv("data/9_5.txt", header=None).T
+    _fig, (ax_3, ax2_3) = plt.subplots(1, 2)
+    h1 = ax_3.hist(df_3[0], 5)
     print(h1)
-    _ax2.hist(_df[1], 5)
-    _df.hist(bins=5)
+    ax2_3.hist(df_3[1], 5)
+    df_3.hist(bins=5)
     plt.show()
 
 
@@ -222,9 +217,9 @@ def _(mo):
 
 @app.cell
 def _(pd, plt):
-    _df = pd.read_csv("data/9_5.txt", header=None).T
-    _fig, _ax = plt.subplots()
-    _ax.boxplot(_df, tick_labels=["甲班", "乙班"])
+    df_4 = pd.read_csv("data/9_5.txt", header=None).T
+    _fig, ax_4 = plt.subplots()
+    ax_4.boxplot(df_4, tick_labels=["甲班", "乙班"])
     plt.show()
 
 
@@ -239,12 +234,12 @@ def _(mo):
 
 @app.cell
 def _(pd, plt):
-    _df = pd.read_csv("data/9_5.txt", header=None)
-    _d = _df.T[0]
-    _fig, _ax = plt.subplots()
-    h = _ax.hist(_d, density=True, histtype="step", cumulative=True)
+    df_5 = pd.read_csv("data/9_5.txt", header=None)
+    d = df_5.T[0]
+    _fig, ax_5 = plt.subplots()
+    h = ax_5.hist(d, density=True, histtype="step", cumulative=True)
     print(h)
-    _ax.grid()
+    ax_5.grid()
     plt.show()
 
 
@@ -259,18 +254,18 @@ def _(mo):
 
 @app.cell
 def _(norm, np, pd, plt, probplot):
-    _df = pd.read_csv("data/9_5.txt", header=None)
-    _d = _df.values[0]
-    _mu, _s = (_d.mean(), _d.std())
-    sd = np.sort(_d)
-    _n = len(_d)
-    _x = (np.arange(_n) + 0.5) / _n
-    yi = norm.ppf(_x, _mu, _s)
-    _fig, (_ax, _ax2) = plt.subplots(1, 2)
-    _ax.plot(yi, sd, "o", label="QQ 图")
-    _ax.plot(sd, sd, label="参照直线")
-    _ax.legend()
-    probplot(_d, plot=plt)
+    df_6 = pd.read_csv("data/9_5.txt", header=None)
+    d_2 = df_6.values[0]
+    mu, s = (d_2.mean(), d_2.std())
+    sd = np.sort(d_2)
+    n_2 = len(d_2)
+    x_3 = (np.arange(n_2) + 0.5) / n_2
+    yi = norm.ppf(x_3, mu, s)
+    _fig, (ax_6, _ax2) = plt.subplots(1, 2)
+    ax_6.plot(yi, sd, "o", label="QQ 图")
+    ax_6.plot(sd, sd, label="参照直线")
+    ax_6.legend()
+    probplot(d_2, plot=plt)
     plt.show()
 
 
@@ -285,13 +280,13 @@ def _(mo):
 
 @app.cell
 def _(np, sem, t):
-    _d = np.loadtxt("data/9_11.txt").flatten()
-    _n = len(_d)
-    _xb = _d.mean()
-    se = sem(_d)
-    _a = 0.05
-    ta = t.ppf(1 - _a / 2, _n - 1)
-    L = [_xb - se * ta, _xb + se * ta]
+    d_3 = np.loadtxt("data/9_11.txt").flatten()
+    n_3 = len(d_3)
+    xb = d_3.mean()
+    se = sem(d_3)
+    a_3 = 0.05
+    ta = t.ppf(1 - a_3 / 2, n_3 - 1)
+    L = [xb - se * ta, xb + se * ta]
     print(np.round(L, 4))
 
 
@@ -308,12 +303,12 @@ def _(mo):
 def _(norm, np, ztest):
     alpha = 0.05
     sigma = 4.2
-    _a = np.array([26.01, 26.0, 25.98, 25.86, 26.32, 25.58, 25.32, 25.89, 26.32, 26.18])
-    _tstat, _p = ztest(_a, value=26)
-    z = _tstat * _a.std(ddof=1) / sigma
+    a_4 = np.array([26.01, 26.0, 25.98, 25.86, 26.32, 25.58, 25.32, 25.89, 26.32, 26.18])
+    tstat, p_2 = ztest(a_4, value=26)
+    z = tstat * a_4.std(ddof=1) / sigma
     za = norm.ppf(1 - alpha / 2)
     print("z 统计量：", z)
-    print("p 值：", _p)
+    print("p 值：", p_2)
     print("分位数：", za)
 
 
@@ -328,9 +323,9 @@ def _(mo):
 
 @app.cell
 def _(np, ztest):
-    _a = np.loadtxt("data/9_13.txt").flatten()
-    _ts, _ = ztest(_a, value=225, alternative="larger")
-    print("t 统计量值：", _ts)
+    a_5 = np.loadtxt("data/9_13.txt").flatten()
+    ts, _ = ztest(a_5, value=225, alternative="larger")
+    print("t 统计量值：", ts)
 
 
 @app.cell(hide_code=True)
@@ -344,20 +339,20 @@ def _(mo):
 
 @app.cell
 def _(np, ttest_ind):
-    with open("data/9_14.txt") as _fh:
-        lines = _fh.readlines()
-    _a = np.array(lines[0].split(), dtype=float)
-    _b = np.array(lines[1].split(), dtype=float)
-    _tstat, _p, dof = ttest_ind(_a, _b, alternative="larger")
-    print("检验统计量为：", _tstat)
-    print("p 值为:", _p)
+    with open("data/9_14.txt") as fh:
+        lines = fh.readlines()
+    a_6 = np.array(lines[0].split(), dtype=float)
+    b_2 = np.array(lines[1].split(), dtype=float)
+    tstat_2, p_3, dof = ttest_ind(a_6, b_2, alternative="larger")
+    print("检验统计量为：", tstat_2)
+    print("p 值为:", p_3)
     print("自由度为：", dof)
-    n1, n2 = (len(_a), len(_b))
-    xa, _xb = (_a.mean(), _b.mean())
-    sa2, sb2 = (_a.var(ddof=1), _b.var(ddof=1))
+    n1, n2 = (len(a_6), len(b_2))
+    xa, xb_2 = (a_6.mean(), b_2.mean())
+    sa2, sb2 = (a_6.var(ddof=1), b_2.var(ddof=1))
     sp = np.sqrt(((n1 - 1) * sa2 + (n2 - 1) * sb2) / (n1 + n2 - 2))
-    _ts = (xa - _xb) / (sp * np.sqrt(1 / n1 + 1 / n2))
-    print("检验统计量为：", _ts)
+    ts_2 = (xa - xb_2) / (sp * np.sqrt(1 / n1 + 1 / n2))
+    print("检验统计量为：", ts_2)
 
 
 @app.cell(hide_code=True)
@@ -373,14 +368,14 @@ def _(mo):
 def _(np, ss):
     obs = np.array([36, 40, 19, 2, 0, 2, 1])
     vals = np.arange(7)
-    _n = obs.sum()
-    lamda = obs @ vals / _n
+    n_4 = obs.sum()
+    lamda = obs @ vals / n_4
     p0 = ss.poisson.pmf(range(3), lamda)
-    _p = np.hstack([p0, 1 - p0.sum()])
-    _ex = _n * _p
-    _ob = np.hstack([obs[:3], obs[3:].sum()])
-    kf1 = ss.chisquare(_ob, _ex, ddof=1).statistic
-    kf2 = (_ob**2 / _ex).sum() - _n
+    p_4 = np.hstack([p0, 1 - p0.sum()])
+    ex = n_4 * p_4
+    ob = np.hstack([obs[:3], obs[3:].sum()])
+    kf1 = ss.chisquare(ob, ex, ddof=1).statistic
+    kf2 = (ob**2 / ex).sum() - n_4
     print(kf1)
     print(kf2)
 
@@ -398,11 +393,11 @@ def _(mo):
 def _(np, ss):
     edges = np.array([100, 200, 300, np.inf])
     cdf_vals = ss.expon.cdf(edges, scale=200)
-    _p = np.hstack([cdf_vals[0], np.diff(cdf_vals)])
-    _ob = np.array([121, 78, 43, 58])
-    _n = _ob.sum()
-    _ex = _n * _p
-    kf, _pv = ss.chisquare(_ob, _ex)
+    p_5 = np.hstack([cdf_vals[0], np.diff(cdf_vals)])
+    ob_2 = np.array([121, 78, 43, 58])
+    n_5 = ob_2.sum()
+    ex_2 = n_5 * p_5
+    kf, _pv = ss.chisquare(ob_2, ex_2)
     print("检验统计量的值：", round(kf, 4))
 
 
@@ -417,13 +412,13 @@ def _(mo):
 
 @app.cell
 def _(np, ss):
-    with open("data/9_17.txt") as _fh:
-        _d = _fh.readlines()
-    _b = np.array([float(e) for line in _d for e in line.split()])
-    _xb, _s = (_b.mean(), _b.std(ddof=1))
-    _st, _p = ss.kstest(_b, ss.norm(loc=_xb, scale=_s).cdf)
-    print("统计量：", round(_st, 4))
-    print("p 值", round(_p, 4))
+    with open("data/9_17.txt") as fh_2:
+        d_4 = fh_2.readlines()
+    b_3 = np.array([float(e) for line in d_4 for e in line.split()])
+    xb_3, s_2 = (b_3.mean(), b_3.std(ddof=1))
+    st_2, p_6 = ss.kstest(b_3, ss.norm(loc=xb_3, scale=s_2).cdf)
+    print("统计量：", round(st_2, 4))
+    print("p 值", round(p_6, 4))
 
 
 @app.cell(hide_code=True)
@@ -437,12 +432,12 @@ def _(mo):
 
 @app.cell
 def _(np, pd, sm):
-    _a = pd.read_excel("data/9_18.xlsx", header=None)
-    _b = _a.values.T
-    _y = _b[~np.isnan(_b)]
-    _x = np.hstack([np.ones(5), np.full(4, 2), np.full(4, 3), np.full(3, 4)])
-    _data = {"x": _x, "y": _y}
-    model = sm.formula.ols("y~C(x)", _data).fit()
+    a_7 = pd.read_excel("data/9_18.xlsx", header=None)
+    b_4 = a_7.values.T
+    y_2 = b_4[~np.isnan(b_4)]
+    x_4 = np.hstack([np.ones(5), np.full(4, 2), np.full(4, 3), np.full(3, 4)])
+    data = {"x": x_4, "y": y_2}
+    model = sm.formula.ols("y~C(x)", data).fit()
     anovat = sm.stats.anova_lm(model)
     print(anovat)
 
@@ -459,16 +454,16 @@ def _(mo):
 @app.cell
 def _(f, np, sm):
     arr = np.loadtxt("data/9_19.txt")
-    _y = arr.flatten()
-    _x = np.repeat(np.arange(1, 6), 4)
-    _data = {"x": _x, "y": _y}
-    _m = sm.formula.ols("y~C(x)", _data).fit()
-    _s = sm.stats.anova_lm(_m)
-    fa = f.ppf(0.95, _s.df.iloc[0], _s.df.iloc[1])
-    _ts = _s.sum_sq.sum()
-    print(_s)
+    y_3 = arr.flatten()
+    x_5 = np.repeat(np.arange(1, 6), 4)
+    data_2 = {"x": x_5, "y": y_3}
+    m = sm.formula.ols("y~C(x)", data_2).fit()
+    s_3 = sm.stats.anova_lm(m)
+    fa = f.ppf(0.95, s_3.df.iloc[0], s_3.df.iloc[1])
+    ts_3 = s_3.sum_sq.sum()
+    print(s_3)
     print("临界值：", round(fa, 4))
-    print("总的偏差平方和：", round(_ts, 4))
+    print("总的偏差平方和：", round(ts_3, 4))
 
 
 @app.cell(hide_code=True)
@@ -482,13 +477,13 @@ def _(mo):
 
 @app.cell
 def _(np, sm):
-    _a = np.loadtxt("data/9_20.txt")
-    _x1 = np.repeat(np.arange(1, 5), 3)
-    _x2 = np.tile(np.arange(1, 4), 4)
-    _data = {"x1": _x1, "x2": _x2, "y": _a.flatten()}
-    _m = sm.formula.ols("y~C(x1)+C(x2)", _data).fit()
-    _s = sm.stats.anova_lm(_m)
-    print(_s)
+    a_8 = np.loadtxt("data/9_20.txt")
+    x1 = np.repeat(np.arange(1, 5), 3)
+    x2 = np.tile(np.arange(1, 4), 4)
+    data_3 = {"x1": x1, "x2": x2, "y": a_8.flatten()}
+    m_2 = sm.formula.ols("y~C(x1)+C(x2)", data_3).fit()
+    s_4 = sm.stats.anova_lm(m_2)
+    print(s_4)
 
 
 @app.cell(hide_code=True)
@@ -502,13 +497,13 @@ def _(mo):
 
 @app.cell
 def _(np, sm):
-    _a = np.loadtxt("data/9_21.txt")
-    _x1 = np.repeat(np.arange(1, 5), 6)
-    _x2 = np.tile([1, 1, 2, 2, 3, 3], 4)
-    _data = {"x1": _x1, "x2": _x2, "y": _a.flatten()}
-    _m = sm.formula.ols("y~C(x1)*C(x2)", _data).fit()
-    _s = sm.stats.anova_lm(_m)
-    print(_s)
+    a_9 = np.loadtxt("data/9_21.txt")
+    x1_2 = np.repeat(np.arange(1, 5), 6)
+    x2_2 = np.tile([1, 1, 2, 2, 3, 3], 4)
+    data_4 = {"x1": x1_2, "x2": x2_2, "y": a_9.flatten()}
+    m_3 = sm.formula.ols("y~C(x1)*C(x2)", data_4).fit()
+    s_5 = sm.stats.anova_lm(m_3)
+    print(s_5)
 
 
 if __name__ == "__main__":

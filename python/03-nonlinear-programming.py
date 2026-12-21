@@ -41,13 +41,13 @@ def _(mo):
 
 @app.cell
 def _(cp, np):
-    _x = cp.Variable(2, pos=True)
-    _obj = cp.Minimize(sum(_x**2) - 4 * _x[0] + 4)
-    _con = [-_x[0] + _x[1] - 2 <= 0, _x[0] ** 2 - _x[1] + 1 <= 0]
-    _prob = cp.Problem(_obj, _con)
-    _prob.solve(solver="CVXOPT")
-    print("最优值为:", round(_prob.value, 4))
-    print("最优解为：\n", np.round(_x.value, 4))
+    x_2 = cp.Variable(2, pos=True)
+    obj_2 = cp.Minimize(sum(x_2**2) - 4 * x_2[0] + 4)
+    con = [-x_2[0] + x_2[1] - 2 <= 0, x_2[0] ** 2 - x_2[1] + 1 <= 0]
+    prob = cp.Problem(obj_2, con)
+    prob.solve(solver="CVXOPT")
+    print("最优值为:", round(prob.value, 4))
+    print("最优解为：\n", np.round(x_2.value, 4))
 
 
 @app.cell(hide_code=True)
@@ -61,17 +61,17 @@ def _(mo):
 
 @app.cell
 def _(cp, np):
-    _c2 = np.array([[-1, -0.15], [-0.15, -2]])
-    _c1 = np.array([98, 277])
-    _a = np.array([[1, 1], [1, -2]])
-    _b = np.array([100, 0])
-    _x = cp.Variable(2, pos=True)
-    _obj = cp.Maximize(cp.quad_form(_x, _c2) + _c1 @ _x)
-    _con = [_a @ _x <= _b]
-    _prob = cp.Problem(_obj, _con)
-    _prob.solve(solver="CVXOPT")
-    print("最优解为：", np.round(_x.value, 4))
-    print("最优值为：", round(_prob.value, 4))
+    c2 = np.array([[-1, -0.15], [-0.15, -2]])
+    c1 = np.array([98, 277])
+    a = np.array([[1, 1], [1, -2]])
+    b = np.array([100, 0])
+    x_3 = cp.Variable(2, pos=True)
+    obj_3 = cp.Maximize(cp.quad_form(x_3, c2) + c1 @ x_3)
+    con_2 = [a @ x_3 <= b]
+    prob_2 = cp.Problem(obj_3, con_2)
+    prob_2.solve(solver="CVXOPT")
+    print("最优解为：", np.round(x_3.value, 4))
+    print("最优值为：", round(prob_2.value, 4))
 
 
 @app.cell(hide_code=True)
@@ -85,22 +85,22 @@ def _(mo):
 
 @app.cell
 def _(cp, np):
-    _a = np.loadtxt("data/5_4.txt")
-    mu = _a.mean(axis=0)
-    F = np.cov(_a.T)
-    _x = cp.Variable(3, pos=True)
-    ob1 = cp.Minimize(cp.quad_form(_x, F))
-    _con1 = [mu @ _x >= 0.15, sum(_x) == 1]
-    _prob1 = cp.Problem(ob1, _con1)
-    _prob1.solve(solver="CVXOPT")
-    print("最优值为：", round(_prob1.value, 4))
-    print("最优解为：", np.round(_x.value, 4))
-    ob2 = cp.Maximize(mu @ _x)
-    _con2 = [sum(_x) == 1, cp.quad_form(_x, F) <= 0.09]
-    _prob2 = cp.Problem(ob2, _con2)
-    _prob2.solve(solver="CVXOPT")
-    print("最优值为：", round(_prob2.value, 4))
-    print("最优解为：", np.round(_x.value, 4))
+    a_2 = np.loadtxt("data/5_4.txt")
+    mu = a_2.mean(axis=0)
+    F = np.cov(a_2.T)
+    x_4 = cp.Variable(3, pos=True)
+    ob1 = cp.Minimize(cp.quad_form(x_4, F))
+    con1 = [mu @ x_4 >= 0.15, sum(x_4) == 1]
+    prob1 = cp.Problem(ob1, con1)
+    prob1.solve(solver="CVXOPT")
+    print("最优值为：", round(prob1.value, 4))
+    print("最优解为：", np.round(x_4.value, 4))
+    ob2 = cp.Maximize(mu @ x_4)
+    con2 = [sum(x_4) == 1, cp.quad_form(x_4, F) <= 0.09]
+    prob2 = cp.Problem(ob2, con2)
+    prob2.solve(solver="CVXOPT")
+    print("最优值为：", round(prob2.value, 4))
+    print("最优解为：", np.round(x_4.value, 4))
 
 
 @app.cell(hide_code=True)
@@ -114,18 +114,18 @@ def _(mo):
 
 @app.cell
 def _(minimize, np):
-    _c2 = np.array([[-1, -0.15], [-0.15, -2]])
-    _c1 = np.array([98, 277])
-    _a = np.array([[1, 1], [1, -2]])
-    _b = np.array([100, 0])
+    c2_2 = np.array([[-1, -0.15], [-0.15, -2]])
+    c1_2 = np.array([98, 277])
+    a_3 = np.array([[1, 1], [1, -2]])
+    b_2 = np.array([100, 0])
 
-    def _obj(x):
-        return x @ _c2 @ x + _c1 @ x
+    def obj_4(x):
+        return x @ c2_2 @ x + c1_2 @ x
 
-    _con = {"type": "ineq", "fun": lambda x: _b - _a @ x}
-    _bd = [(0, np.inf) for i in range(_a.shape[1])]
-    _res = minimize(_obj, np.random.randn(2), constraints=_con, bounds=_bd)
-    print(_res)
+    con_3 = {"type": "ineq", "fun": lambda x: b_2 - a_3 @ x}
+    bd = [(0, np.inf) for i in range(a_3.shape[1])]
+    res = minimize(obj_4, np.random.randn(2), constraints=con_3, bounds=bd)
+    print(res)
 
 
 @app.cell(hide_code=True)
@@ -139,7 +139,7 @@ def _(mo):
 
 @app.cell
 def _(minimize, np):
-    def _obj(x):
+    def obj_5(x):
         return sum(x**2) + 8
 
     def constr1(x):
@@ -150,12 +150,12 @@ def _(minimize, np):
         x1, x2, x3 = x
         return [-x1 - x2**2 + 2, x2 + 2 * x3**2 - 3]
 
-    _con1 = {"type": "ineq", "fun": constr1}
-    _con2 = {"type": "eq", "fun": constr2}
-    _con = [_con1, _con2]
-    _bd = [(0, np.inf) for i in range(3)]
-    _res = minimize(_obj, np.random.randn(3), constraints=_con, bounds=_bd)
-    print(_res)
+    con1_2 = {"type": "ineq", "fun": constr1}
+    con2_2 = {"type": "eq", "fun": constr2}
+    con_4 = [con1_2, con2_2]
+    bd_2 = [(0, np.inf) for i in range(3)]
+    res_2 = minimize(obj_5, np.random.randn(3), constraints=con_4, bounds=bd_2)
+    print(res_2)
 
 
 @app.cell(hide_code=True)
@@ -169,16 +169,16 @@ def _(mo):
 
 @app.cell
 def _(cp, np):
-    _c = np.arange(1, 5)
-    _a = np.array([[1, -1, -1, 1], [1, -1, 1, -3], [1, -1, -2, 3]])
-    _b = np.array([0, 1, -1 / 2])
-    _x = cp.Variable(4)
-    _obj = cp.Minimize(_c @ cp.abs(_x))
-    _con = [_a @ _x == _b]
-    _prob = cp.Problem(_obj, _con)
-    _prob.solve(solver="GLPK_MI")
-    print("最优值为:", _prob.value)
-    print("最优解为：\n", _x.value)
+    c = np.arange(1, 5)
+    a_4 = np.array([[1, -1, -1, 1], [1, -1, 1, -3], [1, -1, -2, 3]])
+    b_3 = np.array([0, 1, -1 / 2])
+    x_5 = cp.Variable(4)
+    obj_6 = cp.Minimize(c @ cp.abs(x_5))
+    con_5 = [a_4 @ x_5 == b_3]
+    prob_3 = cp.Problem(obj_6, con_5)
+    prob_3.solve(solver="GLPK_MI")
+    print("最优值为:", prob_3.value)
+    print("最优解为：\n", x_5.value)
 
 
 @app.cell(hide_code=True)
@@ -190,16 +190,16 @@ def _(mo):
 
 @app.cell
 def _(cp, np):
-    _c = np.arange(1, 5)
-    _a = np.array([[1, -1, -1, 1], [1, -1, 1, -3], [1, -1, -2, 3]])
-    _b = np.array([0, 1, -1 / 2])
+    c_2 = np.arange(1, 5)
+    a_5 = np.array([[1, -1, -1, 1], [1, -1, 1, -3], [1, -1, -2, 3]])
+    b_4 = np.array([0, 1, -1 / 2])
     u = cp.Variable(4, pos=True)
     v = cp.Variable(4, pos=True)
-    _obj = cp.Minimize(_c @ (u + v))
-    _con = [_a @ (u - v) == _b]
-    _prob = cp.Problem(_obj, _con)
-    _prob.solve(solver="GLPK_MI")
-    print("最优值为:", _prob.value)
+    obj_7 = cp.Minimize(c_2 @ (u + v))
+    con_6 = [a_5 @ (u - v) == b_4]
+    prob_4 = cp.Problem(obj_7, con_6)
+    prob_4.solve(solver="GLPK_MI")
+    print("最优值为:", prob_4.value)
     print("最优解为：\n", u.value, "\n", v.value)
     print("原问题的最优解为：", u.value - v.value)
 
@@ -215,30 +215,30 @@ def _(mo):
 
 @app.cell
 def _(minimize, np):
-    _d = np.loadtxt("data/5_8.txt")
-    _a = _d[0]
-    _b = _d[1]
-    _c = _d[2]
+    d = np.loadtxt("data/5_8.txt")
+    a_6 = d[0]
+    b_5 = d[1]
+    c_3 = d[2]
     e = np.array([20, 20])
 
-    def _obj(xyz):
+    def obj_8(xyz):
         x = xyz[:2]
         y = xyz[2:4]
         z = xyz[4:].reshape(6, 2)
         obj = 0
         for i in range(6):
             for j in range(2):
-                obj = obj + z[i, j] * np.sqrt((x[j] - _a[i]) ** 2 + (y[j] - _b[i]) ** 2)
+                obj = obj + z[i, j] * np.sqrt((x[j] - a_6[i]) ** 2 + (y[j] - b_5[i]) ** 2)
         return obj
 
-    _con = []
-    _con.append({"type": "eq", "fun": lambda z: z[4:].reshape(6, 2).sum(axis=1) - _c})
-    _con.append({"type": "ineq", "fun": lambda z: e - z[4:].reshape(6, 2).sum(axis=0)})
-    _bd = [(0, np.inf) for i in range(16)]
-    _res = minimize(_obj, np.random.rand(16), constraints=_con, bounds=_bd)
-    print(_res)
-    s = np.round(_res.x, 4)
-    print("目标函数的最优值：", round(_res.fun, 4))
+    con_7 = []
+    con_7.append({"type": "eq", "fun": lambda z: z[4:].reshape(6, 2).sum(axis=1) - c_3})
+    con_7.append({"type": "ineq", "fun": lambda z: e - z[4:].reshape(6, 2).sum(axis=0)})
+    bd_3 = [(0, np.inf) for i in range(16)]
+    res_3 = minimize(obj_8, np.random.rand(16), constraints=con_7, bounds=bd_3)
+    print(res_3)
+    s = np.round(res_3.x, 4)
+    print("目标函数的最优值：", round(res_3.fun, 4))
     print("x 的坐标为：", s[:2])
     print("y 的坐标为：", s[2:4])
     print("料场到工地的运输量为：\n", s[4:].reshape(6, 2).T)
@@ -255,37 +255,37 @@ def _(mo):
 
 @app.cell
 def _(cp, np):
-    _c1 = np.array([-2, -3])
-    _c2 = np.array([1, 2])
-    _a = np.array([[0.5, 0.25], [0.2, 0.2], [1, 5], [-1, -1]])
-    _b = np.array([8, 4, 72, -10])
-    _x = cp.Variable(2, pos=True)
-    _obj = cp.Minimize(0.5 * (_c1 + _c2) @ _x)
-    _con = [_a @ _x <= _b]
-    _prob = cp.Problem(_obj, _con)
-    _prob.solve(solver="GLPK_MI")
-    print("最优解为：", _x.value)
-    print("最优值为：", _prob.value)
-    obj1 = cp.Minimize(_c1 @ _x)
-    _prob1 = cp.Problem(obj1, _con)
-    _prob1.solve(solver="GLPK_MI")
-    v1 = _prob1.value
-    obj2 = cp.Minimize(_c2 @ _x)
-    _prob2 = cp.Problem(obj2, _con)
-    _prob2.solve(solver="GLPK_MI")
-    v2 = _prob2.value
+    c1_3 = np.array([-2, -3])
+    c2_3 = np.array([1, 2])
+    a_7 = np.array([[0.5, 0.25], [0.2, 0.2], [1, 5], [-1, -1]])
+    b_6 = np.array([8, 4, 72, -10])
+    x_6 = cp.Variable(2, pos=True)
+    obj_9 = cp.Minimize(0.5 * (c1_3 + c2_3) @ x_6)
+    con_8 = [a_7 @ x_6 <= b_6]
+    prob_5 = cp.Problem(obj_9, con_8)
+    prob_5.solve(solver="GLPK_MI")
+    print("最优解为：", x_6.value)
+    print("最优值为：", prob_5.value)
+    obj1 = cp.Minimize(c1_3 @ x_6)
+    prob1_2 = cp.Problem(obj1, con_8)
+    prob1_2.solve(solver="GLPK_MI")
+    v1 = prob1_2.value
+    obj2 = cp.Minimize(c2_3 @ x_6)
+    prob2_2 = cp.Problem(obj2, con_8)
+    prob2_2.solve(solver="GLPK_MI")
+    v2 = prob2_2.value
     print("两个目标函数的最优值分别为：", v1, v2)
-    obj3 = cp.Minimize((_c1 @ _x - v1) ** 2 + (_c2 @ _x - v2) ** 2)
-    prob3 = cp.Problem(obj3, _con)
+    obj3 = cp.Minimize((c1_3 @ x_6 - v1) ** 2 + (c2_3 @ x_6 - v2) ** 2)
+    prob3 = cp.Problem(obj3, con_8)
     prob3.solve(solver="CVXOPT")
-    print("解法二的最优解：", _x.value)
-    _con.append(_c1 @ _x == v1)
-    prob4 = cp.Problem(obj2, _con)
+    print("解法二的最优解：", x_6.value)
+    con_8.append(c1_3 @ x_6 == v1)
+    prob4 = cp.Problem(obj2, con_8)
     prob4.solve(solver="GLPK_MI")
-    x3 = _x.value
+    x3 = x_6.value
     print("解法三的最优解：", x3)
-    print("利润：", -_c1 @ x3)
-    print("排放污染物：", _c2 @ x3)
+    print("利润：", -c1_3 @ x3)
+    print("排放污染物：", c2_3 @ x3)
 
 
 @app.cell(hide_code=True)
@@ -302,15 +302,15 @@ def _(minimize, np, pd):
     x0 = np.array([150, 85, 150, 145, 130, 0])
     y0 = np.array([140, 85, 155, 50, 150, 0])
     q = np.array([243, 236, 220.5, 159, 230, 52])
-    _d = np.zeros((6, 6))
+    d_2 = np.zeros((6, 6))
     a0 = np.zeros((6, 6))
     b0 = np.zeros((6, 6))
     xy0 = np.vstack([x0, y0]).T
     for i in range(6):
         for j in range(6):
-            _d[i, j] = np.linalg.norm(xy0[i] - xy0[j])
-    _d[_d == 0] = np.inf
-    a0 = np.arcsin(8.0 / _d) * 180 / np.pi
+            d_2[i, j] = np.linalg.norm(xy0[i] - xy0[j])
+    d_2[d_2 == 0] = np.inf
+    a0 = np.arcsin(8.0 / d_2) * 180 / np.pi
     xy1 = x0 + 1j * y0
     xy2 = np.exp(1j * q * np.pi / 180)
     for m in range(6):
@@ -323,10 +323,10 @@ def _(minimize, np, pd):
     pd.DataFrame(b0).to_excel(f, sheet_name="sheet2", index=None)
     f.close()
 
-    def _obj(x):
+    def obj_10(x):
         return sum(np.abs(x))
 
-    _bd = [(-30, 30) for i in range(6)]
+    bd_4 = [(-30, 30) for i in range(6)]
     x0 = 30 * np.random.rand(6)
     cons = [
         {
@@ -336,11 +336,11 @@ def _(minimize, np, pd):
         for i in range(5)
         for j in range(i + 1, 6)
     ]
-    _res = minimize(_obj, x0, constraints=cons, bounds=_bd)
-    print(_res)
+    res_4 = minimize(obj_10, x0, constraints=cons, bounds=bd_4)
+    print(res_4)
     print("---------------")
-    print("目标函数的最优值：", round(_res.fun, 4))
-    print("最优解为：", np.round(_res.x, 4))
+    print("目标函数的最优值：", round(res_4.fun, 4))
+    print("最优解为：", np.round(res_4.x, 4))
 
 
 if __name__ == "__main__":

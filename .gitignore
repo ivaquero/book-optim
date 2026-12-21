@@ -5,8 +5,10 @@
 ._*
 
 # extras
+.ruff_cache
 .marimo*
 __marimo__
+__pycache__
 
 *.pdf
 test.*

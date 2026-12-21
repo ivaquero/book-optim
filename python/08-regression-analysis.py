@@ -32,15 +32,6 @@ def _():
     return f, norm, np, pd, plt, sm, smf, t
 
 
-@app.cell(hide_code=True)
-def _(mo):
-    mo.md(r"""
-    ## 全局绘图配置
-
-    设置全局 `plt.rc`：字号 15/16、启用 TeX 渲染数学公式，保证后续各图的公式与散点标签正常显示。
-    """)
-
-
 @app.cell
 def _(plt):
     plt.rc("font", size=15)
@@ -77,9 +68,9 @@ def _(np, plt, sm):
         ax.errorbar(num, re.resid, r, fmt="o")
         plt.show()
 
-    _a = np.loadtxt("data/10_1.txt")
-    check(_a)
-    a2 = np.delete(_a, 8, axis=1)
+    a = np.loadtxt("data/10_1.txt")
+    check(a)
+    a2 = np.delete(a, 8, axis=1)
     check(a2)
     a3 = np.delete(a2, 4, axis=1)
     check(a3)
@@ -96,22 +87,22 @@ def _(mo):
 
 @app.cell
 def _(np, plt, sm):
-    _d = np.loadtxt("data/10_1.txt")
-    x0 = _d[0]
-    y0 = _d[1]
-    _d = {"x": x0, "y": y0}
-    _re = sm.formula.ols("y~x", _d).fit()
-    print(_re.summary())
-    print(_re.outlier_test())
-    print("残差的方差", _re.mse_resid)
-    pre = _re.get_prediction(_d)
+    d_2 = np.loadtxt("data/10_1.txt")
+    x0 = d_2[0]
+    y0 = d_2[1]
+    d_2 = {"x": x0, "y": y0}
+    re_2 = sm.formula.ols("y~x", d_2).fit()
+    print(re_2.summary())
+    print(re_2.outlier_test())
+    print("残差的方差", re_2.mse_resid)
+    pre = re_2.get_prediction(d_2)
     df = pre.summary_frame(alpha=0.05)
     dfv = df.values
     low, upp = dfv[:, 4:].T
     r = (upp - low) / 2
     num = np.arange(1, len(x0) + 1)
-    _fig, _ax = plt.subplots()
-    _ax.errorbar(num, _re.resid, r, fmt="o")
+    _fig, ax_2 = plt.subplots()
+    ax_2.errorbar(num, re_2.resid, r, fmt="o")
     plt.show()
 
 
@@ -126,17 +117,17 @@ def _(mo):
 
 @app.cell
 def _(np, plt, sm):
-    _a = np.loadtxt("data/10_2.txt")
-    _fig, _ax = plt.subplots()
-    _ax.plot(_a[0], _a[2], "*", label="$x_1$")
-    _ax.plot(_a[1], _a[2], "o", label="$x_2$")
-    _ax.legend(loc="upper left")
-    _d = {"x1": _a[0], "x2": _a[1], "y": _a[2]}
-    _re = sm.formula.ols("y~x1+x2", _d).fit()
-    print(_re.summary())
-    _yh = _re.predict({"x1": [9, 10], "x2": [10, 9]})
-    print("残差的方差:", _re.mse_resid)
-    print("预测值：", _yh)
+    a_2 = np.loadtxt("data/10_2.txt")
+    _fig, ax_3 = plt.subplots()
+    ax_3.plot(a_2[0], a_2[2], "*", label="$x_1$")
+    ax_3.plot(a_2[1], a_2[2], "o", label="$x_2$")
+    ax_3.legend(loc="upper left")
+    d_3 = {"x1": a_2[0], "x2": a_2[1], "y": a_2[2]}
+    re_3 = sm.formula.ols("y~x1+x2", d_3).fit()
+    print(re_3.summary())
+    yh = re_3.predict({"x1": [9, 10], "x2": [10, 9]})
+    print("残差的方差:", re_3.mse_resid)
+    print("预测值：", yh)
     plt.show()
 
 
@@ -151,17 +142,17 @@ def _(mo):
 
 @app.cell
 def _(np, plt, sm):
-    _a = np.loadtxt("data/10_2.txt")
-    _fig, _ax = plt.subplots()
-    _ax.plot(_a[0], _a[2], "*", label="$x_1$")
-    _ax.plot(_a[1], _a[2], "o", label="$x_2$")
-    _ax.legend(loc="upper left")
-    _X = sm.add_constant(_a[:2].T)
-    _re = sm.OLS(_a[2], _X).fit()
-    print(_re.summary())
-    _yh = _re.predict(np.array([[1, 9, 10], [1, 10, 9]]))
-    print("残差的方差:", _re.mse_resid)
-    print("预测值：", _yh)
+    a_3 = np.loadtxt("data/10_2.txt")
+    _fig, ax_4 = plt.subplots()
+    ax_4.plot(a_3[0], a_3[2], "*", label="$x_1$")
+    ax_4.plot(a_3[1], a_3[2], "o", label="$x_2$")
+    ax_4.legend(loc="upper left")
+    X = sm.add_constant(a_3[:2].T)
+    re_4 = sm.OLS(a_3[2], X).fit()
+    print(re_4.summary())
+    yh_2 = re_4.predict(np.array([[1, 9, 10], [1, 10, 9]]))
+    print("残差的方差:", re_4.mse_resid)
+    print("预测值：", yh_2)
     plt.show()
 
 
@@ -176,17 +167,17 @@ def _(mo):
 
 @app.cell
 def _(np, plt, smf):
-    _x = np.arange(17, 30, 2)
-    _a = np.loadtxt("data/10_3.txt")
-    _fig, _ax = plt.subplots()
-    _ax.plot(_x, _a[0], "*", label="$y_1$")
-    _ax.plot(_x, _a[1], "o", label="$y_2$")
-    _x = np.hstack([_x, _x])
-    _d = {"y": _a.flatten(), "x": _x}
-    _re = smf.ols("y~x+I(x**2)", _d).fit()
-    print(_re.summary())
-    print("残差的方差：", _re.mse_resid)
-    _ax.legend()
+    x = np.arange(17, 30, 2)
+    a_4 = np.loadtxt("data/10_3.txt")
+    _fig, ax_5 = plt.subplots()
+    ax_5.plot(x, a_4[0], "*", label="$y_1$")
+    ax_5.plot(x, a_4[1], "o", label="$y_2$")
+    x = np.hstack([x, x])
+    d_4 = {"y": a_4.flatten(), "x": x}
+    re_5 = smf.ols("y~x+I(x**2)", d_4).fit()
+    print(re_5.summary())
+    print("残差的方差：", re_5.mse_resid)
+    ax_5.legend()
     plt.show()
 
 
@@ -201,25 +192,25 @@ def _(mo):
 
 @app.cell
 def _(np, plt, smf):
-    _a = np.loadtxt("data/10_4.txt")
-    x1 = _a[0]
-    x2 = _a[1]
-    _y = _a[2]
-    _fig, _ax = plt.subplots()
-    _ax.plot(x1, _y, "*", label="$x_1$")
-    _ax.plot(x2, _y, "o", label="$x_2$")
-    _d = {"y": _y, "x1": x1, "x2": x2}
-    re1 = smf.ols("y~x1+x2", _d).fit()
+    a_5 = np.loadtxt("data/10_4.txt")
+    x1 = a_5[0]
+    x2 = a_5[1]
+    y = a_5[2]
+    _fig, ax_6 = plt.subplots()
+    ax_6.plot(x1, y, "*", label="$x_1$")
+    ax_6.plot(x2, y, "o", label="$x_2$")
+    d_5 = {"y": y, "x1": x1, "x2": x2}
+    re1 = smf.ols("y~x1+x2", d_5).fit()
     print("线性回归的残差方差：", re1.mse_resid)
-    re2 = smf.ols("y~x1+x2+I(x1**2)+I(x2**2)", _d).fit()
+    re2 = smf.ols("y~x1+x2+I(x1**2)+I(x2**2)", d_5).fit()
     print("纯二次的残差方差：", re2.mse_resid)
-    re3 = smf.ols("y~x1*x2", _d).fit()
+    re3 = smf.ols("y~x1*x2", d_5).fit()
     print("交叉的残差方差：", re3.mse_resid)
-    re4 = smf.ols("y~x1*x2+I(x1**2)+I(x2**2)", _d).fit()
+    re4 = smf.ols("y~x1*x2+I(x1**2)+I(x2**2)", d_5).fit()
     print("完全二次的残差方差：", re4.mse_resid)
     print("预测值：", re2.predict({"x1": 170, "x2": 160}))
     print(re2.summary())
-    _ax.legend()
+    ax_6.legend()
     plt.show()
 
 
@@ -234,17 +225,17 @@ def _(mo):
 
 @app.cell
 def _(f, np, pd, sm, t):
-    _a = pd.read_excel("data/10_5.xlsx", header=None)
-    _b = _a.values
-    Y = np.hstack([_b[:, 1], _b[:-1, 6]])
-    _X = np.vstack([_b[:, 2:5], _b[:-1, 7:]])
-    XX = np.hstack([np.ones((25, 1)), _X])
+    a_6 = pd.read_excel("data/10_5.xlsx", header=None)
+    b = a_6.values
+    Y = np.hstack([b[:, 1], b[:-1, 6]])
+    X_2 = np.vstack([b[:, 2:5], b[:-1, 7:]])
+    XX = np.hstack([np.ones((25, 1)), X_2])
     cs = np.linalg.pinv(XX) @ Y
     print("拟合的参数为：", np.round(cs, 4))
     yb = Y.mean()
-    _yh = XX @ cs
-    q = sum((_yh - Y) ** 2)
-    u = sum((_yh - yb) ** 2)
+    yh_3 = XX @ cs
+    q = sum((yh_3 - Y) ** 2)
+    u = sum((yh_3 - yb) ** 2)
     m = 3
     n = len(Y)
     F = u / m / (q / (n - m - 1))
@@ -259,11 +250,11 @@ def _(f, np, pd, sm, t):
     XD = np.delete(XX, 1, axis=1)
     cs2 = np.linalg.pinv(XD) @ Y
     print("x2,x3 模型的参数值：", np.round(cs2, 4))
-    _d = {"y": Y, "x1": _X[:, 0], "x2": _X[:, 1], "x3": _X[:, 2]}
-    _md = sm.formula.ols(
-        "y~x1*x2+x1*x3+x2*x3+I(x1**2)+                    I(x2**2)+I(x3**2)", _d
+    d_6 = {"y": Y, "x1": X_2[:, 0], "x2": X_2[:, 1], "x3": X_2[:, 2]}
+    md_2 = sm.formula.ols(
+        "y~x1*x2+x1*x3+x2*x3+I(x1**2)+                    I(x2**2)+I(x3**2)", d_6
     ).fit()
-    print("完全二次项的系数为：", _md.params)
+    print("完全二次项的系数为：", md_2.params)
 
 
 @app.cell(hide_code=True)
@@ -277,13 +268,13 @@ def _(mo):
 
 @app.cell
 def _(np, sm):
-    _a = np.loadtxt("data/10_6.txt")
-    _d = {"x1": _a[:, 0], "x2": _a[:, 1], "x3": _a[:, 2], "x4": _a[:, 3], "y": _a[:, 4]}
-    _md1 = sm.formula.ols("y~x1+x2+x3+x4", _d).fit()
-    print(_md1.tvalues)
-    _md2 = sm.formula.ols("y~x1+x2+x4", _d).fit()
-    print(_md2.tvalues)
-    md3 = sm.formula.ols("y~x1+x2", _d).fit()
+    a_7 = np.loadtxt("data/10_6.txt")
+    d_7 = {"x1": a_7[:, 0], "x2": a_7[:, 1], "x3": a_7[:, 2], "x4": a_7[:, 3], "y": a_7[:, 4]}
+    md1 = sm.formula.ols("y~x1+x2+x3+x4", d_7).fit()
+    print(md1.tvalues)
+    md2 = sm.formula.ols("y~x1+x2+x4", d_7).fit()
+    print(md2.tvalues)
+    md3 = sm.formula.ols("y~x1+x2", d_7).fit()
     print(md3.summary())
     print("残差方差：", md3.mse_resid)
 
@@ -299,17 +290,17 @@ def _(mo):
 
 @app.cell
 def _(np, sm):
-    _a = np.loadtxt("data/10_7_1.txt")
-    _x = _a[:, 0]
-    _pi = _a[:, 2] / _a[:, 1]
-    _X = sm.add_constant(_x)
-    _yi = np.log(_pi / (1 - _pi))
-    _md = sm.OLS(_yi, _X).fit()
-    print(_md.summary())
-    _p0 = float((1 / (1 + np.exp(-_md.predict([1, 9]))))[0])
-    _b = _md.params
-    print(f"所求比例 p0={_p0:.4f}")
-    np.savetxt("data/10_7_2.txt", _b)
+    a_8 = np.loadtxt("data/10_7_1.txt")
+    x_2 = a_8[:, 0]
+    pi = a_8[:, 2] / a_8[:, 1]
+    X_3 = sm.add_constant(x_2)
+    yi = np.log(pi / (1 - pi))
+    md_3 = sm.OLS(yi, X_3).fit()
+    print(md_3.summary())
+    p0 = float((1 / (1 + np.exp(-md_3.predict([1, 9]))))[0])
+    b_2 = md_3.params
+    print(f"所求比例 p0={p0:.4f}")
+    np.savetxt("data/10_7_2.txt", b_2)
 
 
 @app.cell(hide_code=True)
@@ -323,12 +314,12 @@ def _(mo):
 
 @app.cell
 def _(np, sm):
-    _a = np.loadtxt("data/10_7_1.txt")
-    _x = _a[:, 0]
-    _y = np.vstack([_a[:, 2], _a[:, 1] - _a[:, 2]]).T
-    _d = {"x": _x, "y": _y}
-    _md = sm.formula.glm("y~x", _d, family=sm.families.Binomial()).fit()
-    print(_md.summary())
+    a_9 = np.loadtxt("data/10_7_1.txt")
+    x_3 = a_9[:, 0]
+    y_2 = np.vstack([a_9[:, 2], a_9[:, 1] - a_9[:, 2]]).T
+    d_8 = {"x": x_3, "y": y_2}
+    md_4 = sm.formula.glm("y~x", d_8, family=sm.families.Binomial()).fit()
+    print(md_4.summary())
 
 
 @app.cell(hide_code=True)
@@ -342,14 +333,14 @@ def _(mo):
 
 @app.cell
 def _(np, sm):
-    _a = np.loadtxt("data/10_8.txt")
-    _x = np.vstack([_a[:, 1:4], _a[:, 6:-1]])
-    _y = np.hstack([_a[:, 4], _a[:, 9]])
-    _d = {"x1": _x[:, 0], "x2": _x[:, 1], "x3": _x[:, 2], "y": _y}
-    _md = sm.formula.logit("y~x1+x2+x3", _d).fit()
-    print(_md.summary())
-    _md2 = sm.formula.logit("y~x1+x3", _d).fit()
-    print(_md2.summary())
+    a_10 = np.loadtxt("data/10_8.txt")
+    x_4 = np.vstack([a_10[:, 1:4], a_10[:, 6:-1]])
+    y_3 = np.hstack([a_10[:, 4], a_10[:, 9]])
+    d_9 = {"x1": x_4[:, 0], "x2": x_4[:, 1], "x3": x_4[:, 2], "y": y_3}
+    md_5 = sm.formula.logit("y~x1+x2+x3", d_9).fit()
+    print(md_5.summary())
+    md2_2 = sm.formula.logit("y~x1+x3", d_9).fit()
+    print(md2_2.summary())
 
 
 @app.cell(hide_code=True)
@@ -363,14 +354,14 @@ def _(mo):
 
 @app.cell
 def _(np, sm):
-    _a = np.loadtxt("data/10_8.txt")
-    _x = np.vstack([_a[:, 1:4], _a[:, 6:-1]])
-    _y = np.hstack([_a[:, 4], _a[:, 9]])
-    _d = {"x1": _x[:, 0], "x2": _x[:, 1], "x3": _x[:, 2], "y": _y}
-    _md1 = sm.formula.glm("y~x1+x2+x3", _d, family=sm.families.Binomial()).fit()
-    print(_md1.summary())
-    _md2 = sm.formula.glm("y~x1+x3", _d, family=sm.families.Binomial()).fit()
-    print(_md2.summary())
+    a_11 = np.loadtxt("data/10_8.txt")
+    x_5 = np.vstack([a_11[:, 1:4], a_11[:, 6:-1]])
+    y_4 = np.hstack([a_11[:, 4], a_11[:, 9]])
+    d_10 = {"x1": x_5[:, 0], "x2": x_5[:, 1], "x3": x_5[:, 2], "y": y_4}
+    md1_2 = sm.formula.glm("y~x1+x2+x3", d_10, family=sm.families.Binomial()).fit()
+    print(md1_2.summary())
+    md2_3 = sm.formula.glm("y~x1+x3", d_10, family=sm.families.Binomial()).fit()
+    print(md2_3.summary())
 
 
 @app.cell(hide_code=True)
@@ -384,15 +375,15 @@ def _(mo):
 
 @app.cell
 def _(norm, np, sm):
-    _a = np.loadtxt("data/10_7_1.txt")
-    _x = _a[:, 0]
-    _pi = _a[:, 2] / _a[:, 1]
-    _yi = norm.ppf(_pi)
-    _X = sm.add_constant(_x)
-    _md = sm.OLS(_yi, _X).fit()
-    print(_md.summary())
-    _p0 = float(norm.cdf(_md.predict([1, 9]))[0])
-    print(f"所求比例 p0={_p0:.4f}")
+    a_12 = np.loadtxt("data/10_7_1.txt")
+    x_6 = a_12[:, 0]
+    pi_2 = a_12[:, 2] / a_12[:, 1]
+    yi_2 = norm.ppf(pi_2)
+    X_4 = sm.add_constant(x_6)
+    md_6 = sm.OLS(yi_2, X_4).fit()
+    print(md_6.summary())
+    p0_2 = float(norm.cdf(md_6.predict([1, 9]))[0])
+    print(f"所求比例 p0={p0_2:.4f}")
 
 
 @app.cell(hide_code=True)
@@ -406,9 +397,9 @@ def _(mo):
 
 @app.cell
 def _(np):
-    _b = np.loadtxt("data/10_7_2.txt")
-    odds9 = np.exp(_b @ [1, 9])
-    odds9vs8 = np.exp(_b @ [1, 9]) / np.exp(_b @ [1, 8])
+    b_3 = np.loadtxt("data/10_7_2.txt")
+    odds9 = np.exp(b_3 @ [1, 9])
+    odds9vs8 = np.exp(b_3 @ [1, 9]) / np.exp(b_3 @ [1, 8])
     print(f"odds9={odds9:.4f},odds9vs8={odds9vs8:.4f}")
 
 
@@ -423,12 +414,12 @@ def _(mo):
 
 @app.cell
 def _(np, sm):
-    _a = np.loadtxt("data/10_11.txt")
-    _d = {"x1": _a[:, 0], "x2": _a[:, 1], "x3": _a[:, 2], "y": _a[:, -1]}
-    _md = sm.formula.logit("y~x1+x2+x3", _d)
-    _md = _md.fit(method="bfgs")
-    print(_md.summary())
-    print(_md.predict({"x1": [49.2, 40.6], "x2": [-17.2, 26.4], "x3": [0.3, 1.8]}))
+    a_13 = np.loadtxt("data/10_11.txt")
+    d_11 = {"x1": a_13[:, 0], "x2": a_13[:, 1], "x3": a_13[:, 2], "y": a_13[:, -1]}
+    md_7 = sm.formula.logit("y~x1+x2+x3", d_11)
+    md_7 = md_7.fit(method="bfgs")
+    print(md_7.summary())
+    print(md_7.predict({"x1": [49.2, 40.6], "x2": [-17.2, 26.4], "x3": [0.3, 1.8]}))
 
 
 if __name__ == "__main__":

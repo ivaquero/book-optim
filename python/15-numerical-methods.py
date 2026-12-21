@@ -29,15 +29,6 @@ def _():
     return np, plt, sparse
 
 
-@app.cell(hide_code=True)
-def _(mo):
-    mo.md(r"""
-    ## 全局绘图配置
-
-    设置全局 `plt.rc`：启用 TeX 渲染数学公式、字号 15，使后续曲面图的公式坐标标签正常显示。
-    """)
-
-
 @app.cell
 def _(plt):
     plt.rc("text", usetex=False)
@@ -60,17 +51,17 @@ def _(np):
 
     u = np.zeros((4, 4))
     m = 4
-    _n = 4
+    n_2 = 4
     h = 1 / 3
     u[0, :] = f(0, np.arange(m) * h)
     u[-1, :] = f(1, np.arange(m) * h)
-    u[:, 0] = f(np.arange(_n) * h, 0)
-    u[:, -1] = f(np.arange(_n) * h, 1)
-    _b = -np.array(
+    u[:, 0] = f(np.arange(n_2) * h, 0)
+    u[:, -1] = f(np.arange(n_2) * h, 1)
+    b = -np.array(
         [u[1, 0] + u[0, 1], u[3, 1] + u[2, 0], u[1, 3] + u[0, 2], u[2, 3] + u[3, 2]]
     )
     a = np.array([[-4, 1, 1, 0], [1, -4, 0, 1], [1, 0, -4, 1], [0, 1, 1, -4]])
-    x = np.linalg.inv(a) @ _b
+    x = np.linalg.inv(a) @ b
     print("解 x:", np.round(x, 4))
 
 
@@ -87,7 +78,7 @@ def _(mo):
 def _(np, plt, sparse):
     def rhs_func(x, y, M):
         g = (
-            20 * np.cos(3 * np.pi * _X[1:-1, 1:-1]) * np.sin(2 * np.pi * Y[1:-1, 1:-1])
+            20 * np.cos(3 * np.pi * X[1:-1, 1:-1]) * np.sin(2 * np.pi * Y[1:-1, 1:-1])
         ).flatten()
         f = [g[i :: M - 2] for i in range(M - 2)]
         return np.array(f).flatten()
@@ -129,33 +120,33 @@ def _(np, plt, sparse):
         A2 = sparse.kron(e2, C).toarray()
         return A1 + A2
 
-    _M = 50
-    _x0, xf = (0.0, 1.0)
+    M_2 = 50
+    x0, xf = (0.0, 1.0)
     y0, yf = (0.0, 1.0)
-    hx = (xf - _x0) / (_M - 1)
-    hy = (yf - y0) / (_M - 1)
-    x1 = np.linspace(_x0, xf, _M)
-    y1 = np.linspace(y0, yf, _M)
-    _X, Y = np.meshgrid(x1, y1)
-    frhs = rhs_func(_X, Y, _M)
-    fbc = bc_dirichlet(_X, Y, _M)
+    hx = (xf - x0) / (M_2 - 1)
+    hy = (yf - y0) / (M_2 - 1)
+    x1 = np.linspace(x0, xf, M_2)
+    y1 = np.linspace(y0, yf, M_2)
+    X, Y = np.meshgrid(x1, y1)
+    frhs = rhs_func(X, Y, M_2)
+    fbc = bc_dirichlet(X, Y, M_2)
     rhs = frhs * hx**2 + fbc[0]
-    _A = generate_lhs_matrix(_M, hx, hy)
-    V = np.linalg.solve(_A, rhs)
-    V = V.reshape((_M - 2, _M - 2)).T
-    _U = np.zeros((_M, _M))
-    _U[1 : _M - 1, 1 : _M - 1] = V
-    _U[:, 0] = fbc[1]
-    _U[0, :] = fbc[2]
-    _U[:, _M - 1] = fbc[3]
-    _U[_M - 1, :] = fbc[4]
-    print("所求的数值解为：\n", _U)
-    _fig = plt.figure()
-    _ax = _fig.add_subplot(projection="3d")
-    _ax.plot_surface(_X, Y, _U, cmap=plt.cm.coolwarm)
-    _ax.set(xlabel="$x$", ylabel="$y$", zlabel="$u$")
-    _fig.tight_layout()
-    _ax.view_init(20, -106)
+    A = generate_lhs_matrix(M_2, hx, hy)
+    V = np.linalg.solve(A, rhs)
+    V = V.reshape((M_2 - 2, M_2 - 2)).T
+    U = np.zeros((M_2, M_2))
+    U[1 : M_2 - 1, 1 : M_2 - 1] = V
+    U[:, 0] = fbc[1]
+    U[0, :] = fbc[2]
+    U[:, M_2 - 1] = fbc[3]
+    U[M_2 - 1, :] = fbc[4]
+    print("所求的数值解为：\n", U)
+    fig = plt.figure()
+    ax = fig.add_subplot(projection="3d")
+    ax.plot_surface(X, Y, U, cmap=plt.cm.coolwarm)
+    ax.set(xlabel="$x$", ylabel="$y$", zlabel="$u$")
+    fig.tight_layout()
+    ax.view_init(20, -106)
     plt.show()
 
 
@@ -170,11 +161,11 @@ def _(mo):
 
 @app.cell
 def _(np, plt, sparse):
-    _M = 50
+    M_3 = 50
     N = 60
-    _x0 = 0
+    x0_2 = 0
     xL = 1
-    dx = (xL - _x0) / (_M - 1)
+    dx = (xL - x0_2) / (M_3 - 1)
     t0 = 0
     tF = 0.2
     dt = (tF - t0) / (N - 1)
@@ -182,30 +173,30 @@ def _(np, plt, sparse):
     alpha = -3
     r = dt * D / dx**2
     s = dt * alpha
-    xspan = np.linspace(_x0, xL, _M)
+    xspan = np.linspace(x0_2, xL, M_3)
     tspan = np.linspace(t0, tF, N)
-    main_diag = (1 + 2 * r - s) * np.ones(_M - 2)
-    off_diag = -r * np.ones(_M - 3)
-    _n = _M - 2
+    main_diag = (1 + 2 * r - s) * np.ones(M_3 - 2)
+    off_diag = -r * np.ones(M_3 - 3)
+    n_3 = M_3 - 2
     diagonals = [main_diag, off_diag, off_diag]
-    _A = sparse.diags(diagonals, [0, -1, 1], shape=(_n, _n)).toarray()
-    _U = np.zeros((_M, N))
-    _U[:, 0] = 4 * xspan - 4 * xspan**2
-    _U[0, :] = 0.0
-    _U[-1, :] = 0.0
+    A_2 = sparse.diags(diagonals, [0, -1, 1], shape=(n_3, n_3)).toarray()
+    U_2 = np.zeros((M_3, N))
+    U_2[:, 0] = 4 * xspan - 4 * xspan**2
+    U_2[0, :] = 0.0
+    U_2[-1, :] = 0.0
     for k in range(1, N):
-        c = np.zeros(_M - 4)
-        b1 = np.array([r * _U[0, k], r * _U[-1, k]])
+        c = np.zeros(M_3 - 4)
+        b1 = np.array([r * U_2[0, k], r * U_2[-1, k]])
         b1 = np.insert(b1, 1, c)
-        b2 = _U[1 : _M - 1, k - 1]
-        _b = b1 + b2
-        _U[1 : _M - 1, k] = np.linalg.solve(_A, _b)
-    _X, T = np.meshgrid(tspan, xspan)
-    _fig = plt.figure()
-    _ax = _fig.add_subplot(projection="3d")
-    _ax.plot_surface(_X, T, _U, linewidth=0, cmap=plt.cm.coolwarm)
-    _ax.set(xticks=[0, 0.05, 0.1, 0.15, 0.2], xlabel="$t$", ylabel="$x$", zlabel="$u$")
-    _fig.tight_layout()
+        b2 = U_2[1 : M_3 - 1, k - 1]
+        b_2 = b1 + b2
+        U_2[1 : M_3 - 1, k] = np.linalg.solve(A_2, b_2)
+    X_2, T = np.meshgrid(tspan, xspan)
+    fig_2 = plt.figure()
+    ax_2 = fig_2.add_subplot(projection="3d")
+    ax_2.plot_surface(X_2, T, U_2, linewidth=0, cmap=plt.cm.coolwarm)
+    ax_2.set(xticks=[0, 0.05, 0.1, 0.15, 0.2], xlabel="$t$", ylabel="$x$", zlabel="$u$")
+    fig_2.tight_layout()
     plt.show()
 
 

@@ -43,16 +43,16 @@ def _(mo):
 
 @app.cell
 def _(PCA, np, zscore):
-    _a = np.loadtxt("data/12_1.txt")
-    _b = zscore(_a, ddof=1)
-    md = PCA().fit(_b)
+    a = np.loadtxt("data/12_1.txt")
+    b = zscore(a, ddof=1)
+    md = PCA().fit(b)
     print("特征值为：", md.explained_variance_)
     print("各主成分贡献率：", md.explained_variance_ratio_)
-    _xs1 = md.components_
-    print("各主成分系数:\n", _xs1)
-    check = _xs1.sum(axis=1, keepdims=True)
-    _xs2 = _xs1 * np.sign(check)
-    print("调整后的主成分系数：", _xs2)
+    xs1 = md.components_
+    print("各主成分系数:\n", xs1)
+    check = xs1.sum(axis=1, keepdims=True)
+    xs2 = xs1 * np.sign(check)
+    print("调整后的主成分系数：", xs2)
 
 
 @app.cell(hide_code=True)
@@ -66,29 +66,29 @@ def _(mo):
 
 @app.cell
 def _(PCA, np, sm):
-    _a = np.loadtxt("data/12_2.txt")
-    mu = _a.mean(axis=0)
-    s = _a.std(axis=0, ddof=1)
-    _b = (_a - mu) / s
-    _r = np.corrcoef(_b[:, :-1].T)
-    _md1 = PCA().fit(_b[:, :-1])
-    print("特征值为：", _md1.explained_variance_)
-    print("各主成分贡献率：", _md1.explained_variance_ratio_)
-    xs = _md1.components_
+    a_2 = np.loadtxt("data/12_2.txt")
+    mu = a_2.mean(axis=0)
+    s = a_2.std(axis=0, ddof=1)
+    b_2 = (a_2 - mu) / s
+    _r = np.corrcoef(b_2[:, :-1].T)
+    md1 = PCA().fit(b_2[:, :-1])
+    print("特征值为：", md1.explained_variance_)
+    print("各主成分贡献率：", md1.explained_variance_ratio_)
+    xs = md1.components_
     print("主成分系数：\n", np.round(xs, 4))
-    print("累积贡献率：", np.cumsum(_md1.explained_variance_ratio_))
-    _n = 3
-    _f = _b[:, :-1] @ xs[:_n, :].T
-    d2 = {"y": _a[:, -1], "x": _a[:, :-1]}
-    _md2 = sm.formula.ols("y~x", d2).fit()
-    d3 = {"y": _a[:, -1], "z": _f}
+    print("累积贡献率：", np.cumsum(md1.explained_variance_ratio_))
+    n = 3
+    f = b_2[:, :-1] @ xs[:n, :].T
+    d2 = {"y": a_2[:, -1], "x": a_2[:, :-1]}
+    md2 = sm.formula.ols("y~x", d2).fit()
+    d3 = {"y": a_2[:, -1], "z": f}
     md3 = sm.formula.ols("y~z", d3).fit()
     xs3 = md3.params
-    xs40 = xs3.iloc[0] - sum(xs3.iloc[1:] @ xs[:_n, :] * mu[:-1] / s[:-1])
-    xs4 = xs3.iloc[1:] @ xs[:_n, :] / s[:-1]
+    xs40 = xs3.iloc[0] - sum(xs3.iloc[1:] @ xs[:n, :] * mu[:-1] / s[:-1])
+    xs4 = xs3.iloc[1:] @ xs[:n, :] / s[:-1]
     print("回归方程的常数项：", round(xs40, 4))
     print("回归方程的其他系数：", np.round(xs4, 4))
-    print("直接回归的残差方差：", _md2.mse_resid)
+    print("直接回归的残差方差：", md2.mse_resid)
     print("主成分回归的残差方差：", md3.mse_resid)
 
 
@@ -103,18 +103,18 @@ def _(mo):
 
 @app.cell
 def _(PCA, np, pd, zscore):
-    _a = pd.read_excel("data/12_3.xlsx", header=None)
-    _b = _a.values
-    _c = zscore(_b, ddof=1)
-    _md1 = PCA().fit(_c)
-    print("特征值为：", _md1.explained_variance_)
-    r1 = _md1.explained_variance_ratio_
+    a_3 = pd.read_excel("data/12_3.xlsx", header=None)
+    b_3 = a_3.values
+    c = zscore(b_3, ddof=1)
+    md1_2 = PCA().fit(c)
+    print("特征值为：", md1_2.explained_variance_)
+    r1 = md1_2.explained_variance_ratio_
     print("各主成分贡献率：", r1)
-    _xs1 = _md1.components_
-    print("主成分系数：\n", np.round(_xs1, 4))
+    xs1_2 = md1_2.components_
+    print("主成分系数：\n", np.round(xs1_2, 4))
     print("累积贡献率：", np.cumsum(r1))
     n1 = 4
-    df1 = _c @ _xs1[:n1, :].T
+    df1 = c @ xs1_2[:n1, :].T
     g1 = df1 @ r1[:n1]
     print("主成分评价得分", np.round(g1, 4))
     ind1 = np.argsort(-g1)
@@ -122,22 +122,22 @@ def _(PCA, np, pd, zscore):
     ind11[ind1] = np.arange(1, 16)
     print("排序结果：", ind11)
     print("---------------")
-    _n = _b.shape[0]
-    K = np.zeros((_n, _n))
-    for i in range(_n):
-        for j in range(_n):
-            K[i, j] = (1 + _c[i] @ _c[j]) ** 3
-    In = np.ones((_n, _n)) / _n
+    n_2 = b_3.shape[0]
+    K = np.zeros((n_2, n_2))
+    for i in range(n_2):
+        for j in range(n_2):
+            K[i, j] = (1 + c[i] @ c[j]) ** 3
+    In = np.ones((n_2, n_2)) / n_2
     Kw = K - K @ In - In @ K + In @ K @ In
-    _md2 = PCA().fit(Kw)
-    print("特征值为：", _md2.explained_variance_)
-    r2 = _md2.explained_variance_ratio_
+    md2_2 = PCA().fit(Kw)
+    print("特征值为：", md2_2.explained_variance_)
+    r2 = md2_2.explained_variance_ratio_
     print("各主成分贡献率：", r2)
-    _xs2 = _md2.components_
-    print("主成分系数：\n", np.round(_xs2, 4))
+    xs2_2 = md2_2.components_
+    print("主成分系数：\n", np.round(xs2_2, 4))
     print("累积贡献率：", np.cumsum(r2))
     n2 = 2
-    df2 = Kw @ _xs2[:n2, :].T
+    df2 = Kw @ xs2_2[:n2, :].T
     g2 = df2 @ r2[:n2]
     print("核主成分评价得分：", np.round(g2))
     ind2 = np.argsort(-g2)
@@ -157,14 +157,14 @@ def _(mo):
 
 @app.cell
 def _(np):
-    _r = np.array([[1, 1 / 5, -1 / 5], [1 / 5, 1, -2 / 5], [-1 / 5, -2 / 5, 1]])
-    _val, _vec = np.linalg.eig(_r)
-    A0 = _vec * np.sqrt(_val)
-    print("特征值:", _val, "\n载荷矩阵：\n", A0, "\n----------")
+    r = np.array([[1, 1 / 5, -1 / 5], [1 / 5, 1, -2 / 5], [-1 / 5, -2 / 5, 1]])
+    val, vec = np.linalg.eig(r)
+    A0 = vec * np.sqrt(val)
+    print("特征值:", val, "\n载荷矩阵：\n", A0, "\n----------")
     num = 2  # 静态构建时使用固定示例值，避免 input() 阻塞
-    _A = A0[:, :num]
-    Ac = np.sum(_A**2, axis=0)
-    Ar = np.sum(_A**2, axis=1)
+    A = A0[:, :num]
+    Ac = np.sum(A**2, axis=0)
+    Ar = np.sum(A**2, axis=1)
     print("对x的贡献为：", Ac)
     print("共同度为：", Ar)
 
@@ -180,35 +180,35 @@ def _(mo):
 
 @app.cell
 def _(FA, np, pd, zscore):
-    _c = np.loadtxt("data/12_5_1.txt")
-    _d = zscore(_c, ddof=1)
-    _r = np.corrcoef(_d.T)
-    _val, _vec = np.linalg.eig(_r)
-    _cs = np.cumsum(_val)
-    _rate = _val / _cs[-1]
-    srate = sorted(_rate, reverse=True)
-    print("特征值为：", _val, "\n贡献率为：", srate)
-    _fa = FA(3, rotation="varimax")
-    _fa.fit(_d)
-    _A = _fa.loadings_
-    _gx = np.sum(_A**2, axis=0)
-    _s2 = 1 - np.sum(_A**2, axis=1)
-    _ss = np.linalg.inv(np.diag(_s2))
-    _f = _ss @ _A @ np.linalg.inv(_A.T @ _ss @ _A)
-    _df = _d @ _f
-    _pj = _df @ _gx / sum(_gx)
-    print("载荷矩阵为：\n", np.round(_A, 4))
-    print("特殊方差为：", np.round(_s2, 4))
-    print("各因子的方差贡献：", np.round(_gx, 4))
-    print("评价值为：\n", _pj)
-    ind0 = np.argsort(-_pj)
+    c_2 = np.loadtxt("data/12_5_1.txt")
+    d = zscore(c_2, ddof=1)
+    r_2 = np.corrcoef(d.T)
+    val_2, _vec = np.linalg.eig(r_2)
+    cs = np.cumsum(val_2)
+    rate = val_2 / cs[-1]
+    srate = sorted(rate, reverse=True)
+    print("特征值为：", val_2, "\n贡献率为：", srate)
+    fa = FA(3, rotation="varimax")
+    fa.fit(d)
+    A_2 = fa.loadings_
+    gx = np.sum(A_2**2, axis=0)
+    s2 = 1 - np.sum(A_2**2, axis=1)
+    ss = np.linalg.inv(np.diag(s2))
+    f_2 = ss @ A_2 @ np.linalg.inv(A_2.T @ ss @ A_2)
+    df = d @ f_2
+    pj = df @ gx / sum(gx)
+    print("载荷矩阵为：\n", np.round(A_2, 4))
+    print("特殊方差为：", np.round(s2, 4))
+    print("各因子的方差贡献：", np.round(gx, 4))
+    print("评价值为：\n", pj)
+    ind0 = np.argsort(-pj)
     ind = np.zeros(17)
     ind[ind0] = np.arange(1, 18)
     print("排名次序为：", ind)
     F = pd.ExcelWriter("data/12_5_2.xlsx")
-    pd.DataFrame(_r).to_excel(F)
-    pd.DataFrame(_df).to_excel(F, sheet_name="Sheet2", index=False)
-    pd.DataFrame(_pj).to_excel(F, sheet_name="Sheet3", index=False)
+    pd.DataFrame(r_2).to_excel(F)
+    pd.DataFrame(df).to_excel(F, sheet_name="Sheet2", index=False)
+    pd.DataFrame(pj).to_excel(F, sheet_name="Sheet3", index=False)
     F.close()
 
 
@@ -221,23 +221,23 @@ def _(mo):
 
 @app.cell
 def _(FA, np, zscore):
-    _c = np.loadtxt("data/12_5_1.txt")
-    _d = zscore(_c, ddof=1)
-    _r = np.corrcoef(_d.T)
-    _val, _vec = np.linalg.eig(_r)
-    _cs = np.cumsum(_val)
-    _rate = _val / _cs[-1]
-    print("特征值为：", _val, "\n贡献率为：", _rate)
-    _fa = FA(3, rotation="varimax")
-    _fa.fit(_d)
-    _A = _fa.loadings_.T  # 因子数 × 变量数
-    _gx = np.sum(_A**2, axis=1)  # 每个因子的方差贡献
-    _s2 = 1 - np.sum(_A**2, axis=0)  # 每个变量的特殊方差
-    _ss = np.linalg.inv(np.diag(_s2))
-    _df = _d @ _ss @ _A.T @ np.linalg.inv(_A @ _ss @ _A.T)
-    print("载荷矩阵为：\n", _A)
-    print("特殊方差为：\n", _s2)
-    _pj = _df @ _gx / sum(_gx)
+    c_3 = np.loadtxt("data/12_5_1.txt")
+    d_2 = zscore(c_3, ddof=1)
+    r_3 = np.corrcoef(d_2.T)
+    val_3, _vec = np.linalg.eig(r_3)
+    cs_2 = np.cumsum(val_3)
+    rate_2 = val_3 / cs_2[-1]
+    print("特征值为：", val_3, "\n贡献率为：", rate_2)
+    fa_2 = FA(3, rotation="varimax")
+    fa_2.fit(d_2)
+    A_3 = fa_2.loadings_.T  # 因子数 × 变量数
+    gx_2 = np.sum(A_3**2, axis=1)  # 每个因子的方差贡献
+    s2_2 = 1 - np.sum(A_3**2, axis=0)  # 每个变量的特殊方差
+    ss_2 = np.linalg.inv(np.diag(s2_2))
+    df_2 = d_2 @ ss_2 @ A_3.T @ np.linalg.inv(A_3 @ ss_2 @ A_3.T)
+    print("载荷矩阵为：\n", A_3)
+    print("特殊方差为：\n", s2_2)
+    _pj = df_2 @ gx_2 / sum(gx_2)
 
 
 if __name__ == "__main__":

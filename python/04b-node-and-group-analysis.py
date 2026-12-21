@@ -99,23 +99,23 @@ def _(mo):
 @app.cell
 def _(nx):
 
-    _g = nx.Graph()
-    _g.add_edges_from([(1, 2), (1, 3), (2, 3), (1, 4), (4, 5), (4, 6), (5, 6)])
-    _ego = nx.ego_graph(_g, 4, radius=1)  # 焦点 4 与三个邻点 1、5、6
-    nx.density(_g), nx.density(_ego)  # 0.47, 0.67
+    g = nx.Graph()
+    g.add_edges_from([(1, 2), (1, 3), (2, 3), (1, 4), (4, 5), (4, 6), (5, 6)])
+    ego = nx.ego_graph(g, 4, radius=1)  # 焦点 4 与三个邻点 1、5、6
+    nx.density(g), nx.density(ego)  # 0.47, 0.67
 
-    from operator import itemgetter as _itemgetter
+    from operator import itemgetter as itemgetter_2
 
-    _g = nx.krackhardt_kite_graph()
-    for _name, _cent in (
-        ("degree", nx.degree_centrality(_g)),
-        ("closeness", nx.closeness_centrality(_g)),
-        ("betweenness", nx.betweenness_centrality(_g)),
+    g = nx.krackhardt_kite_graph()
+    for name, cent in (
+        ("degree", nx.degree_centrality(g)),
+        ("closeness", nx.closeness_centrality(g)),
+        ("betweenness", nx.betweenness_centrality(g)),
     ):
-        print(_name, sorted(_cent.items(), key=_itemgetter(1), reverse=True)[:3])
+        print(name, sorted(cent.items(), key=itemgetter_2(1), reverse=True)[:3])
 
-    _g = nx.DiGraph()
-    _g.add_edges_from(
+    g = nx.DiGraph()
+    g.add_edges_from(
         [
             ("B", "A"),
             ("C", "A"),
@@ -133,11 +133,11 @@ def _(nx):
             ("J", "I"),
         ]
     )  # 10 顶点、14 弧
-    sorted(nx.pagerank(_g, alpha=0.85).items(), key=_itemgetter(1), reverse=True)[:3]
+    sorted(nx.pagerank(g, alpha=0.85).items(), key=itemgetter_2(1), reverse=True)[:3]
 
-    _g = nx.barbell_graph(6, 0)  # 两个完全图由一条边相接
-    nx.has_bridges(_g), list(nx.bridges(_g))
-    nx.betweenness_centrality(_g)
+    g = nx.barbell_graph(6, 0)  # 两个完全图由一条边相接
+    nx.has_bridges(g), list(nx.bridges(g))
+    nx.betweenness_centrality(g)
 
 
 @app.cell(hide_code=True)
@@ -236,21 +236,21 @@ def _(mo):
 @app.cell
 def _(nx):
 
-    _g = nx.karate_club_graph()
-    nx.clustering(_g)  # 每个顶点的 C_i
-    nx.average_clustering(_g)  # 全网平均 C
+    g_2 = nx.karate_club_graph()
+    nx.clustering(g_2)  # 每个顶点的 C_i
+    nx.average_clustering(g_2)  # 全网平均 C
 
-    _g = nx.path_graph(10)
-    _partition = [[0, 1], [2, 3], [4, 5], [6, 7], [8, 9]]
-    _q = nx.quotient_graph(_g, _partition, relabel=True)
-    _q.nodes, _q.edges  # noqa: B018  # 折叠后的像图
+    g_2 = nx.path_graph(10)
+    partition = [[0, 1], [2, 3], [4, 5], [6, 7], [8, 9]]
+    q = nx.quotient_graph(g_2, partition, relabel=True)
+    q.nodes, q.edges  # noqa: B018  # 折叠后的像图
 
     from networkx.algorithms.community import (
-        louvain_communities as _louvain_communities,
+        louvain_communities as louvain_communities_2,
     )
 
-    _communities = _louvain_communities(_g, seed=42)
-    nx.community.modularity(_g, _communities)
+    communities = louvain_communities_2(g_2, seed=42)
+    nx.community.modularity(g_2, communities)
 
 
 if __name__ == "__main__":

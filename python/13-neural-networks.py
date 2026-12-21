@@ -30,19 +30,14 @@ def _():
     return MLPClassifier, MLPRegressor, Perceptron, np, plt
 
 
-@app.cell(hide_code=True)
-def _(mo):
-    mo.md(r"""
-    ## 全局绘图配置
-
-    用 `plt.rc` 设置全局字号 15、中文字体 SimHei，保证后续图中中文标签正常显示。
-    """)
-
-
 @app.cell
 def _(plt):
+    from matplotlib import font_manager
+
+    installed_fonts = {f.name for f in font_manager.fontManager.ttflist}
+    cjk_fonts = ["SimHei", "Noto Sans CJK SC", "Noto Sans SC", "Microsoft YaHei"]
     plt.rc("font", size=15)
-    plt.rc("font", family=["SimHei", "Noto Sans CJK SC", "DejaVu Sans"])
+    plt.rc("font", family=[f for f in cjk_fonts if f in installed_fonts] or ["DejaVu Sans"])
 
 
 @app.cell(hide_code=True)
@@ -56,23 +51,23 @@ def _(mo):
 
 @app.cell
 def _(np):
-    _x0 = np.array([4.93, 2.33, 3.87, 4.35, 6.63, 7.15, 5.37, 6.39, 7.81, 8.35])
-    n = len(_x0)
-    x1 = np.cumsum(_x0)
+    x0 = np.array([4.93, 2.33, 3.87, 4.35, 6.63, 7.15, 5.37, 6.39, 7.81, 8.35])
+    n = len(x0)
+    x1 = np.cumsum(x0)
     z = (x1[1:] + x1[:-1]) / 2
     B = np.vstack([-z, z**2]).T
-    u = np.linalg.pinv(B) @ _x0[1:]
+    u = np.linalg.pinv(B) @ x0[1:]
     print("参数 u：", np.round(u, 4))
 
-    def _x(t):
+    def x_2(t):
         return (
-            u[0] * _x0[0] / (u[1] * _x0[0] + (u[0] - u[1] * _x0[0]) * np.exp(u[0] * t))
+            u[0] * x0[0] / (u[1] * x0[0] + (u[0] - u[1] * x0[0]) * np.exp(u[0] * t))
         )
 
-    xh1 = _x(np.arange(n))
-    xh0 = np.hstack([_x0[0], np.diff(xh1)])
-    ea = _x0 - xh0
-    _er = abs(ea) / _x0 * 100
+    xh1 = x_2(np.arange(n))
+    xh0 = np.hstack([x0[0], np.diff(xh1)])
+    ea = x0 - xh0
+    _er = abs(ea) / x0 * 100
 
 
 @app.cell(hide_code=True)
@@ -86,18 +81,18 @@ def _(mo):
 
 @app.cell
 def _(np):
-    with open("data/15_5.txt") as _f:
-        _s = _f.read().replace("\n", "")
-    _a = np.zeros((2, 2))
+    with open("data/15_5.txt") as f_2:
+        s_2 = f_2.read().replace("\n", "")
+    a = np.zeros((2, 2))
 
-    def _mfind(s, c):
+    def mfind(s, c):
         return [x for x in range(s.find(c), len(s)) if s[x : x + 2] == c]
 
-    for _i in range(2):
-        for _j in range(2):
-            _a[_i, _j] = len(_mfind(_s, str(_i) + str(_j)))
-    print("统计数据矩阵 a:\n", _a)
-    print("a 的行和：", _a.sum(axis=1))
+    for i in range(2):
+        for j in range(2):
+            a[i, j] = len(mfind(s_2, str(i) + str(j)))
+    print("统计数据矩阵 a:\n", a)
+    print("a 的行和：", a.sum(axis=1))
 
 
 @app.cell(hide_code=True)
@@ -111,18 +106,18 @@ def _(mo):
 
 @app.cell
 def _(np):
-    with open("data/15_6.txt") as _f:
-        _s = _f.read().replace(" ", "").replace("\n", "")
-    _a = np.zeros((4, 4))
+    with open("data/15_6.txt") as f_3:
+        s_3 = f_3.read().replace(" ", "").replace("\n", "")
+    a_2 = np.zeros((4, 4))
 
-    def _mfind(s, c):
+    def mfind_2(s, c):
         return [x for x in range(s.find(c), len(s)) if s[x : x + 2] == c]
 
-    for _i in range(1, 5):
-        for _j in range(1, 5):
-            _a[_i - 1, _j - 1] = len(_mfind(_s, str(_i) + str(_j)))
-    print("统计数据矩阵 a:\n", _a)
-    print("a 的行和：", _a.sum(axis=1))
+    for i_2 in range(1, 5):
+        for j_2 in range(1, 5):
+            a_2[i_2 - 1, j_2 - 1] = len(mfind_2(s_3, str(i_2) + str(j_2)))
+    print("统计数据矩阵 a:\n", a_2)
+    print("a 的行和：", a_2.sum(axis=1))
 
 
 @app.cell(hide_code=True)
@@ -153,11 +148,11 @@ def _(mo):
 
 @app.cell
 def _(np):
-    _p = np.array([[0.8, 0.1, 0.1], [0.5, 0.1, 0.4], [0.5, 0.3, 0.2]])
-    _a = np.vstack([_p.T - np.eye(3), np.ones(3)])
-    _b = np.hstack([np.zeros(3), 1])
-    _x = np.linalg.pinv(_a) @ _b
-    print("解为：", np.round(_x, 4))
+    p = np.array([[0.8, 0.1, 0.1], [0.5, 0.1, 0.4], [0.5, 0.3, 0.2]])
+    a_3 = np.vstack([p.T - np.eye(3), np.ones(3)])
+    b = np.hstack([np.zeros(3), 1])
+    x_3 = np.linalg.pinv(a_3) @ b
+    print("解为：", np.round(x_3, 4))
 
 
 @app.cell(hide_code=True)
@@ -169,10 +164,10 @@ def _(mo):
 
 @app.cell
 def _(np):
-    _p = np.array([[0.8, 0.1, 0.1], [0.5, 0.1, 0.4], [0.5, 0.3, 0.2]])
-    _, vec = np.linalg.eig(_p.T)
-    _s = vec[:, 0] / vec[:, 0].sum()
-    print("求得特征向量为：", np.round(_s, 4))
+    p_2 = np.array([[0.8, 0.1, 0.1], [0.5, 0.1, 0.4], [0.5, 0.3, 0.2]])
+    _, vec = np.linalg.eig(p_2.T)
+    s_4 = vec[:, 0] / vec[:, 0].sum()
+    print("求得特征向量为：", np.round(s_4, 4))
 
 
 @app.cell(hide_code=True)
@@ -186,11 +181,11 @@ def _(mo):
 
 @app.cell
 def _(np):
-    _p = np.array([[0.2, 0.8, 0], [0.8, 0, 0.2], [0.1, 0.3, 0.6]])
-    _a = np.vstack([_p.T - np.eye(3), np.ones((1, 3))])
-    _b = np.hstack([np.zeros(3), 1])
-    _x = np.linalg.pinv(_a) @ _b
-    print("解为：", np.round(_x, 4))
+    p_3 = np.array([[0.2, 0.8, 0], [0.8, 0, 0.2], [0.1, 0.3, 0.6]])
+    a_4 = np.vstack([p_3.T - np.eye(3), np.ones((1, 3))])
+    b_2 = np.hstack([np.zeros(3), 1])
+    x_4 = np.linalg.pinv(a_4) @ b_2
+    print("解为：", np.round(x_4, 4))
 
 
 @app.cell(hide_code=True)
@@ -204,12 +199,12 @@ def _(mo):
 
 @app.cell
 def _(Perceptron, np):
-    _x0 = np.array([[-0.5, -0.5, 0.3, 0.0], [-0.5, 0.5, -0.5, 1.0]]).T
-    _y0 = np.array([1, 1, 0, 0])
-    _md = Perceptron().fit(_x0, _y0)
-    print("模型系数和常数项分别为：", _md.coef_, ",", _md.intercept_)
-    print("模型精度：", _md.score(_x0, _y0))
-    print("预测值为：", _md.predict([[-0.5, 0.2]]))
+    x0_2 = np.array([[-0.5, -0.5, 0.3, 0.0], [-0.5, 0.5, -0.5, 1.0]]).T
+    y0 = np.array([1, 1, 0, 0])
+    md_2 = Perceptron().fit(x0_2, y0)
+    print("模型系数和常数项分别为：", md_2.coef_, ",", md_2.intercept_)
+    print("模型精度：", md_2.score(x0_2, y0))
+    print("预测值为：", md_2.predict([[-0.5, 0.2]]))
 
 
 @app.cell(hide_code=True)
@@ -223,23 +218,23 @@ def _(mo):
 
 @app.cell
 def _(MLPClassifier, np):
-    _a = np.loadtxt("data/15_11.txt")
-    _x0 = _a[:10, :]
-    _x = _a[10:, :]
-    _m1 = _x0.max(axis=0)
-    _m2 = _x0.min(axis=0)
-    _bx0 = (_x0 - _m2) / (_m1 - _m2)
-    _bx0[:, 1] = (_m1[1] - _x0[:, 1]) / (_m1[1] - _m2[1])
-    _y0 = np.hstack([np.zeros(5), np.ones(5)])
-    _md = MLPClassifier(
+    a_5 = np.loadtxt("data/15_11.txt")
+    x0_3 = a_5[:10, :]
+    x_5 = a_5[10:, :]
+    m1 = x0_3.max(axis=0)
+    m2 = x0_3.min(axis=0)
+    bx0 = (x0_3 - m2) / (m1 - m2)
+    bx0[:, 1] = (m1[1] - x0_3[:, 1]) / (m1[1] - m2[1])
+    y0_2 = np.hstack([np.zeros(5), np.ones(5)])
+    md_3 = MLPClassifier(
         solver="lbfgs", activation="logistic", hidden_layer_sizes=30
-    ).fit(_bx0, _y0)
-    _bx = (_x - _m2) / (_m1 - _m2)
-    _bx[:, 1] = (_m1[1] - _x[:, 1]) / (_m1[1] - _m2[1])
-    _yh = _md.predict(_bx)
-    print("待判样本类别：,", _yh)
-    print("属于各个类别的概率：\n", _md.predict_proba(_bx))
-    print("训练样本的测试准确度：", _md.score(_bx0, _y0))
+    ).fit(bx0, y0_2)
+    bx = (x_5 - m2) / (m1 - m2)
+    bx[:, 1] = (m1[1] - x_5[:, 1]) / (m1[1] - m2[1])
+    yh = md_3.predict(bx)
+    print("待判样本类别：,", yh)
+    print("属于各个类别的概率：\n", md_3.predict_proba(bx))
+    print("训练样本的测试准确度：", md_3.score(bx0, y0_2))
 
 
 @app.cell(hide_code=True)
@@ -253,25 +248,25 @@ def _(mo):
 
 @app.cell
 def _(MLPRegressor, np, plt):
-    _a = np.loadtxt("data/15_12.txt")
-    _x0 = _a[:, :3]
-    _y0 = _a[:, 3]
-    _m1 = _x0.max(axis=0)
-    _m2 = _x0.min(axis=0)
-    _bx0 = 2 * (_x0 - _m2) / (_m1 - _m2) - 1
-    _md = MLPRegressor(
+    a_6 = np.loadtxt("data/15_12.txt")
+    x0_4 = a_6[:, :3]
+    y0_3 = a_6[:, 3]
+    m1_2 = x0_4.max(axis=0)
+    m2_2 = x0_4.min(axis=0)
+    bx0_2 = 2 * (x0_4 - m2_2) / (m1_2 - m2_2) - 1
+    md_4 = MLPRegressor(
         solver="lbfgs", activation="identity", hidden_layer_sizes=10
-    ).fit(_bx0, _y0)
-    _x = np.array([[73.39, 75.55], [3.9635, 4.0975], [0.988, 1.0268]]).T
-    _bx = 2 * (_x - _m2) / (_m1 - _m2) - 1
-    _yh = _md.predict(_bx)
-    print("预测值为：,", np.round(_yh, 4))
-    yh0 = _md.predict(_bx0)
-    delta = abs(yh0 - _y0) / _y0 * 100
+    ).fit(bx0_2, y0_3)
+    x_6 = np.array([[73.39, 75.55], [3.9635, 4.0975], [0.988, 1.0268]]).T
+    bx_2 = 2 * (x_6 - m2_2) / (m1_2 - m2_2) - 1
+    yh_2 = md_4.predict(bx_2)
+    print("预测值为：,", np.round(yh_2, 4))
+    yh0 = md_4.predict(bx0_2)
+    delta = abs(yh0 - y0_3) / y0_3 * 100
     print("已知数据预测的相对误差：", np.round(delta, 4))
     t = np.arange(1990, 2010)
     _fig, ax = plt.subplots()
-    ax.plot(t, _y0, "--o", label="原始数据")
+    ax.plot(t, y0_3, "--o", label="原始数据")
     ax.plot(t, yh0, "-*", label="预测数据")
     ax.set_xticks(t)
     ax.tick_params(axis="x", labelrotation=55)

@@ -34,19 +34,14 @@ def _():
     return Image, LA, cp, eigs, np, pd, plt, svd
 
 
-@app.cell(hide_code=True)
-def _(mo):
-    mo.md(r"""
-    ## 全局绘图配置
-
-    设置全局 `plt.rc`：字号 13、中文字体 SimHei，保证后续 PageRank 柱状图、SVD 图像压缩图等的中文标题与标签正常显示。
-    """)
-
-
 @app.cell
 def _(plt):
+    from matplotlib import font_manager
+
+    installed_fonts = {f.name for f in font_manager.fontManager.ttflist}
+    cjk_fonts = ["SimHei", "Noto Sans CJK SC", "Noto Sans SC", "Microsoft YaHei"]
     plt.rc("font", size=13)
-    plt.rc("font", family=["SimHei", "Noto Sans CJK SC", "DejaVu Sans"])
+    plt.rc("font", family=[f for f in cjk_fonts if f in installed_fonts] or ["DejaVu Sans"])
 
 
 @app.cell(hide_code=True)
@@ -175,19 +170,19 @@ def _(mo):
 
 @app.cell
 def _(eigs, np, plt):
-    _L = [(1, 2), (2, 3), (2, 4), (3, 4), (3, 5), (3, 6), (4, 1), (5, 6), (6, 1)]
-    _w = np.zeros((6, 6))
-    for _i in range(len(_L)):
-        _w[_L[_i][0] - 1, _L[_i][1] - 1] = 1
-    _r = np.sum(_w, axis=1, keepdims=True)
-    _P = _w / np.tile(_r, (1, _w.shape[1]))
-    _, _vec = eigs(_P.T, 1)
-    _V = _vec.real
-    _V = _V.flatten()
-    _V = _V / _V.sum()
-    print(f"V={_V}")
-    _fig, _ax = plt.subplots()
-    _ax.bar(range(1, len(_w) + 1), _V, width=0.6, color="b")
+    L = [(1, 2), (2, 3), (2, 4), (3, 4), (3, 5), (3, 6), (4, 1), (5, 6), (6, 1)]
+    w = np.zeros((6, 6))
+    for i in range(len(L)):
+        w[L[i][0] - 1, L[i][1] - 1] = 1
+    r = np.sum(w, axis=1, keepdims=True)
+    P = w / np.tile(r, (1, w.shape[1]))
+    _, vec = eigs(P.T, 1)
+    V = vec.real
+    V = V.flatten()
+    V = V / V.sum()
+    print(f"V={V}")
+    _fig, ax = plt.subplots()
+    ax.bar(range(1, len(w) + 1), V, width=0.6, color="b")
     plt.show()
 
 
@@ -202,19 +197,19 @@ def _(mo):
 
 @app.cell
 def _(eigs, np, plt):
-    _L = [(1, 2), (2, 3), (2, 4), (3, 4), (3, 5), (3, 6), (4, 1), (5, 6), (6, 1)]
-    _w = np.zeros((6, 6))
-    for _i in range(len(_L)):
-        _w[_L[_i][0] - 1, _L[_i][1] - 1] = 1
-    _r = np.sum(_w, axis=1, keepdims=True)
-    _P = (1 - 0.85) / _w.shape[0] + 0.85 * _w / np.tile(_r, (1, _w.shape[1]))
-    _, _vec = eigs(_P.T, 1)
-    _V = _vec.real
-    _V = _V.flatten()
-    _V = _V / _V.sum()
-    print("V=", np.round(_V, 4))
-    _fig, _ax = plt.subplots()
-    _ax.bar(range(1, len(_w) + 1), _V, width=0.6, color="b")
+    L_2 = [(1, 2), (2, 3), (2, 4), (3, 4), (3, 5), (3, 6), (4, 1), (5, 6), (6, 1)]
+    w_2 = np.zeros((6, 6))
+    for i_2 in range(len(L_2)):
+        w_2[L_2[i_2][0] - 1, L_2[i_2][1] - 1] = 1
+    r_2 = np.sum(w_2, axis=1, keepdims=True)
+    P_2 = (1 - 0.85) / w_2.shape[0] + 0.85 * w_2 / np.tile(r_2, (1, w_2.shape[1]))
+    _, vec_2 = eigs(P_2.T, 1)
+    V_2 = vec_2.real
+    V_2 = V_2.flatten()
+    V_2 = V_2 / V_2.sum()
+    print("V=", np.round(V_2, 4))
+    _fig, ax_2 = plt.subplots()
+    ax_2.bar(range(1, len(w_2) + 1), V_2, width=0.6, color="b")
     plt.show()
 
 
@@ -229,12 +224,12 @@ def _(mo):
 
 @app.cell
 def _(np, svd):
-    _a = np.array([[1, 0, 1], [0, 1, 1], [0, 0, 0]])
-    _u, s, _vt = svd(_a)
-    _a = _u @ np.diag(s) @ _vt
-    print(_u)
+    a = np.array([[1, 0, 1], [0, 1, 1], [0, 0, 0]])
+    u, s, vt = svd(a)
+    a = u @ np.diag(s) @ vt
+    print(u)
     print(s)
-    print(_vt)
+    print(vt)
 
 
 @app.cell(hide_code=True)
@@ -248,23 +243,23 @@ def _(mo):
 
 @app.cell
 def _(np, pd):
-    _a = np.loadtxt("data/3_6_1.txt")
-    _b = 0.5 * np.corrcoef(_a.T) + 0.5
-    _c = pd.DataFrame(_b)
-    _c.to_excel("data/3_6_2.xlsx", index=False)
+    a_2 = np.loadtxt("data/3_6_1.txt")
+    b = 0.5 * np.corrcoef(a_2.T) + 0.5
+    c = pd.DataFrame(b)
+    c.to_excel("data/3_6_2.xlsx", index=False)
     print("示例人员编号：1")
-    _user = 1  # 静态构建时使用固定示例值，避免 input() 阻塞
-    _n = _a.shape[1]
-    _no = np.where(_a[_user - 1, :] == 0)[0]
-    _yb = set(range(_n)) - set(_no)
-    _yb = list(_yb)
-    _ys = _a[_user - 1, _yb]
-    _sc = np.zeros(len(_no))
-    for _i in range(len(_no)):
-        _sim = _b[_no[_i], _yb]
-        _sc[_i] = _ys @ _sim / sum(_sim)
-    print("未评分项的编号为：", _no + 1)
-    print("未评分项的分数为：", np.round(_sc, 4))
+    user = 1  # 静态构建时使用固定示例值，避免 input() 阻塞
+    n = a_2.shape[1]
+    no = np.where(a_2[user - 1, :] == 0)[0]
+    yb = set(range(n)) - set(no)
+    yb = list(yb)
+    ys = a_2[user - 1, yb]
+    sc = np.zeros(len(no))
+    for i_3 in range(len(no)):
+        sim = b[no[i_3], yb]
+        sc[i_3] = ys @ sim / sum(sim)
+    print("未评分项的编号为：", no + 1)
+    print("未评分项的分数为：", np.round(sc, 4))
 
 
 @app.cell(hide_code=True)
@@ -278,30 +273,30 @@ def _(mo):
 
 @app.cell
 def _(np, pd):
-    _a = np.loadtxt("data/3_6_1.txt")
-    _u, sigma, _vt = np.linalg.svd(_a)
+    a_3 = np.loadtxt("data/3_6_1.txt")
+    u_2, sigma, _vt = np.linalg.svd(a_3)
     print(sigma)
     cs = np.cumsum(sigma**2)
     rate = cs / cs[-1]
     ind = np.where(rate >= 0.9)[0][0] + 1
-    _b = np.diag(sigma[:ind]) @ _u.T[:ind, :] @ _a
-    _c = np.linalg.norm(_b, axis=0, keepdims=True)
-    _d = 0.5 * _b.T @ _b / (_c.T @ _c) + 0.5
-    dd = pd.DataFrame(_d)
+    b_2 = np.diag(sigma[:ind]) @ u_2.T[:ind, :] @ a_3
+    c_2 = np.linalg.norm(b_2, axis=0, keepdims=True)
+    d = 0.5 * b_2.T @ b_2 / (c_2.T @ c_2) + 0.5
+    dd = pd.DataFrame(d)
     dd.to_excel("data/3_6_3.xlsx", index=False)
     print("示例人员编号：1")
-    _user = 1  # 静态构建时使用固定示例值，避免 input() 阻塞
-    _n = _a.shape[1]
-    _no = np.where(_a[_user - 1, :] == 0)[0]
-    _yb = set(range(_n)) - set(_no)
-    _yb = list(_yb)
-    _ys = _a[_user - 1, _yb]
-    _sc = np.zeros(len(_no))
-    for _i in range(len(_no)):
-        _sim = _d[_no[_i], _yb]
-        _sc[_i] = _ys @ _sim / sum(_sim)
-    print("未评分项的编号为：", _no + 1)
-    print("未评分项的分数为：", np.round(_sc, 4))
+    user_2 = 1  # 静态构建时使用固定示例值，避免 input() 阻塞
+    n_2 = a_3.shape[1]
+    no_2 = np.where(a_3[user_2 - 1, :] == 0)[0]
+    yb_2 = set(range(n_2)) - set(no_2)
+    yb_2 = list(yb_2)
+    ys_2 = a_3[user_2 - 1, yb_2]
+    sc_2 = np.zeros(len(no_2))
+    for i_4 in range(len(no_2)):
+        sim_2 = d[no_2[i_4], yb_2]
+        sc_2[i_4] = ys_2 @ sim_2 / sum(sim_2)
+    print("未评分项的编号为：", no_2 + 1)
+    print("未评分项的分数为：", np.round(sc_2, 4))
 
 
 @app.cell(hide_code=True)
@@ -315,26 +310,26 @@ def _(mo):
 
 @app.cell
 def _(Image, LA, np, plt):
-    _a = Image.open("data/Lena.bmp")
-    if _a.mode != "L":
-        _a = _a.convert("L")
-    _b = np.array(_a).astype(float)
-    [p, _d, q] = LA.svd(_b)
-    m, _n = _b.shape
-    R = LA.matrix_rank(_b)
-    _fig, _ax = plt.subplots()
-    _ax.plot(np.arange(1, len(_d) + 1), _d, "k.")
-    _ax.set(ylabel="奇异值", title="图像矩阵的奇异值")
+    a_4 = Image.open("data/Lena.bmp")
+    if a_4.mode != "L":
+        a_4 = a_4.convert("L")
+    b_3 = np.array(a_4).astype(float)
+    [p, d_2, q] = LA.svd(b_3)
+    m, n_3 = b_3.shape
+    R = LA.matrix_rank(b_3)
+    _fig, ax_3 = plt.subplots()
+    ax_3.plot(np.arange(1, len(d_2) + 1), d_2, "k.")
+    ax_3.set(ylabel="奇异值", title="图像矩阵的奇异值")
     CR = []
     for K in range(1, int(R / 4), 10):
         _fig2, (ax2, ax3) = plt.subplots(1, 2)
         ax2.set(title="原图")
-        ax2.imshow(_b, cmap="gray")
-        recon = p[:, : K + 1] @ np.diag(_d[: K + 1]) @ q[: K + 1, :]
+        ax2.imshow(b_3, cmap="gray")
+        recon = p[:, : K + 1] @ np.diag(d_2[: K + 1]) @ q[: K + 1, :]
         ax3.set(title="图像矩阵的秩=" + str(K))
         ax3.imshow(recon, cmap="gray")
-        src = m * _n
-        compress = K * (m + _n + 1)
+        src = m * n_3
+        compress = K * (m + n_3 + 1)
         ratio = (1 - compress / src) * 100
         CR.append(ratio)
         print(f"Rank={R}:K={K}个：ratio={ratio:.2f}%")
