@@ -39,10 +39,15 @@ plt.rc("font", size=15, family=[f for f in cjk_fonts if f in installed_fonts])
 
 - 在 Windows 上构建时需设置 `MPLBACKEND=Agg`，以使用无界面 Matplotlib 后端。
 - `marimo-book` 的导出 runner 在 Windows 上存在事件循环死锁，当前虚拟环境中已改用 marimo 的 `asyncio_run`；重建虚拟环境后需重新应用该补丁。
-- `scikit-learn` 固定为 `1.7.x`，以兼容 `factor_analyzer 0.5.1` 的 `check_array` 参数；无需再手动修改 site-packages。
+- `marimo-book 0.1.48` 自带的 `assets/mathjax.js` 会在 `DOMContentLoaded` 时再次调用 `MathJax.typesetPromise()`，与 MathJax 自身的首次排版并发冲突（第二次调用会重置文档并重排），导致页面开头若干公式保留为原始 `\(...\)` 文本；同时该脚本位于 MathJax 库脚本之后，其配置从未生效。`scripts/patch_marimo_book.py` 会把该资产替换为仅在 Material 即时导航（`document$`）时重排的版本，构建前执行一次即可（重建虚拟环境后需重新执行）：
+
+  ```bash
+  uv run python scripts/patch_marimo_book.py
+  ```
+- `scikit-learn` 使用 `1.10.x`；`factor_analyzer 0.5.1` 仍向 `check_array` 传递已改名的 `force_all_finite`，第 10 章在依赖导入单元内把 `factor_analyzer.factor_analyzer.check_array` 替换为参数兼容包装，无需再手动修改 site-packages。
 - CI 使用 Ubuntu 并预装 `fonts-noto-cjk`；中文字体的运行时选取方式见上文“全局绘图配置”。
 - 静态页面中的代码与输出在构建时预先计算；每页提供 `.py` 源文件下载按钮，便于本地交互修改。
 
 ## CI 发布
 
-`.github/workflows/deploy-pages.yml` 在 `master` 分支推送或手动触发时自动执行 `uv sync --frozen` 与 `marimo-book build --clean`，并把 `_site/` 发布到 GitHub Pages。发布地址为 `https://ivaquero.github.io/book-optim/`。
+`.github/workflows/deploy-pages.yml` 在 `master` 分支推送或手动触发时自动执行 `uv sync --frozen`、`uv run python scripts/patch_marimo_book.py` 与 `marimo-book build --clean`，并把 `_site/` 发布到 GitHub Pages。发布地址为 `https://ivaquero.github.io/book-optim/`。

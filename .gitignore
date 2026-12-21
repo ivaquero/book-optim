@@ -21,3 +21,5 @@ build.log
 
 # WorkBuddy workspace data
 .workbuddy/
+.tmp*
+.gitignore

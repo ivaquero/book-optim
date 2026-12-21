@@ -79,13 +79,13 @@ def _(mo):
     mo.md(r"""
     ## 3.4  均值-方差投资组合（CVXPY）
 
-    读取 `data/5_4.txt` 三种资产年收益数据，逐列求平均得年平均收益 `mu`，对转置数据求协方差得矩阵 `F`。建立两个二次规划：① 最小化方差 `quad_form(x, F)`，约束期望收益 $\mu^T x \ge 0.15$、权重和 $\sum x = 1$；② 最大化期望收益，约束权重和为 1、方差不超过 0.09。分别用 `CVXOPT` 求解并输出最优值与最优解（源程序 ex5_4.py）。
+    读取 `data/asset_annual_returns.csv` 三种资产年收益数据，逐列求平均得年平均收益 `mu`，对转置数据求协方差得矩阵 `F`。建立两个二次规划：① 最小化方差 `quad_form(x, F)`，约束期望收益 $\mu^T x \ge 0.15$、权重和 $\sum x = 1$；② 最大化期望收益，约束权重和为 1、方差不超过 0.09。分别用 `CVXOPT` 求解并输出最优值与最优解（源程序 ex5_4.py）。
     """)
 
 
 @app.cell
 def _(cp, np):
-    a_2 = np.loadtxt("data/5_4.txt")
+    a_2 = np.loadtxt("data/asset_annual_returns.csv", delimiter=",")
     mu = a_2.mean(axis=0)
     F = np.cov(a_2.T)
     x_4 = cp.Variable(3, pos=True)
@@ -209,13 +209,13 @@ def _(mo):
     mo.md(r"""
     ## 3.8  两料场选址-运输非线性规划
 
-    读取 `data/5_8.txt`（依次为工地坐标、需求等），构造决策向量 $[x_1,x_2,y_1,y_2,z_{ij}]$：目标 `obj` 为各工地到两料场的加权运输距离之和；等式约束保证每个工地运量满足需求 $c$，不等式约束保证每个料场运量不超过 $e=20$；`bd` 限定各分量 $\ge 0$，随机初值出发用 `minimize` 求解，打印 `res` 并输出两个料场坐标与运输量表（源程序 ex5_8.py）。
+    读取 `data/site_coordinates_demand.csv`（依次为工地坐标、需求等），构造决策向量 $[x_1,x_2,y_1,y_2,z_{ij}]$：目标 `obj` 为各工地到两料场的加权运输距离之和；等式约束保证每个工地运量满足需求 $c$，不等式约束保证每个料场运量不超过 $e=20$；`bd` 限定各分量 $\ge 0$，随机初值出发用 `minimize` 求解，打印 `res` 并输出两个料场坐标与运输量表（源程序 ex5_8.py）。
     """)
 
 
 @app.cell
 def _(minimize, np):
-    d = np.loadtxt("data/5_8.txt")
+    d = np.loadtxt("data/site_coordinates_demand.csv", delimiter=",")
     a_6 = d[0]
     b_5 = d[1]
     c_3 = d[2]
@@ -295,7 +295,7 @@ def _(mo):
     mo.md(r"""
     ## 3.10  带角度约束的偏差修正
 
-    给定 6 个点坐标 `x0, y0` 与方位角 `q`，先算两两欧氏距离阵 `d`（对角置 $\infty$）、方位角阵 `a0`、夹角阵 `b0`，分别写入 `data/5_10.xlsx` 的 sheet1、sheet2。再以偏差向量绝对值之和 $\sum|x_i|$ 为目标，用 `minimize` 在角度不等式约束、$x_i \in [-30,30]$ 边界下求最小修正量（随机初值出发），打印最优值与最优解（源程序 ex5_10.py）。
+    给定 6 个点坐标 `x0, y0` 与方位角 `q`，先算两两欧氏距离阵 `d`（对角置 $\infty$）、方位角阵 `a0`、夹角阵 `b0`，分别写入 `data/point_distance_azimuth.xlsx` 的 sheet1、sheet2。再以偏差向量绝对值之和 $\sum|x_i|$ 为目标，用 `minimize` 在角度不等式约束、$x_i \in [-30,30]$ 边界下求最小修正量（随机初值出发），打印最优值与最优解（源程序 ex5_10.py）。
     """)
 
 
@@ -320,7 +320,7 @@ def _(minimize, np, pd):
             if n != m:
                 b0[m, n] = np.angle((xy2[n] - xy2[m]) / (xy1[m] - xy1[n]))
     b0 = b0 * 180 / np.pi
-    f = pd.ExcelWriter("data/5_10.xlsx")
+    f = pd.ExcelWriter("data/point_distance_azimuth.xlsx")
     pd.DataFrame(a0).to_excel(f, sheet_name="sheet1", index=None)
     pd.DataFrame(b0).to_excel(f, sheet_name="sheet2", index=None)
     f.close()

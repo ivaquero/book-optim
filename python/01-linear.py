@@ -141,13 +141,13 @@ def _(mo):
     mo.md(r"""
     ## 1.5 读取并展示示例数据
 
-    用 `pandas.read_csv` 读取 `data/data1_5.csv`，并在 notebook 末尾直接返回该 DataFrame 以表格形式展示，作为后续线性规划/数据建模示例的输入数据。
+    用 `pandas.read_csv` 读取 `data/production_transport_table.csv`，并在 notebook 末尾直接返回该 DataFrame 以表格形式展示，作为后续线性规划/数据建模示例的输入数据。
     """)
 
 
 @app.cell
 def _(pd):
-    data15 = pd.read_csv("data/data1_5.csv")
+    data15 = pd.read_csv("data/production_transport_table.csv")
     data15  # noqa: B018  # marimo 将单元格末尾表达式作为输出展示
 
 
@@ -236,16 +236,16 @@ def _(mo):
     mo.md(r"""
     ## 3.6 基于相关系数的推荐系统
 
-    读取 `data/3_6_1.txt`（用户对物品的评分矩阵），用 `b = 0.5·corrcoef(a.T)+0.5` 把物品间相关系数归一化到 $[0,1]$ 得到相似度矩阵（源程序 ex3_6.py），并存为 `data/3_6_2.xlsx`。随后输入用户编号，找出其未评分项 `no` 与已评分项 `yb`，以相似度对已评分加权平均（`ys @ sim / sum(sim)`）预测未评分项的分数并打印。
+    读取 `data/user_item_ratings.csv`（用户对物品的评分矩阵），用 `b = 0.5·corrcoef(a.T)+0.5` 把物品间相关系数归一化到 $[0,1]$ 得到相似度矩阵（源程序 ex3_6.py），并存为 `data/item_similarity_correlation.csv`。随后输入用户编号，找出其未评分项 `no` 与已评分项 `yb`，以相似度对已评分加权平均（`ys @ sim / sum(sim)`）预测未评分项的分数并打印。
     """)
 
 
 @app.cell
 def _(np, pd):
-    a_2 = np.loadtxt("data/3_6_1.txt")
+    a_2 = np.loadtxt("data/user_item_ratings.csv", delimiter=",")
     b = 0.5 * np.corrcoef(a_2.T) + 0.5
     c = pd.DataFrame(b)
-    c.to_excel("data/3_6_2.xlsx", index=False)
+    c.to_csv("data/item_similarity_correlation.csv", index=False)
     print("示例人员编号：1")
     user = 1  # 静态构建时使用固定示例值，避免 input() 阻塞
     n = a_2.shape[1]
@@ -266,13 +266,13 @@ def _(mo):
     mo.md(r"""
     ## 3.6 SVD 降维后再做基于相似度的推荐
 
-    同源数据的第二种做法（源程序 ex3_6_2.py）：先对评分矩阵做 SVD，按奇异值平方累积贡献率达到 90% 选取前 `ind` 个主成分，得到降维表示 `b`；再用列范数构造归一化相似度 `d = 0.5·(b.T b)/(c.T c)+0.5` 存为 `data/3_6_3.xlsx`。同样输入用户编号，用降维后的相似度对已评分加权，预测未评分项分数。与上一单元的区别仅在于相似度来自 SVD 降维后的协方差型公式，而非原始相关系数。
+    同源数据的第二种做法（源程序 ex3_6_2.py）：先对评分矩阵做 SVD，按奇异值平方累积贡献率达到 90% 选取前 `ind` 个主成分，得到降维表示 `b`；再用列范数构造归一化相似度 `d = 0.5·(b.T b)/(c.T c)+0.5` 存为 `data/item_similarity_svd.csv`。同样输入用户编号，用降维后的相似度对已评分加权，预测未评分项分数。与上一单元的区别仅在于相似度来自 SVD 降维后的协方差型公式，而非原始相关系数。
     """)
 
 
 @app.cell
 def _(np, pd):
-    a_3 = np.loadtxt("data/3_6_1.txt")
+    a_3 = np.loadtxt("data/user_item_ratings.csv", delimiter=",")
     u_2, sigma, _vt = np.linalg.svd(a_3)
     print(sigma)
     cs = np.cumsum(sigma**2)
@@ -282,7 +282,7 @@ def _(np, pd):
     c_2 = np.linalg.norm(b_2, axis=0, keepdims=True)
     d = 0.5 * b_2.T @ b_2 / (c_2.T @ c_2) + 0.5
     dd = pd.DataFrame(d)
-    dd.to_excel("data/3_6_3.xlsx", index=False)
+    dd.to_csv("data/item_similarity_svd.csv", index=False)
     print("示例人员编号：1")
     user_2 = 1  # 静态构建时使用固定示例值，避免 input() 阻塞
     n_2 = a_3.shape[1]
@@ -303,13 +303,13 @@ def _(mo):
     mo.md(r"""
     ## 3.7 用 SVD 做图像压缩
 
-    读取 `data/Lena.bmp` 并转为灰度浮点矩阵 `b`（源程序 ex3_7.py）；对 `b` 做 SVD 得到 `p,d,q` 与矩阵秩 `R`。先绘制奇异值随序号的散点图；再取前 $K+1$ 个奇异值/奇异向量做低秩近似重建图像，用双子图（左原图、右重建图）逐档对比，并按压缩比 $1-K(m+n+1)/(mn)$ 统计 `CR`；最后绘制“奇异值个数—压缩比率”折线图。
+    读取 `data/lena_portrait.bmp` 并转为灰度浮点矩阵 `b`（源程序 ex3_7.py）；对 `b` 做 SVD 得到 `p,d,q` 与矩阵秩 `R`。先绘制奇异值随序号的散点图；再取前 $K+1$ 个奇异值/奇异向量做低秩近似重建图像，用双子图（左原图、右重建图）逐档对比，并按压缩比 $1-K(m+n+1)/(mn)$ 统计 `CR`；最后绘制“奇异值个数—压缩比率”折线图。
     """)
 
 
 @app.cell
 def _(Image, LA, np, plt):
-    a_4 = Image.open("data/Lena.bmp")
+    a_4 = Image.open("data/lena_portrait.bmp")
     if a_4.mode != "L":
         a_4 = a_4.convert("L")
     b_3 = np.array(a_4).astype(float)

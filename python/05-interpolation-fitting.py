@@ -158,13 +158,13 @@ def _(mo):
     mo.md(r"""
     ## 5.4  一维三种插值方法的比较
 
-    读取 `data/7_4.txt`（第 1 行横坐标 x0、第 2 行纵坐标 y0），在 `np.linspace(0, 15, 151)` 上做三种插值：`interp1d(x0, y0)` 分段线性插值、`BarycentricInterpolator(x0, y0)` 多项式插值、`interp1d(..., "cubic")` 三次样条插值。对三次样条结果以差分商 `dy/dx` 的首个分量作为 $x=0$ 处斜率的数值解 dyx0；在尾段 `y3[130:]` 中找最小值 ymin 及其对应横坐标列表 xmin，三者均打印。最后 `plt.subplots(1, 3)` 并排三个子图分别绘制三种插值曲线，标题依次为“分段线性插值”“Lagrange 插值”“三次样条插值”（源程序 ex7_4.py）。
+    读取 `data/interpolation_sample_points.csv`（第 1 行横坐标 x0、第 2 行纵坐标 y0），在 `np.linspace(0, 15, 151)` 上做三种插值：`interp1d(x0, y0)` 分段线性插值、`BarycentricInterpolator(x0, y0)` 多项式插值、`interp1d(..., "cubic")` 三次样条插值。对三次样条结果以差分商 `dy/dx` 的首个分量作为 $x=0$ 处斜率的数值解 dyx0；在尾段 `y3[130:]` 中找最小值 ymin 及其对应横坐标列表 xmin，三者均打印。最后 `plt.subplots(1, 3)` 并排三个子图分别绘制三种插值曲线，标题依次为“分段线性插值”“Lagrange 插值”“三次样条插值”（源程序 ex7_4.py）。
     """)
 
 
 @app.cell
 def _(BarycentricInterpolator, interp1d, np, plt):
-    a_2 = np.loadtxt("data/7_4.txt")
+    a_2 = np.loadtxt("data/interpolation_sample_points.csv", delimiter=",")
     x0_4 = a_2[0]
     y0_3 = a_2[1]
     x_2 = np.linspace(0, 15, 151)
@@ -223,13 +223,13 @@ def _(mo):
     mo.md(r"""
     ## 5.6  地块边界曲线的周长与面积（方法一：UnivariateSpline）
 
-    读取 `data/7_6.txt`，每 3 个数一组：`a[::3]`、`a[1::3]`、`a[2::3]` 分别取出横坐标 x0、下边界纵坐标 y1、上边界纵坐标 y2（展平后以 `*-`、`.-` 描点绘图）。对两个边界分别用 `UnivariateSpline` 作三次样条 f1/f2，`derivative(1)` 求导函数，在 1000 个密集节点 x 上对弧长元素 $\sqrt{1+y'^2}$（两边界相加）与高度差 $f_2-f_1$ 分别作 `np.trapezoid` 积分得周长与面积；按水平方向 18 对应实际 40 换算（周长乘 $40/18$、面积乘 $1600/18^2$），打印周长 L、面积 S（round 4 位）及 S 相对 41288 的相对误差 delta（源程序 ex7_6_1.py）。
+    读取 `data/interpolation_region_bounds.csv`，每 3 个数一组：`a[::3]`、`a[1::3]`、`a[2::3]` 分别取出横坐标 x0、下边界纵坐标 y1、上边界纵坐标 y2（展平后以 `*-`、`.-` 描点绘图）。对两个边界分别用 `UnivariateSpline` 作三次样条 f1/f2，`derivative(1)` 求导函数，在 1000 个密集节点 x 上对弧长元素 $\sqrt{1+y'^2}$（两边界相加）与高度差 $f_2-f_1$ 分别作 `np.trapezoid` 积分得周长与面积；按水平方向 18 对应实际 40 换算（周长乘 $40/18$、面积乘 $1600/18^2$），打印周长 L、面积 S（round 4 位）及 S 相对 41288 的相对误差 delta（源程序 ex7_6_1.py）。
     """)
 
 
 @app.cell
 def _(UnivariateSpline, np, plt):
-    a_3 = np.loadtxt("data/7_6.txt")
+    a_3 = np.loadtxt("data/interpolation_region_bounds.csv", delimiter=",")
     x0_5 = a_3[::3].flatten()
     y1_2 = a_3[1::3].flatten()
     y2_2 = a_3[2::3].flatten()
@@ -263,7 +263,7 @@ def _(mo):
 
 @app.cell
 def _(np):
-    a_4 = np.loadtxt("data/7_6.txt")
+    a_4 = np.loadtxt("data/interpolation_region_bounds.csv", delimiter=",")
     x0_6 = a_4[::3].flatten()
     y1_3 = a_4[1::3].flatten()
     y2_3 = a_4[2::3].flatten()
@@ -286,13 +286,13 @@ def _(mo):
     mo.md(r"""
     ## 5.7  高程网格的双线性插值与曲面面积
 
-    `np.loadtxt("data/7_7.txt")` 读入高程矩阵 z（列对应 $x=0,100,\dots,1400$，行对应 $y=1200,1100,\dots,0$），`interp2d(x, y, z)` 作双线性插值，在加密网格 xn=linspace(0,1400,141)、yn=linspace(0,1200,121) 上计算插值点的函数值 zn。对每个网格小方格用对角线 p1–p3 分成两个三角形：`norm`（numpy.linalg）计算三边长，Heron 公式 $\sqrt{L(L-a)(L-b)(L-c)}$ 求两个三角形面积并累加为曲面总面积 s（打印）。左子图 `contour` 等高线并加标签，右子图 `projection="3d"` 用 `plot_surface` 绘制地形曲面（viridis 色图）（源程序 ex7_7.py）。
+    `np.loadtxt("data/terrain_elevation_grid.csv", delimiter=",")` 读入高程矩阵 z（列对应 $x=0,100,\dots,1400$，行对应 $y=1200,1100,\dots,0$），`interp2d(x, y, z)` 作双线性插值，在加密网格 xn=linspace(0,1400,141)、yn=linspace(0,1200,121) 上计算插值点的函数值 zn。对每个网格小方格用对角线 p1–p3 分成两个三角形：`norm`（numpy.linalg）计算三边长，Heron 公式 $\sqrt{L(L-a)(L-b)(L-c)}$ 求两个三角形面积并累加为曲面总面积 s（打印）。左子图 `contour` 等高线并加标签，右子图 `projection="3d"` 用 `plot_surface` 绘制地形曲面（viridis 色图）（源程序 ex7_7.py）。
     """)
 
 
 @app.cell
 def _(interp2d, norm, np, plt):
-    z_2 = np.loadtxt("data/7_7.txt")
+    z_2 = np.loadtxt("data/terrain_elevation_grid.csv", delimiter=",")
     x_4 = np.arange(0, 1500, 100)
     y_2 = np.arange(1200, -100, -100)
     f_2 = interp2d(x_4, y_2, z_2)
@@ -337,13 +337,13 @@ def _(mo):
     mo.md(r"""
     ## 5.8  双三次样条插值求最大高程
 
-    读入 `data/7_8.txt` 的 5×4 高程矩阵 z0，对应节点 x0=linspace(100, 500, 5)、y0=linspace(100, 400, 4)，`interp2d(x0, y0, z0, "cubic")` 作双三次样条插值，在加密网格 xn（41 点）、yn（31 点）上求插值函数值 zn。`zn.max()` 得矩阵元素最大值 zm，`np.where(zn == zm)` 定位行列下标，打印对应的 $x=x_n[i_x]$、$y=y_n[i_y]$ 与最大高程（round 4 位）（源程序 ex7_8.py）。
+    读入 `data/elevation_grid_sample.csv` 的 5×4 高程矩阵 z0，对应节点 x0=linspace(100, 500, 5)、y0=linspace(100, 400, 4)，`interp2d(x0, y0, z0, "cubic")` 作双三次样条插值，在加密网格 xn（41 点）、yn（31 点）上求插值函数值 zn。`zn.max()` 得矩阵元素最大值 zm，`np.where(zn == zm)` 定位行列下标，打印对应的 $x=x_n[i_x]$、$y=y_n[i_y]$ 与最大高程（round 4 位）（源程序 ex7_8.py）。
     """)
 
 
 @app.cell
 def _(interp2d, np):
-    z0 = np.loadtxt("data/7_8.txt")
+    z0 = np.loadtxt("data/elevation_grid_sample.csv", delimiter=",")
     x0_7 = np.linspace(100, 500, 5)
     y0_4 = np.linspace(100, 400, 4)
     f_3 = interp2d(x0_7, y0_4, z0, "cubic")
@@ -362,13 +362,13 @@ def _(mo):
     mo.md(r"""
     ## 5.9  散点数据的 griddata 插值与曲面绘制
 
-    读入 `data/7_9.txt`：第 1 行 x、第 2 行 y、第 3 行取负后的 z。`xy=vstack([x, y]).T` 为散点坐标，在 x、y 各自 min–max 范围的 100×100 `meshgrid` 节点上，`griddata` 分别作 `method="cubic"` 三次样条插值得 zn1、`method="nearest"` 最近邻插值得 zn2，并把 zn1 中的 NaN 用 zn2 对应值替换掉。左子图 `projection="3d"` 绘制 `plot_surface` 曲面（viridis），右子图 `contour` 等高线加标签，图保存为 `data/7_9.png`（源程序 ex7_9.py）。
+    读入 `data/scattered_surface_points.csv`：第 1 行 x、第 2 行 y、第 3 行取负后的 z。`xy=vstack([x, y]).T` 为散点坐标，在 x、y 各自 min–max 范围的 100×100 `meshgrid` 节点上，`griddata` 分别作 `method="cubic"` 三次样条插值得 zn1、`method="nearest"` 最近邻插值得 zn2，并把 zn1 中的 NaN 用 zn2 对应值替换掉。左子图 `projection="3d"` 绘制 `plot_surface` 曲面（viridis），右子图 `contour` 等高线加标签，图保存为 `data/scattered_surface_interpolation.png`（源程序 ex7_9.py）。
     """)
 
 
 @app.cell
 def _(griddata, np, plt):
-    a_5 = np.loadtxt("data/7_9.txt")
+    a_5 = np.loadtxt("data/scattered_surface_points.csv", delimiter=",")
     x_5 = a_5[0]
     y_3 = a_5[1]
     z_3 = -a_5[2]
@@ -386,7 +386,7 @@ def _(griddata, np, plt):
     ax2_3 = fig_2.add_subplot(1, 2, 2)
     c_2 = ax2_3.contour(xn_3, yn_3, zn1)
     ax2_3.clabel(c_2)
-    fig_2.savefig("data/7_9.png", dpi=500)
+    fig_2.savefig("data/scattered_surface_interpolation.png", dpi=500)
     plt.show()
 
 
@@ -418,13 +418,13 @@ def _(mo):
     mo.md(r"""
     ## 5.11  五点拟合二次隐式曲线
 
-    读 `data/7_11.txt`（5 个点的 x、y 两行），代入二次方程 $c_0x^2+c_1xy+c_2y^2+c_3x+c_4y+1=0$：按列堆叠 [x², xy, y², x, y] 得 5×5 系数矩阵 A，常数项 b 为 -1 向量，`np.linalg.inv(A) @ b` 解出拟合参数 c（round 4 位打印）。在 x∈[3,8]、y∈[-1,5] 的 `meshgrid` 网格上计算 $f(x,y)=c_0x^2+c_1xy+c_2y^2+c_3x+c_4y$，绘制高度为 -1 的等高线 `contour(..., [-1])`，即过这五点的二次曲线（源程序 ex7_11.py）。
+    读 `data/conic_curve_points.csv`（5 个点的 x、y 两行），代入二次方程 $c_0x^2+c_1xy+c_2y^2+c_3x+c_4y+1=0$：按列堆叠 [x², xy, y², x, y] 得 5×5 系数矩阵 A，常数项 b 为 -1 向量，`np.linalg.inv(A) @ b` 解出拟合参数 c（round 4 位打印）。在 x∈[3,8]、y∈[-1,5] 的 `meshgrid` 网格上计算 $f(x,y)=c_0x^2+c_1xy+c_2y^2+c_3x+c_4y$，绘制高度为 -1 的等高线 `contour(..., [-1])`，即过这五点的二次曲线（源程序 ex7_11.py）。
     """)
 
 
 @app.cell
 def _(np, plt):
-    a_6 = np.loadtxt("data/7_11.txt")
+    a_6 = np.loadtxt("data/conic_curve_points.csv", delimiter=",")
     x_6 = a_6[0]
     y_5 = a_6[1]
     A_3 = np.vstack([x_6**2, x_6 * y_5, y_5**2, x_6, y_5]).T
@@ -451,13 +451,13 @@ def _(mo):
     mo.md(r"""
     ## 5.12  cvxpy 约束最小二乘拟合（指数加对数模型）
 
-    读 `data/7_12.txt`（第 1 行 x、第 2 行 y），拟合 $y=ae^{x}+b\ln x$：决策变量 `t = cp.Variable(2, pos=True)`（t[0]=a、t[1]=b，带正性约束），设计矩阵 `c = vstack([exp(x0), log(x0)]).T`，目标 `cp.Minimize(cp.sum_squares(c @ t - y0))`，约束 `sum(t) <= 1`（此处 sum 作用于 cvxpy 表达式，保持原写法），用 CVXOPT 求解并打印最优解 t.value（源程序 ex7_12.py）。
+    读 `data/exp_log_curve_points.csv`（第 1 行 x、第 2 行 y），拟合 $y=ae^{x}+b\ln x$：决策变量 `t = cp.Variable(2, pos=True)`（t[0]=a、t[1]=b，带正性约束），设计矩阵 `c = vstack([exp(x0), log(x0)]).T`，目标 `cp.Minimize(cp.sum_squares(c @ t - y0))`，约束 `sum(t) <= 1`（此处 sum 作用于 cvxpy 表达式，保持原写法），用 CVXOPT 求解并打印最优解 t.value（源程序 ex7_12.py）。
     """)
 
 
 @app.cell
 def _(cp, np):
-    a_7 = np.loadtxt("data/7_12.txt")
+    a_7 = np.loadtxt("data/exp_log_curve_points.csv", delimiter=",")
     x0_8 = a_7[0]
     y0_5 = a_7[1]
     t_3 = cp.Variable(2, pos=True)
@@ -474,13 +474,13 @@ def _(mo):
     mo.md(r"""
     ## 5.13  指数模型线性化（取对数后 polyfit）
 
-    读 `data/7_13.txt` 第 1 行 t、第 2 行 y。对模型 $y=ke^{mt}$ 两边取对数化为线性关系，`np.polyfit(t, np.log(y), 1)` 拟合一次多项式：斜率 p[0] 即 m、$k=e^{p[1]}$，分别打印多项式系数与 round 4 位后的 m、k（源程序 ex7_13.py）。
+    读 `data/exponential_growth_points.csv` 第 1 行 t、第 2 行 y。对模型 $y=ke^{mt}$ 两边取对数化为线性关系，`np.polyfit(t, np.log(y), 1)` 拟合一次多项式：斜率 p[0] 即 m、$k=e^{p[1]}$，分别打印多项式系数与 round 4 位后的 m、k（源程序 ex7_13.py）。
     """)
 
 
 @app.cell
 def _(np):
-    a_8 = np.loadtxt("data/7_13.txt")
+    a_8 = np.loadtxt("data/exponential_growth_points.csv", delimiter=",")
     t_4 = a_8[0]
     y_6 = np.log(a_8[1])
     p_5 = np.polyfit(t_4, y_6, 1)
@@ -494,13 +494,13 @@ def _(mo):
     mo.md(r"""
     ## 5.14  curve_fit 直接非线性拟合指数模型
 
-    同一组数据（`data/7_13.txt` 的 t0、y0），写模型函数 $y(t;k,m)=ke^{mt}$，`curve_fit(y, t0, y0)` 直接做非线性最小二乘（与 5.13 的线性化途径互为对照），打印 round 4 位的拟合参数 p，并用拟合结果预测 t=5、8 处的函数值（源程序 ex7_14.py）。
+    同一组数据（`data/exponential_growth_points.csv` 的 t0、y0），写模型函数 $y(t;k,m)=ke^{mt}$，`curve_fit(y, t0, y0)` 直接做非线性最小二乘（与 5.13 的线性化途径互为对照），打印 round 4 位的拟合参数 p，并用拟合结果预测 t=5、8 处的函数值（源程序 ex7_14.py）。
     """)
 
 
 @app.cell
 def _(curve_fit, np):
-    a_9 = np.loadtxt("data/7_13.txt")
+    a_9 = np.loadtxt("data/exponential_growth_points.csv", delimiter=",")
     t0_2 = a_9[0]
     y0_6 = a_9[1]
 
@@ -539,7 +539,7 @@ def _(mo):
     mo.md(r"""
     ## 5.16  二维高斯曲面拟合（curve_fit / least_squares / leastsq 三种方法）
 
-    `np.random.seed(1)` 保证随机数可一致比较。在 x∈[-6,6]（m=200）、y∈[-8,8]（n=300）的 `meshgrid` 上取无噪声函数值 $z=e^{-((x-m_1)^2+(y-m_2)^2)/(2s^2)}$（真参数 m1=1、m2=4、s=6），展平为散点 xy 并加 0.2 倍标准正态噪声得 zr。方法一：`curve_fit(zxy, xy, zr)` 直接拟合三个参数并打印，`zxy(xy, *p1)` 求拟合函数值、reshape 回网格后用 `projection="3d"` 的 `plot_surface` 绘制（gist_rainbow 色图），图保存为 `data/7_15.png`。方法二、三：以 `p0 = np.random.randn(3)` 为初值，对误差向量 `err = 模型 - z` 分别用 `least_squares`、`leastsq` 迭代并打印结果 p2、p3（源程序 ex7_16.py）。
+    `np.random.seed(1)` 保证随机数可一致比较。在 x∈[-6,6]（m=200）、y∈[-8,8]（n=300）的 `meshgrid` 上取无噪声函数值 $z=e^{-((x-m_1)^2+(y-m_2)^2)/(2s^2)}$（真参数 m1=1、m2=4、s=6），展平为散点 xy 并加 0.2 倍标准正态噪声得 zr。方法一：`curve_fit(zxy, xy, zr)` 直接拟合三个参数并打印，`zxy(xy, *p1)` 求拟合函数值、reshape 回网格后用 `projection="3d"` 的 `plot_surface` 绘制（gist_rainbow 色图），图保存为 `data/gaussian_surface_fit.png`。方法二、三：以 `p0 = np.random.randn(3)` 为初值，对误差向量 `err = 模型 - z` 分别用 `least_squares`、`leastsq` 迭代并打印结果 p2、p3（源程序 ex7_16.py）。
     """)
 
 
@@ -579,7 +579,7 @@ def _(curve_fit, least_squares, leastsq, np, plt):
     print("p2:", p2_3)
     p3_2 = leastsq(err, p0, args=(x3, y3_2, zr))
     print("p3:", p3_2)
-    fig_3.savefig("data/7_15.png", dpi=500)
+    fig_3.savefig("data/gaussian_surface_fit.png", dpi=500)
     plt.show()
 
 
@@ -637,13 +637,13 @@ def _(mo):
     mo.md(r"""
     ## 5.19  三次样条求总排沙量与两阶段多项式拟合
 
-    读 `data/7_19.txt`（相邻两行分别为水流量与含沙量），`a[::2, :]`、`a[1::2, :]` 取出并按顺序展平成 liu 与 sha，乘积 y=sha·liu 为排沙量；时刻 $t=(12i-4)\cdot 3600$ 秒（i=1…24）。`interp1d(t, y, "cubic")` 作三次样条插值，在 $[t_1, t_2]$ 取 10000 个节点后用 `np.trapezoid` 数值积分得总含沙量 TL（打印）。左右子图分别画第一阶段前 11 个点与第二阶段其余点的 `'*'` 散点，x 轴标题“第一阶段”“第二阶段”。随后对两阶段分别 `np.polyfit` 拟合 1、2 次多项式，预测值 `np.polyval` 与观测的误差平方和（内置 sum 累加）除以自由度 $n-i$ 开方得剩余标准差 rmse，打印各次系数与 rmse 数组（源程序 ex7_19.py）。
+    读 `data/water_flow_sediment.csv`（相邻两行分别为水流量与含沙量），`a[::2, :]`、`a[1::2, :]` 取出并按顺序展平成 liu 与 sha，乘积 y=sha·liu 为排沙量；时刻 $t=(12i-4)\cdot 3600$ 秒（i=1…24）。`interp1d(t, y, "cubic")` 作三次样条插值，在 $[t_1, t_2]$ 取 10000 个节点后用 `np.trapezoid` 数值积分得总含沙量 TL（打印）。左右子图分别画第一阶段前 11 个点与第二阶段其余点的 `'*'` 散点，x 轴标题“第一阶段”“第二阶段”。随后对两阶段分别 `np.polyfit` 拟合 1、2 次多项式，预测值 `np.polyval` 与观测的误差平方和（内置 sum 累加）除以自由度 $n-i$ 开方得剩余标准差 rmse，打印各次系数与 rmse 数组（源程序 ex7_19.py）。
     """)
 
 
 @app.cell
 def _(interp1d, np, plt):
-    a_10 = np.loadtxt("data/7_19.txt")
+    a_10 = np.loadtxt("data/water_flow_sediment.csv", delimiter=",")
     liu = a_10[::2, :].flatten()
     sha = a_10[1::2, :].flatten()
     y_10 = sha * liu

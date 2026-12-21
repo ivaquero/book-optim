@@ -47,13 +47,13 @@ def _(mo):
     mo.md(r"""
     ## 11.1  偏最小二乘回归的成分数选择与回归系数
 
-    读取 `data/13_1.txt`，先求均值 `mu`、标准差 `s`，再用 `zscore` 标准化得 `d`，前三列为自变量 $X$、后三列为因变量 $Y$。对成分数 $1\sim n$ 逐一做交叉验证计算均方误差 `rmse`，取其最小值给出建议成分数（源程序 ex13_1.py）。随后拟合两成分 PLS 模型 `md`，输出 $X/Y$ 的成分得分 `xd/yd`、用 `pinv` 求得的自变量与因变量成分系数 `zx/zy`、主成分载荷 `xzh/yzh` 及标准化回归系数 `beta2`（保留 4 位）；再按均值/标准差把标准化系数换算成原始尺度的回归系数矩阵 `beta3`（首行为截距项），构造设计矩阵 `aa` 求出预测值 `yh`。最后绘制一幅按三个成分分组的回归系数柱状图（横轴标注“单杠/弯曲/跳高”），并用三幅子图分别给出各因变量的“预测—观测”散点及 $y=x$ 对角参照线。
+    读取 `data/athlete_fitness_test_data.csv`，先求均值 `mu`、标准差 `s`，再用 `zscore` 标准化得 `d`，前三列为自变量 $X$、后三列为因变量 $Y$。对成分数 $1\sim n$ 逐一做交叉验证计算均方误差 `rmse`，取其最小值给出建议成分数（源程序 ex13_1.py）。随后拟合两成分 PLS 模型 `md`，输出 $X/Y$ 的成分得分 `xd/yd`、用 `pinv` 求得的自变量与因变量成分系数 `zx/zy`、主成分载荷 `xzh/yzh` 及标准化回归系数 `beta2`（保留 4 位）；再按均值/标准差把标准化系数换算成原始尺度的回归系数矩阵 `beta3`（首行为截距项），构造设计矩阵 `aa` 求出预测值 `yh`。最后绘制一幅按三个成分分组的回归系数柱状图（横轴标注“单杠/弯曲/跳高”），并用三幅子图分别给出各因变量的“预测—观测”散点及 $y=x$ 对角参照线。
     """)
 
 
 @app.cell
 def _(PLSRegression, cross_val_predict, mean_squared_error, np, plt, zscore):
-    d0 = np.loadtxt("data/13_1.txt")
+    d0 = np.loadtxt("data/athlete_fitness_test_data.csv", delimiter=",")
     N = d0.shape[0]
     mu = d0.mean(axis=0)
     s = d0.std(axis=0, ddof=1)
@@ -115,13 +115,13 @@ def _(mo):
     mo.md(r"""
     ## 11.2  偏最小二乘回归系数（标准化与原始尺度）
 
-    读取 `data/13_2.txt`，求均值、标准差并用 `zscore` 标准化；前七列为自变量、其后为因变量。用交叉验证均方误差在 $1\sim n$ 个成分中选择并给出建议成分数（源程序 ex13_2.py）。拟合两成分 PLS 后输出标准化数据的回归系数 `coef_`，并按均值/标准差换算为原始尺度的回归系数 `b0`（首行为截距项）。
+    读取 `data/pls_calibration_data.csv`，求均值、标准差并用 `zscore` 标准化；前七列为自变量、其后为因变量。用交叉验证均方误差在 $1\sim n$ 个成分中选择并给出建议成分数（源程序 ex13_2.py）。拟合两成分 PLS 后输出标准化数据的回归系数 `coef_`，并按均值/标准差换算为原始尺度的回归系数 `b0`（首行为截距项）。
     """)
 
 
 @app.cell
 def _(PLSRegression, cross_val_predict, mean_squared_error, np, zscore):
-    d0_2 = np.loadtxt("data/13_2.txt")
+    d0_2 = np.loadtxt("data/pls_calibration_data.csv", delimiter=",")
     mu_2 = d0_2.mean(axis=0)
     s_2 = d0_2.std(axis=0, ddof=1)
     d_2 = zscore(d0_2, ddof=1)

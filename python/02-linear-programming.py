@@ -128,15 +128,15 @@ def _(mo):
     mo.md(r"""
     ## 2.5 运输问题的整数规划（从文本读入）
 
-    从 `data/4_5_1.txt` 分三段读入：单位成本矩阵 `c`（前 6 行、前 8 列）、供应上限向量 `e`（前 6 行末列）、需求向量 `d`（第 6 行之后）（源程序 ex4_5_1.py）。`x` 为 $6\times 8$ 非负整数变量，目标最小化 `cp.sum(cp.multiply(c, x))`；约束为各列销量等于需求 `d`、各行发货不超过上限 `e`。用 `GLPK_MI` 求解，打印最优值与解矩阵，并把解写入 `data/4_5_2.xlsx`。
+    从 `data/transport_cost_supply_demand.csv` 分三段读入：单位成本矩阵 `c`（前 6 行、前 8 列）、供应上限向量 `e`（前 6 行末列）、需求向量 `d`（第 6 行之后）（源程序 ex4_5_1.py）。`x` 为 $6\times 8$ 非负整数变量，目标最小化 `cp.sum(cp.multiply(c, x))`；约束为各列销量等于需求 `d`、各行发货不超过上限 `e`。用 `GLPK_MI` 求解，打印最优值与解矩阵，并把解写入 `data/transport_solution_from_text.csv`。
     """)
 
 
 @app.cell
 def _(cp, np, pd):
-    c_2 = np.genfromtxt("data/4_5_1.txt", dtype=float, max_rows=6, usecols=range(8))
-    e = np.genfromtxt("data/4_5_1.txt", dtype=float, max_rows=6, usecols=8)
-    d = np.genfromtxt("data/4_5_1.txt", dtype=float, skip_header=6)
+    c_2 = np.genfromtxt("data/transport_cost_supply_demand.csv", dtype=float, max_rows=6, usecols=range(8), delimiter=",")
+    e = np.genfromtxt("data/transport_cost_supply_demand.csv", dtype=float, max_rows=6, usecols=8, delimiter=",")
+    d = np.genfromtxt("data/transport_cost_supply_demand.csv", dtype=float, skip_header=6, delimiter=",")
     x_4 = cp.Variable((6, 8), pos=True)
     obj_5 = cp.Minimize(cp.sum(cp.multiply(c_2, x_4)))
     con_2 = [cp.sum(x_4, axis=0) == d, cp.sum(x_4, axis=1) <= e]
@@ -145,7 +145,7 @@ def _(cp, np, pd):
     print("最优值为:", prob_5.value)
     print("最优解为：\n", x_4.value)
     xd = pd.DataFrame(x_4.value)
-    xd.to_excel("data/4_5_2.xlsx")
+    xd.to_csv("data/transport_solution_from_text.csv")
 
 
 @app.cell(hide_code=True)
@@ -153,13 +153,13 @@ def _(mo):
     mo.md(r"""
     ## 2.5 运输问题的整数规划（从 Excel 读入）
 
-    同一运输问题的第二种数据读取方式（源程序 data4_5_2.py）：从 `data/4_5_3.xlsx` 读入整张表，手工切分为成本矩阵 `c`、需求向量 `d`（末行）、供应向量 `e`（末列）。目标与约束同上，用 `GLPK_MI` 求解后把解矩阵写入 `data/4_5_4.xlsx`。
+    同一运输问题的第二种数据读取方式（源程序 data4_5_2.py）：从 `data/transport_cost_table.csv` 读入整张表，手工切分为成本矩阵 `c`、需求向量 `d`（末行）、供应向量 `e`（末列）。目标与约束同上，用 `GLPK_MI` 求解后把解矩阵写入 `data/transport_solution_from_table.csv`。
     """)
 
 
 @app.cell
 def _(cp, pd):
-    data = pd.read_excel("data/4_5_3.xlsx", header=None)
+    data = pd.read_csv("data/transport_cost_table.csv", header=None)
     data = data.values
     c_3 = data[:-1, :-1]
     d_2 = data[-1, :-1]
@@ -172,7 +172,7 @@ def _(cp, pd):
     print("最优值为:", prob_6.value)
     print("最优解为：\n", x_5.value)
     xd_2 = pd.DataFrame(x_5.value)
-    xd_2.to_excel("data/4_5_4.xlsx")
+    xd_2.to_csv("data/transport_solution_from_table.csv")
 
 
 @app.cell(hide_code=True)
@@ -230,13 +230,13 @@ def _(mo):
     mo.md(r"""
     ## 2.10 0-1 指派问题
 
-    读取成本矩阵 `data/4_10.txt`（源程序 ex4_10.py）；`x` 为 $4\times 5$ 的 0-1 整数变量，目标最小化 `cp.sum(cp.multiply(c, x))`。约束：变量在 $[0,1]$、每列恰被指派一次（`cp.sum(x, axis=0)==1`）、每行至多指派 2 次（`cp.sum(x, axis=1)<=2`）。用 `GLPK_MI` 求解并打印最优解矩阵与最优值。
+    读取成本矩阵 `data/assignment_cost_matrix.csv`（源程序 ex4_10.py）；`x` 为 $4\times 5$ 的 0-1 整数变量，目标最小化 `cp.sum(cp.multiply(c, x))`。约束：变量在 $[0,1]$、每列恰被指派一次（`cp.sum(x, axis=0)==1`）、每行至多指派 2 次（`cp.sum(x, axis=1)<=2`）。用 `GLPK_MI` 求解并打印最优解矩阵与最优值。
     """)
 
 
 @app.cell
 def _(cp, np):
-    c_4 = np.loadtxt("data/4_10.txt")
+    c_4 = np.loadtxt("data/assignment_cost_matrix.csv", delimiter=",")
     x_8 = cp.Variable((4, 5), integer=True)
     obj_9 = cp.Minimize(cp.sum(cp.multiply(c_4, x_8)))
     cons_6 = [x_8 >= 0, x_8 <= 1, cp.sum(x_8, axis=0) == 1, cp.sum(x_8, axis=1) <= 2]
@@ -251,13 +251,13 @@ def _(mo):
     mo.md(r"""
     ## 2.11 覆盖/选址型整数规划
 
-    读取 `data/4_11.txt`（源程序 ex4_11.py），先用两点欧氏距离 `np.linalg.norm` 构造 $10\times 10$ 距离矩阵 `d`。`x`（被选中的点）与 `y`（点对覆盖）均为 0-1 整数变量，目标最小化 `sum(x)`。约束含：至少覆盖一个点对 `sum(y)>=1`、每个点服务不超过 5 个邻居、以及 linking 约束 `x[i]==y[i,i]`、`d[i,j]*y[i,j]<=10*x[i]`（半径 10 内才可覆盖）、`x[i]>=y[i,j]`。用 `GLPK_MI` 求解并打印最优值、`x` 与 `y`。
+    读取 `data/candidate_site_coordinates.csv`（源程序 ex4_11.py），先用两点欧氏距离 `np.linalg.norm` 构造 $10\times 10$ 距离矩阵 `d`。`x`（被选中的点）与 `y`（点对覆盖）均为 0-1 整数变量，目标最小化 `sum(x)`。约束含：至少覆盖一个点对 `sum(y)>=1`、每个点服务不超过 5 个邻居、以及 linking 约束 `x[i]==y[i,i]`、`d[i,j]*y[i,j]<=10*x[i]`（半径 10 内才可覆盖）、`x[i]>=y[i,j]`。用 `GLPK_MI` 求解并打印最优值、`x` 与 `y`。
     """)
 
 
 @app.cell
 def _(cp, np):
-    a_3 = np.loadtxt("data/4_11.txt")
+    a_3 = np.loadtxt("data/candidate_site_coordinates.csv", delimiter=",")
     d_3 = np.zeros((10, 10))
     for i_3 in range(10):
         for j in range(10):
@@ -366,13 +366,13 @@ def _(mo):
     mo.md(r"""
     ## 2.13 旅行商问题（TSP）整数规划
 
-    读取关联矩阵 `data/4_13_1.xlsx`，将空值置 0（源程序 ex4_13.py）。按列构造加权邻接矩阵 `w`（$w_{ij}=\sum_k a_{ki}a_{kj}$，对角及虚拟点置 0），并存为 `data/4_13_2.xlsx`。以 `x`（0-1 边选择矩阵）与 `u`（MTZ 子序变量）建立 TSP：目标最小化 `cp.sum(cp.multiply(w, x))`，约束为每行每列度均为 1（构成哈密顿回路）以及 MTZ 消子回路约束 `u[i]-u[j]+(n+1)*x[i,j]<=n`。用 `GLPK_MI` 求解后打印最优值、解矩阵及所有 `x_ij=1` 的位置。
+    读取关联矩阵 `data/tsp_incidence_matrix.csv`，将空值置 0（源程序 ex4_13.py）。按列构造加权邻接矩阵 `w`（$w_{ij}=\sum_k a_{ki}a_{kj}$，对角及虚拟点置 0），并存为 `data/tsp_weighted_adjacency.csv`。以 `x`（0-1 边选择矩阵）与 `u`（MTZ 子序变量）建立 TSP：目标最小化 `cp.sum(cp.multiply(w, x))`，约束为每行每列度均为 1（构成哈密顿回路）以及 MTZ 消子回路约束 `u[i]-u[j]+(n+1)*x[i,j]<=n`。用 `GLPK_MI` 求解后打印最优值、解矩阵及所有 `x_ij=1` 的位置。
     """)
 
 
 @app.cell
 def _(cp, np, pd):
-    a_5 = pd.read_excel("data/4_13_1.xlsx", header=None)
+    a_5 = pd.read_csv("data/tsp_incidence_matrix.csv", header=None)
     a_5 = a_5.values
     a_5[np.isnan(a_5)] = 0
     _m, n = a_5.shape
@@ -385,7 +385,7 @@ def _(cp, np, pd):
         w[i_4, n] = 0
         w[n, i_4] = 0
     wd = pd.DataFrame(w)
-    wd.to_excel("data/4_13_2.xlsx")
+    wd.to_csv("data/tsp_weighted_adjacency.csv")
     x_12 = cp.Variable((n + 1, n + 1), integer=True)
     u = cp.Variable(n + 1, integer=True)
     obj_12 = cp.Minimize(cp.sum(cp.multiply(w, x_12)))

@@ -91,7 +91,7 @@ def _(mo):
     mo.md(r"""
     ## 7.2  二项分布的概率质量函数
 
-    计算 $B(6,\,0.3)$ 各取值的概率质量并绘图（源程序 ex9_2.py）。左子图用红色圆点标出概率、并以竖线（`vlines`，线宽 `lw=2`、透明度 `alpha=0.5`）连接横轴；右子图用火柴图 `stem` 呈现同一分布，结果保存为 `data/9_2.png`。
+    计算 $B(6,\,0.3)$ 各取值的概率质量并绘图（源程序 ex9_2.py）。左子图用红色圆点标出概率、并以竖线（`vlines`，线宽 `lw=2`、透明度 `alpha=0.5`）连接横轴；右子图用火柴图 `stem` 呈现同一分布，结果保存为 `data/binomial_pmf_plot.png`。
     """)
 
 
@@ -104,7 +104,7 @@ def _(binom, np, plt):
     ax_2.plot(x_2, y, "ro")
     ax_2.vlines(x_2, 0, y, "k", lw=2, alpha=0.5)
     ax2_2.stem(x_2, y)
-    fig.savefig("data/9_2.png", dpi=500)
+    fig.savefig("data/binomial_pmf_plot.png", dpi=500)
     plt.show()
 
 
@@ -148,13 +148,13 @@ def _(mo):
     mo.md(r"""
     ## 7.5  按行计算多种描述统计量
 
-    读取 `data/9_5.txt`（无表头，行表示甲、乙两组成绩）转为数组后，按行（`axis=1`）分别计算均值、中位数、极差、样本方差（`ddof=1`）、样本标准差，并对整个矩阵计算协方差矩阵与相关系数矩阵（源程序 ex9_5.py）。
+    读取 `data/two_group_scores.csv`（无表头，行表示甲、乙两组成绩）转为数组后，按行（`axis=1`）分别计算均值、中位数、极差、样本方差（`ddof=1`）、样本标准差，并对整个矩阵计算协方差矩阵与相关系数矩阵（源程序 ex9_5.py）。
     """)
 
 
 @app.cell
 def _(np, pd):
-    a_2 = pd.read_csv("data/9_5.txt", header=None)
+    a_2 = pd.read_csv("data/two_group_scores.csv", header=None)
     b = a_2.values
     _mu = np.mean(b, axis=1)
     _zw = np.median(b, axis=1)
@@ -176,7 +176,7 @@ def _(mo):
 
 @app.cell
 def _(pd):
-    df_2 = pd.read_csv("data/9_5.txt", header=None).T
+    df_2 = pd.read_csv("data/two_group_scores.csv", header=None).T
     print(df_2.describe())
     print("-----\n偏度：\n", df_2.skew())
     print("-----\n峰度：\n", df_2.kurt())
@@ -194,7 +194,7 @@ def _(mo):
 
 @app.cell
 def _(pd, plt):
-    df_3 = pd.read_csv("data/9_5.txt", header=None).T
+    df_3 = pd.read_csv("data/two_group_scores.csv", header=None).T
     _fig, (ax_3, ax2_3) = plt.subplots(1, 2)
     h1 = ax_3.hist(df_3[0], 5)
     print(h1)
@@ -214,7 +214,7 @@ def _(mo):
 
 @app.cell
 def _(pd, plt):
-    df_4 = pd.read_csv("data/9_5.txt", header=None).T
+    df_4 = pd.read_csv("data/two_group_scores.csv", header=None).T
     _fig, ax_4 = plt.subplots()
     ax_4.boxplot(df_4, tick_labels=["甲班", "乙班"])
     plt.show()
@@ -231,7 +231,7 @@ def _(mo):
 
 @app.cell
 def _(pd, plt):
-    df_5 = pd.read_csv("data/9_5.txt", header=None)
+    df_5 = pd.read_csv("data/two_group_scores.csv", header=None)
     d = df_5.T[0]
     _fig, ax_5 = plt.subplots()
     h = ax_5.hist(d, density=True, histtype="step", cumulative=True)
@@ -251,7 +251,7 @@ def _(mo):
 
 @app.cell
 def _(norm, np, pd, plt, probplot):
-    df_6 = pd.read_csv("data/9_5.txt", header=None)
+    df_6 = pd.read_csv("data/two_group_scores.csv", header=None)
     d_2 = df_6.values[0]
     mu, s = (d_2.mean(), d_2.std())
     sd = np.sort(d_2)
@@ -271,13 +271,13 @@ def _(mo):
     mo.md(r"""
     ## 7.11  均值的 t 置信区间
 
-    读取 `data/9_11.txt` 展平，计算样本均值与标准误 `sem`，用自由度 $n-1$ 的双侧 95% t 分位数构造均值的置信区间并保留 4 位小数（源程序 ex9_11.py）。
+    读取 `data/sample_mean_ci_data.csv` 展平，计算样本均值与标准误 `sem`，用自由度 $n-1$ 的双侧 95% t 分位数构造均值的置信区间并保留 4 位小数（源程序 ex9_11.py）。
     """)
 
 
 @app.cell
 def _(np, sem, t):
-    d_3 = np.loadtxt("data/9_11.txt").flatten()
+    d_3 = np.loadtxt("data/sample_mean_ci_data.csv", delimiter=",").flatten()
     n_3 = len(d_3)
     xb = d_3.mean()
     se = sem(d_3)
@@ -316,13 +316,13 @@ def _(mo):
     mo.md(r"""
     ## 7.13  单样本右尾 Z 检验
 
-    读取 `data/9_13.txt` 展平，用 `ztest` 做大样本右尾（`alternative="larger"`）检验 $H_0:\mu=225$，打印检验统计量（源程序 ex9_13.py）。
+    读取 `data/z_test_sample.csv` 展平，用 `ztest` 做大样本右尾（`alternative="larger"`）检验 $H_0:\mu=225$，打印检验统计量（源程序 ex9_13.py）。
     """)
 
 
 @app.cell
 def _(np, ztest):
-    a_5 = np.loadtxt("data/9_13.txt").flatten()
+    a_5 = np.loadtxt("data/z_test_sample.csv", delimiter=",").flatten()
     ts, _ = ztest(a_5, value=225, alternative="larger")
     print("t 统计量值：", ts)
 
@@ -332,16 +332,16 @@ def _(mo):
     mo.md(r"""
     ## 7.14  两独立样本 t 检验（库函数 + 手写）
 
-    读取 `data/9_14.txt` 两行数据为 a、b，先用 `ttest_ind` 做右尾两样本 t 检验，打印统计量、p 值与自由度；随后不依赖库函数，按合并方差公式$t=\dfrac{\bar{x}_a-\bar{x}_b}{s_p\sqrt{1/n_1+1/n_2}}$ 手写复现同一统计量（源程序 ex9_14.py）。
+    读取 `data/two_sample_t_test_data.csv` 两行数据为 a、b，先用 `ttest_ind` 做右尾两样本 t 检验，打印统计量、p 值与自由度；随后不依赖库函数，按合并方差公式$t=\dfrac{\bar{x}_a-\bar{x}_b}{s_p\sqrt{1/n_1+1/n_2}}$ 手写复现同一统计量（源程序 ex9_14.py）。
     """)
 
 
 @app.cell
 def _(np, ttest_ind):
-    with open("data/9_14.txt") as fh:
+    with open("data/two_sample_t_test_data.csv") as fh:
         lines = fh.readlines()
-    a_6 = np.array(lines[0].split(), dtype=float)
-    b_2 = np.array(lines[1].split(), dtype=float)
+    a_6 = np.array(lines[0].split(","), dtype=float)
+    b_2 = np.array(lines[1].split(","), dtype=float)
     tstat_2, p_3, dof = ttest_ind(a_6, b_2, alternative="larger")
     print("检验统计量为：", tstat_2)
     print("p 值为:", p_3)
@@ -405,15 +405,15 @@ def _(mo):
     mo.md(r"""
     ## 7.17  K-S 正态性检验
 
-    读取 `data/9_17.txt` 所有数值，以样本均值、样本标准差为参数，用 `kstest` 做正态性Kolmogorov–Smirnov 检验，打印统计量与 p 值（各保留 4 位，源程序 ex9_17.py）。
+    读取 `data/normality_test_sample.csv` 所有数值，以样本均值、样本标准差为参数，用 `kstest` 做正态性Kolmogorov–Smirnov 检验，打印统计量与 p 值（各保留 4 位，源程序 ex9_17.py）。
     """)
 
 
 @app.cell
 def _(np, ss):
-    with open("data/9_17.txt") as fh_2:
+    with open("data/normality_test_sample.csv") as fh_2:
         d_4 = fh_2.readlines()
-    b_3 = np.array([float(e) for line in d_4 for e in line.split()])
+    b_3 = np.array([float(e) for line in d_4 for e in line.split(",")])
     xb_3, s_2 = (b_3.mean(), b_3.std(ddof=1))
     st_2, p_6 = ss.kstest(b_3, ss.norm(loc=xb_3, scale=s_2).cdf)
     print("统计量：", round(st_2, 4))
@@ -425,13 +425,13 @@ def _(mo):
     mo.md(r"""
     ## 7.18  单因素方差分析（含缺失值）
 
-    读取 `data/9_18.xlsx`，转置后剔除 NaN 得到观测值 y，并按组构造因子 x（4 组、各组样本数分别为 5、4、4、3）；用 `ols("y~C(x)")` 建模后 `anova_lm` 输出方差分析表（源程序 ex9_18.py）。
+    读取 `data/one_way_anova_groups.csv`，转置后剔除 NaN 得到观测值 y，并按组构造因子 x（4 组、各组样本数分别为 5、4、4、3）；用 `ols("y~C(x)")` 建模后 `anova_lm` 输出方差分析表（源程序 ex9_18.py）。
     """)
 
 
 @app.cell
 def _(np, pd, sm):
-    a_7 = pd.read_excel("data/9_18.xlsx", header=None)
+    a_7 = pd.read_csv("data/one_way_anova_groups.csv", header=None)
     b_4 = a_7.values.T
     y_2 = b_4[~np.isnan(b_4)]
     x_4 = np.hstack([np.ones(5), np.full(4, 2), np.full(4, 3), np.full(3, 4)])
@@ -446,13 +446,13 @@ def _(mo):
     mo.md(r"""
     ## 7.19  单因素方差分析（F 临界值与总偏差平方和）
 
-    读取 `data/9_19.txt`，展平观测值并按处理（4 行）与水平（1~5）构造因子 x（`np.repeat` 即每水平重复 4 次）；`ols`+`anova_lm` 得到方差表后，用 F 分布求$\alpha=0.05$ 上侧临界值，并给出总的偏差平方和（源程序 ex9_19.py）。
+    读取 `data/one_way_anova_data.csv`，展平观测值并按处理（4 行）与水平（1~5）构造因子 x（`np.repeat` 即每水平重复 4 次）；`ols`+`anova_lm` 得到方差表后，用 F 分布求$\alpha=0.05$ 上侧临界值，并给出总的偏差平方和（源程序 ex9_19.py）。
     """)
 
 
 @app.cell
 def _(f, np, sm):
-    arr = np.loadtxt("data/9_19.txt")
+    arr = np.loadtxt("data/one_way_anova_data.csv", delimiter=",")
     y_3 = arr.flatten()
     x_5 = np.repeat(np.arange(1, 6), 4)
     data_2 = {"x": x_5, "y": y_3}
@@ -470,13 +470,13 @@ def _(mo):
     mo.md(r"""
     ## 7.20  双因素无交互方差分析
 
-    读取 `data/9_20.txt`（4×3 矩阵），行因子 x1 取 1~4（每个重复 3 次）、列因子 x2 取 1~3（循环 4 次）；用可加模型 `y~C(x1)+C(x2)` 做双因素方差分析并输出方差表（源程序 ex9_20.py）。
+    读取 `data/two_way_anova_additive_data.csv`（4×3 矩阵），行因子 x1 取 1~4（每个重复 3 次）、列因子 x2 取 1~3（循环 4 次）；用可加模型 `y~C(x1)+C(x2)` 做双因素方差分析并输出方差表（源程序 ex9_20.py）。
     """)
 
 
 @app.cell
 def _(np, sm):
-    a_8 = np.loadtxt("data/9_20.txt")
+    a_8 = np.loadtxt("data/two_way_anova_additive_data.csv", delimiter=",")
     x1 = np.repeat(np.arange(1, 5), 3)
     x2 = np.tile(np.arange(1, 4), 4)
     data_3 = {"x1": x1, "x2": x2, "y": a_8.flatten()}
@@ -490,13 +490,13 @@ def _(mo):
     mo.md(r"""
     ## 7.21  双因素含交互方差分析
 
-    读取 `data/9_21.txt`（4×6 矩阵），行因子 x1 取 1~4（每个重复 6 次）、列因子 x2 按 [1,1,2,2,3,3] 循环 4 次；用带交互项的模型 `y~C(x1)*C(x2)` 做双因素方差分析并输出方差表（源程序 ex9_21.py）。
+    读取 `data/two_way_anova_interaction_data.csv`（4×6 矩阵），行因子 x1 取 1~4（每个重复 6 次）、列因子 x2 按 [1,1,2,2,3,3] 循环 4 次；用带交互项的模型 `y~C(x1)*C(x2)` 做双因素方差分析并输出方差表（源程序 ex9_21.py）。
     """)
 
 
 @app.cell
 def _(np, sm):
-    a_9 = np.loadtxt("data/9_21.txt")
+    a_9 = np.loadtxt("data/two_way_anova_interaction_data.csv", delimiter=",")
     x1_2 = np.repeat(np.arange(1, 5), 6)
     x2_2 = np.tile([1, 1, 2, 2, 3, 3], 4)
     data_4 = {"x1": x1_2, "x2": x2_2, "y": a_9.flatten()}

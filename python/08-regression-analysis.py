@@ -66,7 +66,7 @@ def _(np, plt, sm):
         ax.errorbar(num, re.resid, r, fmt="o")
         plt.show()
 
-    a = np.loadtxt("data/10_1.txt")
+    a = np.loadtxt("data/linear_regression_outlier_data.csv", delimiter=",")
     check(a)
     a2 = np.delete(a, 8, axis=1)
     check(a2)
@@ -85,7 +85,7 @@ def _(mo):
 
 @app.cell
 def _(np, plt, sm):
-    d_2 = np.loadtxt("data/10_1.txt")
+    d_2 = np.loadtxt("data/linear_regression_outlier_data.csv", delimiter=",")
     x0 = d_2[0]
     y0 = d_2[1]
     d_2 = {"x": x0, "y": y0}
@@ -109,13 +109,13 @@ def _(mo):
     mo.md(r"""
     ## 8.2  二元线性回归（公式接口）
 
-    读取 `data/10_2.txt`（三行：$x_1$、$x_2$、$y$），在同一子图分别用星号、圆圈画出 $x_1$、$x_2$ 对 $y$ 的散点并加图例；再用公式接口 `sm.formula.ols('y~x1+x2', d)` 拟合二元线性回归，打印回归摘要与残差方差 `mse_resid`，并对点 $(9,10)$、$(10,9)$ 给出预测值 yh（源程序 ex10_2_1.py）。
+    读取 `data/two_predictor_regression_data.csv`（三行：$x_1$、$x_2$、$y$），在同一子图分别用星号、圆圈画出 $x_1$、$x_2$ 对 $y$ 的散点并加图例；再用公式接口 `sm.formula.ols('y~x1+x2', d)` 拟合二元线性回归，打印回归摘要与残差方差 `mse_resid`，并对点 $(9,10)$、$(10,9)$ 给出预测值 yh（源程序 ex10_2_1.py）。
     """)
 
 
 @app.cell
 def _(np, plt, sm):
-    a_2 = np.loadtxt("data/10_2.txt")
+    a_2 = np.loadtxt("data/two_predictor_regression_data.csv", delimiter=",")
     _fig, ax_3 = plt.subplots()
     ax_3.plot(a_2[0], a_2[2], "*", label="$x_1$")
     ax_3.plot(a_2[1], a_2[2], "o", label="$x_2$")
@@ -140,7 +140,7 @@ def _(mo):
 
 @app.cell
 def _(np, plt, sm):
-    a_3 = np.loadtxt("data/10_2.txt")
+    a_3 = np.loadtxt("data/two_predictor_regression_data.csv", delimiter=",")
     _fig, ax_4 = plt.subplots()
     ax_4.plot(a_3[0], a_3[2], "*", label="$x_1$")
     ax_4.plot(a_3[1], a_3[2], "o", label="$x_2$")
@@ -159,14 +159,14 @@ def _(mo):
     mo.md(r"""
     ## 8.3  多项式（二次）回归
 
-    以 17~29 的奇数为自变量 $x$（`np.arange(17, 30, 2)`），读取 `data/10_3.txt` 的两列观测 $y_1,y_2$，在同一子图画两组散点；再把 $x$ 与两组 $y$ 分别复制拼接（`np.hstack`、`a.flatten()`）构造样本，用 `smf.ols('y~x+I(x**2)', d)` 拟合二次多项式回归，打印摘要与残差方差（源程序 ex10_3.py）。
+    以 17~29 的奇数为自变量 $x$（`np.arange(17, 30, 2)`），读取 `data/quadratic_regression_two_responses.csv` 的两列观测 $y_1,y_2$，在同一子图画两组散点；再把 $x$ 与两组 $y$ 分别复制拼接（`np.hstack`、`a.flatten()`）构造样本，用 `smf.ols('y~x+I(x**2)', d)` 拟合二次多项式回归，打印摘要与残差方差（源程序 ex10_3.py）。
     """)
 
 
 @app.cell
 def _(np, plt, smf):
     x = np.arange(17, 30, 2)
-    a_4 = np.loadtxt("data/10_3.txt")
+    a_4 = np.loadtxt("data/quadratic_regression_two_responses.csv", delimiter=",")
     _fig, ax_5 = plt.subplots()
     ax_5.plot(x, a_4[0], "*", label="$y_1$")
     ax_5.plot(x, a_4[1], "o", label="$y_2$")
@@ -184,13 +184,13 @@ def _(mo):
     mo.md(r"""
     ## 8.4  多项式模型结构比较
 
-    读取 `data/10_4.txt`（三行 $x_1,x_2,y$）画散点，分别用线性模型 `y~x1+x2`、纯二次 `y~x1+x2+I(x1**2)+I(x2**2)`、交叉 `y~x1*x2`、完全二次 `y~x1*x2+I(x1**2)+I(x2**2)` 四种结构拟合，逐一打印各自的残差方差进行对比；再对纯二次模型在 $(x_1,x_2)=(170,160)$ 处预测并打印其完整摘要，据此选择最优模型结构（源程序 ex10_4.py）。
+    读取 `data/polynomial_model_comparison_data.csv`（三行 $x_1,x_2,y$）画散点，分别用线性模型 `y~x1+x2`、纯二次 `y~x1+x2+I(x1**2)+I(x2**2)`、交叉 `y~x1*x2`、完全二次 `y~x1*x2+I(x1**2)+I(x2**2)` 四种结构拟合，逐一打印各自的残差方差进行对比；再对纯二次模型在 $(x_1,x_2)=(170,160)$ 处预测并打印其完整摘要，据此选择最优模型结构（源程序 ex10_4.py）。
     """)
 
 
 @app.cell
 def _(np, plt, smf):
-    a_5 = np.loadtxt("data/10_4.txt")
+    a_5 = np.loadtxt("data/polynomial_model_comparison_data.csv", delimiter=",")
     x1 = a_5[0]
     x2 = a_5[1]
     y = a_5[2]
@@ -217,13 +217,13 @@ def _(mo):
     mo.md(r"""
     ## 8.5  多元回归：矩阵最小二乘、F/t 检验与完全二次模型
 
-    读取 `data/10_5.xlsx`，拼接观测向量 Y 与设计矩阵（`np.hstack` 加常数列得 XX，样本容量 25、变量数 $m=3$）。用 `np.linalg.pinv(XX) @ Y` 以最小二乘求回归参数；令 $y_b$ 为 Y 均值、$y_h=XX@cs$ 为估计值，计算残差平方和 $q=\sum(y_h-y)^2$ 与回归平方和 $u=\sum(y_h-\bar y)^2$，构造 $F=u/m/(q/(n-m-1))$ 并与 $F$ 分布上 $\alpha$ 分位数比较；再由 $(XX^TXX)^{-1}$ 的对角元构造 $t$ 统计量并与 $t$ 分布上 $\alpha/2$ 分位数比较。删除 $x_1$ 列重新拟合得 $x_2,x_3$ 子模型的参数；最后用公式接口拟合含交互与平方项的完全二次模型并输出系数（源程序 ex10_5.py）。
+    读取 `data/multiple_regression_data.csv`，拼接观测向量 Y 与设计矩阵（`np.hstack` 加常数列得 XX，样本容量 25、变量数 $m=3$）。用 `np.linalg.pinv(XX) @ Y` 以最小二乘求回归参数；令 $y_b$ 为 Y 均值、$y_h=XX@cs$ 为估计值，计算残差平方和 $q=\sum(y_h-y)^2$ 与回归平方和 $u=\sum(y_h-\bar y)^2$，构造 $F=u/m/(q/(n-m-1))$ 并与 $F$ 分布上 $\alpha$ 分位数比较；再由 $(XX^TXX)^{-1}$ 的对角元构造 $t$ 统计量并与 $t$ 分布上 $\alpha/2$ 分位数比较。删除 $x_1$ 列重新拟合得 $x_2,x_3$ 子模型的参数；最后用公式接口拟合含交互与平方项的完全二次模型并输出系数（源程序 ex10_5.py）。
     """)
 
 
 @app.cell
 def _(f, np, pd, sm, t):
-    a_6 = pd.read_excel("data/10_5.xlsx", header=None)
+    a_6 = pd.read_csv("data/multiple_regression_data.csv", header=None)
     b = a_6.values
     Y = np.hstack([b[:, 1], b[:-1, 6]])
     X_2 = np.vstack([b[:, 2:5], b[:-1, 7:]])
@@ -260,13 +260,13 @@ def _(mo):
     mo.md(r"""
     ## 8.6  逐步回归（按 t 值后向剔除变量）
 
-    读取 `data/10_6.txt`（$x_1..x_4$ 与 $y$ 共 5 列），先拟合全模型 `y~x1+x2+x3+x4` 打印各自变量的 $t$ 值，据此删除 $|t|$ 最小者得 `y~x1+x2+x4` 并再打印 $t$ 值，继续删除不显著者得 `y~x1+x2`，最后打印该模型的完整摘要与残差方差，演示后向剔除（backward elimination）的变量选择过程（源程序 ex10_6.py）。
+    读取 `data/cement_heat_regression_data.csv`（$x_1..x_4$ 与 $y$ 共 5 列），先拟合全模型 `y~x1+x2+x3+x4` 打印各自变量的 $t$ 值，据此删除 $|t|$ 最小者得 `y~x1+x2+x4` 并再打印 $t$ 值，继续删除不显著者得 `y~x1+x2`，最后打印该模型的完整摘要与残差方差，演示后向剔除（backward elimination）的变量选择过程（源程序 ex10_6.py）。
     """)
 
 
 @app.cell
 def _(np, sm):
-    a_7 = np.loadtxt("data/10_6.txt")
+    a_7 = np.loadtxt("data/cement_heat_regression_data.csv", delimiter=",")
     d_7 = {
         "x1": a_7[:, 0],
         "x2": a_7[:, 1],
@@ -288,13 +288,13 @@ def _(mo):
     mo.md(r"""
     ## 8.7  Logistic 回归：线性化最小二乘
 
-    读取 `data/10_7_1.txt`（第 0 列 $x$、第 1 列总数 $n$、第 2 列成功数），计算比例 $p_i=c/n$，取 logit 变换 $y_i=\ln(p_i/(1-p_i))$ 作响应，用 `sm.add_constant(x)` 构造设计阵后 `sm.OLS` 线性拟合（构建并拟合模型），打印模型全部结果；再由拟合系数在 $x=9$ 处反变换得所求比例 $p_0=1/(1+e^{-\hat y})$ 并输出，最后用 `np.savetxt` 把回归系数保存到 `data/10_7_2.txt` 供后续调用（源程序 ex10_7_1.py）。
+    读取 `data/logit_proportion_data.csv`（第 0 列 $x$、第 1 列总数 $n$、第 2 列成功数），计算比例 $p_i=c/n$，取 logit 变换 $y_i=\ln(p_i/(1-p_i))$ 作响应，用 `sm.add_constant(x)` 构造设计阵后 `sm.OLS` 线性拟合（构建并拟合模型），打印模型全部结果；再由拟合系数在 $x=9$ 处反变换得所求比例 $p_0=1/(1+e^{-\hat y})$ 并输出，最后用 `np.savetxt` 把回归系数保存到 `data/logit_linear_fit_coefficients.csv` 供后续调用（源程序 ex10_7_1.py）。
     """)
 
 
 @app.cell
 def _(np, sm):
-    a_8 = np.loadtxt("data/10_7_1.txt")
+    a_8 = np.loadtxt("data/logit_proportion_data.csv", delimiter=",")
     x_2 = a_8[:, 0]
     pi = a_8[:, 2] / a_8[:, 1]
     X_3 = sm.add_constant(x_2)
@@ -304,7 +304,7 @@ def _(np, sm):
     p0 = float((1 / (1 + np.exp(-md_3.predict([1, 9]))))[0])
     b_2 = md_3.params
     print(f"所求比例 p0={p0:.4f}")
-    np.savetxt("data/10_7_2.txt", b_2)
+    np.savetxt("data/logit_linear_fit_coefficients.csv", b_2, delimiter=",")
 
 
 @app.cell(hide_code=True)
@@ -318,7 +318,7 @@ def _(mo):
 
 @app.cell
 def _(np, sm):
-    a_9 = np.loadtxt("data/10_7_1.txt")
+    a_9 = np.loadtxt("data/logit_proportion_data.csv", delimiter=",")
     x_3 = a_9[:, 0]
     y_2 = np.vstack([a_9[:, 2], a_9[:, 1] - a_9[:, 2]]).T
     d_8 = {"x": x_3, "y": y_2}
@@ -331,13 +331,13 @@ def _(mo):
     mo.md(r"""
     ## 8.8  二元逻辑回归（logit 极大似然）
 
-    读取 `data/10_8.txt`，把两部分样本分别堆叠成自变量矩阵 x（列 $x_1,x_2,x_3$）与响应向量 y；用 `sm.formula.logit('y~x1+x2+x3', d)` 做极大似然拟合并打印摘要；再删去 $x_2$ 拟合 `y~x1+x3` 打印摘要，通过两次结果对比判断变量显著性（源程序 ex10_8_1.py）。
+    读取 `data/logistic_regression_data.csv`，把两部分样本分别堆叠成自变量矩阵 x（列 $x_1,x_2,x_3$）与响应向量 y；用 `sm.formula.logit('y~x1+x2+x3', d)` 做极大似然拟合并打印摘要；再删去 $x_2$ 拟合 `y~x1+x3` 打印摘要，通过两次结果对比判断变量显著性（源程序 ex10_8_1.py）。
     """)
 
 
 @app.cell
 def _(np, sm):
-    a_10 = np.loadtxt("data/10_8.txt")
+    a_10 = np.loadtxt("data/logistic_regression_data.csv", delimiter=",")
     x_4 = np.vstack([a_10[:, 1:4], a_10[:, 6:-1]])
     y_3 = np.hstack([a_10[:, 4], a_10[:, 9]])
     d_9 = {"x1": x_4[:, 0], "x2": x_4[:, 1], "x3": x_4[:, 2], "y": y_3}
@@ -358,7 +358,7 @@ def _(mo):
 
 @app.cell
 def _(np, sm):
-    a_11 = np.loadtxt("data/10_8.txt")
+    a_11 = np.loadtxt("data/logistic_regression_data.csv", delimiter=",")
     x_5 = np.vstack([a_11[:, 1:4], a_11[:, 6:-1]])
     y_4 = np.hstack([a_11[:, 4], a_11[:, 9]])
     d_10 = {"x1": x_5[:, 0], "x2": x_5[:, 1], "x3": x_5[:, 2], "y": y_4}
@@ -373,13 +373,13 @@ def _(mo):
     mo.md(r"""
     ## 8.9  Probit 回归
 
-    读取 `data/10_7_1.txt`，对比例 $p_i$ 取标准正态分位数 $y_i=\Phi^{-1}(p_i)$ 作响应，用 `sm.add_constant(x)` 与 `sm.OLS` 对 $x$ 线性拟合（Probit 的线性化解法，构建并拟合模型），打印模型全部结果；再用正态 CDF 求 $x=9$ 处的所求比例 $p_0=\Phi(\hat y)$（源程序 ex10_9.py）。
+    读取 `data/logit_proportion_data.csv`，对比例 $p_i$ 取标准正态分位数 $y_i=\Phi^{-1}(p_i)$ 作响应，用 `sm.add_constant(x)` 与 `sm.OLS` 对 $x$ 线性拟合（Probit 的线性化解法，构建并拟合模型），打印模型全部结果；再用正态 CDF 求 $x=9$ 处的所求比例 $p_0=\Phi(\hat y)$（源程序 ex10_9.py）。
     """)
 
 
 @app.cell
 def _(norm, np, sm):
-    a_12 = np.loadtxt("data/10_7_1.txt")
+    a_12 = np.loadtxt("data/logit_proportion_data.csv", delimiter=",")
     x_6 = a_12[:, 0]
     pi_2 = a_12[:, 2] / a_12[:, 1]
     yi_2 = norm.ppf(pi_2)
@@ -395,13 +395,13 @@ def _(mo):
     mo.md(r"""
     ## 8.10  Logistic 系数的优势比
 
-    读取 ex10_7_1.py 保存的系数 `data/10_7_2.txt`，计算 $x=9$ 时的优势 $\text{odds}=e^{b\cdot(1,9)}$，以及 $x=9$ 相对 $x=8$ 的优势比 odds9vs8（两者之比），打印这两个值（源程序 ex10_10.py）。
+    读取 ex10_7_1.py 保存的系数 `data/logit_linear_fit_coefficients.csv`，计算 $x=9$ 时的优势 $\text{odds}=e^{b\cdot(1,9)}$，以及 $x=9$ 相对 $x=8$ 的优势比 odds9vs8（两者之比），打印这两个值（源程序 ex10_10.py）。
     """)
 
 
 @app.cell
 def _(np):
-    b_3 = np.loadtxt("data/10_7_2.txt")
+    b_3 = np.loadtxt("data/logit_linear_fit_coefficients.csv", delimiter=",")
     odds9 = np.exp(b_3 @ [1, 9])
     odds9vs8 = np.exp(b_3 @ [1, 9]) / np.exp(b_3 @ [1, 8])
     print(f"odds9={odds9:.4f},odds9vs8={odds9vs8:.4f}")
@@ -412,13 +412,13 @@ def _(mo):
     mo.md(r"""
     ## 8.11  Logistic 回归（BFGS 优化）
 
-    读取 `data/10_11.txt`（三个自变量与响应 $y$），用 `sm.formula.logit('y~x1+x2+x3', d)` 建模；因默认牛顿法不收敛出错，改用 `method='bfgs'` 拟合并打印摘要；最后对给定两组新样本求预测概率（源程序 ex10_11.py）。
+    读取 `data/logistic_regression_bfgs_data.csv`（三个自变量与响应 $y$），用 `sm.formula.logit('y~x1+x2+x3', d)` 建模；因默认牛顿法不收敛出错，改用 `method='bfgs'` 拟合并打印摘要；最后对给定两组新样本求预测概率（源程序 ex10_11.py）。
     """)
 
 
 @app.cell
 def _(np, sm):
-    a_13 = np.loadtxt("data/10_11.txt")
+    a_13 = np.loadtxt("data/logistic_regression_bfgs_data.csv", delimiter=",")
     d_11 = {"x1": a_13[:, 0], "x2": a_13[:, 1], "x3": a_13[:, 2], "y": a_13[:, -1]}
     md_7 = sm.formula.logit("y~x1+x2+x3", d_11)
     md_7 = md_7.fit(method="bfgs")

@@ -44,7 +44,7 @@ def _(mo):
     mo.md(r"""
     ## 4.1  铁路—公路联合调运的运费矩阵与购运优化
 
-    构造 7 个产地 $S_i$、15 个公路站 $A_i$、17 个铁路站 $B_i$ 共 39 个顶点。先建铁路赋权图 `G1`，用 Floyd–Warshall 求最短距离矩阵 `d1`，再按距离分段折算为单位运价矩阵 `c1`（0 元、20…60 元及每超 100 公里加收 5 元）；建公路赋权图 `G2`，由其邻接矩阵 `c2` 得到每公里 0.1 的公路费用并与 `c1` 逐元素取小合并为综合费用图 `G3`，再次 Floyd 得到运价矩阵，截取 7×15 的产—销运费块 `c5` 写入 `data/6_1.xlsx`。随后用 `cvxpy` 建立购运整数规划：以产量上限 `s`、购价 `p`、铁路运能 `b` 组合出购运总费用 `c`，决策变量为调运量 `x`、累计量 `y/z` 与 0–1 开通变量 `t`，最小化总费用加二次惩罚，约束包含产/销平衡、铁路运量递推与容量；用 CPLEX 求解并打印最优值与最优解，再把费用矩阵、解分别写入 Excel 的 Sheet2、Sheet3（源程序 anli6_1.py）。
+    构造 7 个产地 $S_i$、15 个公路站 $A_i$、17 个铁路站 $B_i$ 共 39 个顶点。先建铁路赋权图 `G1`，用 Floyd–Warshall 求最短距离矩阵 `d1`，再按距离分段折算为单位运价矩阵 `c1`（0 元、20…60 元及每超 100 公里加收 5 元）；建公路赋权图 `G2`，由其邻接矩阵 `c2` 得到每公里 0.1 的公路费用并与 `c1` 逐元素取小合并为综合费用图 `G3`，再次 Floyd 得到运价矩阵，截取 7×15 的产—销运费块 `c5` 写入 `data/transport_purchase_cost_plan.xlsx`。随后用 `cvxpy` 建立购运整数规划：以产量上限 `s`、购价 `p`、铁路运能 `b` 组合出购运总费用 `c`，决策变量为调运量 `x`、累计量 `y/z` 与 0–1 开通变量 `t`，最小化总费用加二次惩罚，约束包含产/销平衡、铁路运量递推与容量；用 CPLEX 求解并打印最优值与最优解，再把费用矩阵、解分别写入 Excel 的 Sheet2、Sheet3（源程序 anli6_1.py）。
     """)
 
 
@@ -141,7 +141,7 @@ def _(cp, np, nx, pd):
     G3 = nx.Graph(c3)
     c4 = nx.floyd_warshall_numpy(G3)
     c5 = c4[:7, 7:22]
-    f = pd.ExcelWriter("data/6_1.xlsx")
+    f = pd.ExcelWriter("data/transport_purchase_cost_plan.xlsx")
     pd.DataFrame(c5).to_excel(f, index=False)
     s = np.array([800, 800, 1000, 2000, 2000, 2000, 3000])
     p = np.array([160, 155, 155, 160, 155, 150, 160])
@@ -262,7 +262,7 @@ def _(mo):
     mo.md(r"""
     ## 4.6  赋权图的邻接矩阵与边标签
 
-    构造含 4 顶点、5 条赋权边的无向图，用 `to_numpy_matrix` 得权重邻接矩阵 `W1`、`get_edge_attributes` 得边权字典 `W2`；以弹簧布局绘制节点并在边上标注权重，打印邻接矩阵、邻接表字典/列表及 `to_dict_of_lists` 结果，最后把邻接矩阵以整数格式保存到 `data/6_6.txt`（源程序 ex6_6.py）。
+    构造含 4 顶点、5 条赋权边的无向图，用 `to_numpy_matrix` 得权重邻接矩阵 `W1`、`get_edge_attributes` 得边权字典 `W2`；以弹簧布局绘制节点并在边上标注权重，打印邻接矩阵、邻接表字典/列表及 `to_dict_of_lists` 结果，最后把邻接矩阵以整数格式保存到 `data/weighted_graph_adjacency.csv`（源程序 ex6_6.py）。
     """)
 
 
@@ -281,7 +281,7 @@ def _(np, nx, plt):
     print("邻接表字典为：\n", G_4.adj)
     print("邻接表列表为：\n", list(G_4.adjacency()))
     print("列表字典为：\n", nx.to_dict_of_lists(G_4))
-    np.savetxt("data/6_6.txt", W1, fmt="%d")
+    np.savetxt("data/weighted_graph_adjacency.csv", W1, fmt="%d", delimiter=",")
     plt.show()
 
 
@@ -351,7 +351,7 @@ def _(mo):
     mo.md(r"""
     ## 4.9  由距离矩阵构造有向图并求最短路
 
-    以增量方式填出 6×6 的邻接距离矩阵 `a` 并构造赋权有向图，用 `shortest_path` 求 0 到 5 的最短路径 `p` 与长度 `d`；采用壳层布局、把顶点标为 v1~v6 并显示边权，用红色加粗弧高亮最短路径，最后 `fig.savefig` 把结果保存为 `data/6_9.png`（源程序 ex6_9.py）。
+    以增量方式填出 6×6 的邻接距离矩阵 `a` 并构造赋权有向图，用 `shortest_path` 求 0 到 5 的最短路径 `p` 与长度 `d`；采用壳层布局、把顶点标为 v1~v6 并显示边权，用红色加粗弧高亮最短路径，最后 `fig.savefig` 把结果保存为 `data/shortest_path_graph.png`（源程序 ex6_9.py）。
     """)
 
 
@@ -378,7 +378,7 @@ def _(itertools, np, nx, plt):
     path_edges = list(itertools.pairwise(p_2))
     nx.draw_networkx_edges(G_7, pos_4, edgelist=path_edges, edge_color="r", width=3)
     fig = plt.figure()
-    fig.savefig("data/6_9.png", dpi=500)
+    fig.savefig("data/shortest_path_graph.png", dpi=500)
     plt.show()
 
 

@@ -215,13 +215,13 @@ def _(mo):
     mo.md(r"""
     ## 6.13  美国人口 Logistic 拟合
 
-    读取 `data/8_13.xlsx`，隔行提取有效人口数据 `xd`、年份 `td`。方法一用 `curve_fit` 在参数边界 `bd` 下拟合 Logistic $x(t)$（初值 $x(1790)=3.9$）得 `p1` 并预测 2010 年值；方法二/三把模型线性化，分别以 $x_k$、$x_{k+1}$ 构造系数矩阵与常数项列（`b1`、`b2`），用 `np.linalg.pinv` 最小二乘估计 $r, x_m$，再预测 2010 年人口并横向比较（源程序 ex8_13.py）。
+    读取 `data/us_population_census.csv`，隔行提取有效人口数据 `xd`、年份 `td`。方法一用 `curve_fit` 在参数边界 `bd` 下拟合 Logistic $x(t)$（初值 $x(1790)=3.9$）得 `p1` 并预测 2010 年值；方法二/三把模型线性化，分别以 $x_k$、$x_{k+1}$ 构造系数矩阵与常数项列（`b1`、`b2`），用 `np.linalg.pinv` 最小二乘估计 $r, x_m$，再预测 2010 年人口并横向比较（源程序 ex8_13.py）。
     """)
 
 
 @app.cell
 def _(curve_fit, np, pd):
-    a = pd.read_excel("data/8_13.xlsx", header=None)
+    a = pd.read_csv("data/us_population_census.csv", header=None)
     b = a.values
     xd = b[1::2, :]
     xd = xd[~np.isnan(xd)]
@@ -307,13 +307,13 @@ def _(mo):
     mo.md(r"""
     ## 6.17  人口 Logistic 离散模型拟合
 
-    读取 `data/8_13.xlsx` 提取有效人口 `xd`，以 $x_{k+1}=a x_k + b x_k^2$ 建立线性模型（`A` 为系数矩阵），用 `np.linalg.pinv` 最小二乘拟合参数 `cs`，据此递推预测 2010 年人口 `xh` 并输出（源程序 ex8_17.py）。
+    读取 `data/us_population_census.csv` 提取有效人口 `xd`，以 $x_{k+1}=a x_k + b x_k^2$ 建立线性模型（`A` 为系数矩阵），用 `np.linalg.pinv` 最小二乘拟合参数 `cs`，据此递推预测 2010 年人口 `xh` 并输出（源程序 ex8_17.py）。
     """)
 
 
 @app.cell
 def _(np, pd):
-    a_2 = pd.read_excel("data/8_13.xlsx", header=None)
+    a_2 = pd.read_csv("data/us_population_census.csv", header=None)
     b_3 = a_2.values
     xd_2 = b_3[1::2, :]
     xd_2 = xd_2[~np.isnan(xd_2)]

@@ -22,12 +22,24 @@ def _(mo):
 
 @app.cell
 def _():
+    from typing import Any, cast
+
+    import factor_analyzer.factor_analyzer as fa_module
     import numpy as np
     import pandas as pd
     import statsmodels.api as sm
     from factor_analyzer import FactorAnalyzer as FA
     from scipy.stats import zscore
     from sklearn.decomposition import PCA
+    from sklearn.utils import check_array
+
+    # factor_analyzer 0.5.1 仍向 sklearn 传递已改名的 force_all_finite，此处做参数兼容转换
+    def check_array_compat(array, **kwargs):
+        if "force_all_finite" in kwargs:
+            kwargs["ensure_all_finite"] = kwargs.pop("force_all_finite")
+        return check_array(array, **kwargs)
+
+    fa_module.check_array = cast(Any, check_array_compat)
 
     return FA, PCA, np, pd, sm, zscore
 
@@ -37,13 +49,13 @@ def _(mo):
     mo.md(r"""
     ## 10.1  PCA 拟合与主成分系数
 
-    读取 `data/12_1.txt`，用 `zscore(ddof=1)` 标准化后 `PCA().fit`，输出特征值 `explained_variance_`、各主成分贡献率与主成分系数（每行一个主成分）。再按各主成分系数之和的符号统一方向（和为负则乘以 $-1$），输出调整后的主成分系数（源程序 ex12_1.py）。
+    读取 `data/pca_region_indicators.csv`，用 `zscore(ddof=1)` 标准化后 `PCA().fit`，输出特征值 `explained_variance_`、各主成分贡献率与主成分系数（每行一个主成分）。再按各主成分系数之和的符号统一方向（和为负则乘以 $-1$），输出调整后的主成分系数（源程序 ex12_1.py）。
     """)
 
 
 @app.cell
 def _(PCA, np, zscore):
-    a = np.loadtxt("data/12_1.txt")
+    a = np.loadtxt("data/pca_region_indicators.csv", delimiter=",")
     b = zscore(a, ddof=1)
     md = PCA().fit(b)
     print("特征值为：", md.explained_variance_)
@@ -60,13 +72,13 @@ def _(mo):
     mo.md(r"""
     ## 10.2  主成分回归
 
-    读取 `data/12_2.txt`，逐列求均值、标准差并标准化 `b`（去掉最后一列因变量），对其做 `PCA`，输出特征值、贡献率、主成分系数与累积贡献率。取前 3 个主成分得 `f`；分别用原始数据 `ols("y~x")` 与主成分 `ols("y~z")` 回归，再把主成分回归系数换算回原始变量（常数项 `xs40`、其他系数 `xs4`），并比较两种回归的残差方差 `mse_resid`（源程序 ex12_2.py）。
+    读取 `data/pca_regression_cement_data.csv`，逐列求均值、标准差并标准化 `b`（去掉最后一列因变量），对其做 `PCA`，输出特征值、贡献率、主成分系数与累积贡献率。取前 3 个主成分得 `f`；分别用原始数据 `ols("y~x")` 与主成分 `ols("y~z")` 回归，再把主成分回归系数换算回原始变量（常数项 `xs40`、其他系数 `xs4`），并比较两种回归的残差方差 `mse_resid`（源程序 ex12_2.py）。
     """)
 
 
 @app.cell
 def _(PCA, np, sm):
-    a_2 = np.loadtxt("data/12_2.txt")
+    a_2 = np.loadtxt("data/pca_regression_cement_data.csv", delimiter=",")
     mu = a_2.mean(axis=0)
     s = a_2.std(axis=0, ddof=1)
     b_2 = (a_2 - mu) / s
@@ -97,13 +109,13 @@ def _(mo):
     mo.md(r"""
     ## 10.3  主成分与核主成分综合评价
 
-    读取 `data/12_3.xlsx` 标准化。上半做普通 `PCA`：取前 4 个主成分，按贡献率加权得综合得分 `g1`，用 `argsort` 给出从大到小的名次。下半为核主成分分析：构造多项式核 $K=(1+c_i\cdot c_j)^3$ 并中心化得 `Kw`，对其做 `PCA`、取前 2 主成分加权得 `g2` 并输出名次（源程序 ex12_3.py）。
+    读取 `data/pca_comprehensive_indicators.csv` 标准化。上半做普通 `PCA`：取前 4 个主成分，按贡献率加权得综合得分 `g1`，用 `argsort` 给出从大到小的名次。下半为核主成分分析：构造多项式核 $K=(1+c_i\cdot c_j)^3$ 并中心化得 `Kw`，对其做 `PCA`、取前 2 主成分加权得 `g2` 并输出名次（源程序 ex12_3.py）。
     """)
 
 
 @app.cell
 def _(PCA, np, pd, zscore):
-    a_3 = pd.read_excel("data/12_3.xlsx", header=None)
+    a_3 = pd.read_csv("data/pca_comprehensive_indicators.csv", header=None)
     b_3 = a_3.values
     c = zscore(b_3, ddof=1)
     md1_2 = PCA().fit(c)
@@ -174,13 +186,13 @@ def _(mo):
     mo.md(r"""
     ## 10.5  因子分析与 varimax 旋转（两种载荷提取）
 
-    读取 `data/12_5_1.txt` 标准化、求相关阵 `r` 及其特征值贡献率（`sorted(rate, reverse=True)` 降序打印）。用 `FA(3, rotation="varimax")` 拟合，以 `fa.loadings_` 取载荷矩阵 `A`，计算信息贡献 `gx`、特殊方差 `s2`、因子得分系数与得分 `df`，按 $pj = df\cdot gx/\sum gx$ 得综合评价值并排名，最后把 `r`、`df`、`pj` 写入 `data/12_5_2.xlsx`（源程序 ex12_5_1.py）。
+    读取 `data/factor_analysis_indicators.csv` 标准化、求相关阵 `r` 及其特征值贡献率（`sorted(rate, reverse=True)` 降序打印）。用 `FA(3, rotation="varimax")` 拟合，以 `fa.loadings_` 取载荷矩阵 `A`，计算信息贡献 `gx`、特殊方差 `s2`、因子得分系数与得分 `df`，按 $pj = df\cdot gx/\sum gx$ 得综合评价值并排名，最后把 `r`、`df`、`pj` 写入 `data/factor_analysis_results.xlsx`（源程序 ex12_5_1.py）。
     """)
 
 
 @app.cell
 def _(FA, np, pd, zscore):
-    c_2 = np.loadtxt("data/12_5_1.txt")
+    c_2 = np.loadtxt("data/factor_analysis_indicators.csv", delimiter=",")
     d = zscore(c_2, ddof=1)
     r_2 = np.corrcoef(d.T)
     val_2, _vec = np.linalg.eig(r_2)
@@ -205,7 +217,7 @@ def _(FA, np, pd, zscore):
     ind = np.zeros(17)
     ind[ind0] = np.arange(1, 18)
     print("排名次序为：", ind)
-    F = pd.ExcelWriter("data/12_5_2.xlsx")
+    F = pd.ExcelWriter("data/factor_analysis_results.xlsx")
     pd.DataFrame(r_2).to_excel(F)
     pd.DataFrame(df).to_excel(F, sheet_name="Sheet2", index=False)
     pd.DataFrame(pj).to_excel(F, sheet_name="Sheet3", index=False)
@@ -221,7 +233,7 @@ def _(mo):
 
 @app.cell
 def _(FA, np, zscore):
-    c_3 = np.loadtxt("data/12_5_1.txt")
+    c_3 = np.loadtxt("data/factor_analysis_indicators.csv", delimiter=",")
     d_2 = zscore(c_3, ddof=1)
     r_3 = np.corrcoef(d_2.T)
     val_3, _vec = np.linalg.eig(r_3)

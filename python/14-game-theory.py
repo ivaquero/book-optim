@@ -35,7 +35,7 @@ def _(mo):
     mo.md(r"""
     ## 14.3  矩阵对策的均衡条件与线性方程组
 
-    6×6 实对策矩阵 A（每行一个策略）。把局中一的均衡条件写成 $A^{\top}x-u=0$：`Az1` 是 $A^{\top}$ 横接 -1 列，`Az2` 再纵接归一化方程 [1,…,1 | 0]，构成完整的系数阵；`B` 为常数项列（末行 1、其余 0），横接后得增广阵 `Az3`。`sp.Matrix(Az3.astype(int)).rref()` 化为精确行最简形（打印 s1[0]），`np.linalg.pinv(Az2) @ B` 求最小范数解（打印 s2）。最后 `np.savetxt("data/16_3.txt", A, fmt="%.0f")` 保存对策矩阵，供 14.4 读取（源程序 ex16_3.py）。
+    6×6 实对策矩阵 A（每行一个策略）。把局中一的均衡条件写成 $A^{\top}x-u=0$：`Az1` 是 $A^{\top}$ 横接 -1 列，`Az2` 再纵接归一化方程 [1,…,1 | 0]，构成完整的系数阵；`B` 为常数项列（末行 1、其余 0），横接后得增广阵 `Az3`。`sp.Matrix(Az3.astype(int)).rref()` 化为精确行最简形（打印 s1[0]），`np.linalg.pinv(Az2) @ B` 求最小范数解（打印 s2）。最后 `np.savetxt("data/matrix_game_payoff.csv", A, fmt="%.0f", delimiter=",")` 保存对策矩阵，供 14.4 读取（源程序 ex16_3.py）。
     """)
 
 
@@ -61,7 +61,7 @@ def _(np, sp):
     s2 = np.linalg.pinv(Az2) @ B
     print("行最简形为：\n", s1[0])
     print("最小范数解为：\n", s2)
-    np.savetxt("data/16_3.txt", A, fmt="%.0f")
+    np.savetxt("data/matrix_game_payoff.csv", A, fmt="%.0f", delimiter=",")
 
 
 @app.cell(hide_code=True)
@@ -69,13 +69,13 @@ def _(mo):
     mo.md(r"""
     ## 14.4  两个线性规划求解矩阵对策（数据来自 14.3）
 
-    读 `data/16_3.txt` 的支付矩阵 A，变量 x、y 均 6 维且 pos=True（非负）。局中一 LP：变量 u，Maximize u，约束 $A^{\top}x\ge u$、$\sum x=1$；局中二 LP：变量 v，Minimize v，约束 $Ay\le v$、$\sum y=1$（约束中的 sum 作用于 cvxpy 表达式，保持原写法）。两个 LP 均以 GLPK_MI 求解，分别打印最优值 u、最优解 x 与最优值 v、最优解 y（源程序 ex16_4.py）。最优时 u=v 即对策值。
+    读 `data/matrix_game_payoff.csv` 的支付矩阵 A，变量 x、y 均 6 维且 pos=True（非负）。局中一 LP：变量 u，Maximize u，约束 $A^{\top}x\ge u$、$\sum x=1$；局中二 LP：变量 v，Minimize v，约束 $Ay\le v$、$\sum y=1$（约束中的 sum 作用于 cvxpy 表达式，保持原写法）。两个 LP 均以 GLPK_MI 求解，分别打印最优值 u、最优解 x 与最优值 v、最优解 y（源程序 ex16_4.py）。最优时 u=v 即对策值。
     """)
 
 
 @app.cell
 def _(cp, np):
-    A_2 = np.loadtxt("data/16_3.txt")
+    A_2 = np.loadtxt("data/matrix_game_payoff.csv", delimiter=",")
     x_2 = cp.Variable(6, pos=True)
     y = cp.Variable(6, pos=True)
     u = cp.Variable()

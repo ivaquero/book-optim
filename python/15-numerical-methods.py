@@ -98,10 +98,10 @@ def _(np, plt, sparse):
             g1[(M - 2) * (j + 1) - 1] = bottomBC[j]
         k1 = np.zeros((len(leftBC), 1))
         k1[0] = 1.0
-        leftBCk = sparse.kron(k1, leftBC).toarray().flatten()
+        leftBCk = sparse.kron(sparse.coo_array(k1), leftBC).toarray().flatten()
         k2 = np.zeros((len(rightBC), 1))
         k2[-1] = 1.0
-        rightBCk = sparse.kron(k2, rightBC).toarray().flatten()
+        rightBCk = sparse.kron(sparse.coo_array(k2), rightBC).toarray().flatten()
         g = g1 + leftBCk + rightBCk
         return [g, lBC, tBC, rBC, bBC]
 
@@ -114,9 +114,9 @@ def _(np, plt, sparse):
         B = sparse.diags(diagonals, [0, -1, 1], shape=(n, n)).toarray()
         C = sparse.diags([-1 * np.ones(M)], [0], shape=(n, n)).toarray()
         e1 = np.eye(n)
-        A1 = sparse.kron(e1, B).toarray()
+        A1 = sparse.kron(sparse.coo_array(e1), B).toarray()
         e2 = sparse.diags([np.ones(M), np.ones(M)], [-1, 1], shape=(n, n)).toarray()
-        A2 = sparse.kron(e2, C).toarray()
+        A2 = sparse.kron(sparse.coo_array(e2), C).toarray()
         return A1 + A2
 
     M_2 = 50

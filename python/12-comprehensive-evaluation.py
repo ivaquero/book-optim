@@ -37,13 +37,13 @@ def _(mo):
     mo.md(r"""
     ## 12.1  指标数据的归一化与标准化预处理
 
-    读取 `data/14_1_1.txt` 的指标矩阵 a，逐列计算 2 范数 b、列最大值 m1、列最小值 m2，据此生成三种规范化矩阵：R1 = a/b 为列向量归一化，R2 = a/m1 为比例变换，R3 = (a-m2)/(m1-m2) 为极差变换。第 4 列为成本型（越小越好）指标，故分别取 1-a/b、m2/a、(m1-a)/(m1-m2) 作逆向处理。结果 R1 以 `%.4f` 写入 `data/14_1_2.txt`，三种矩阵再写入 `data/14_1_3.xlsx` 的三个 Sheet 便于后续制表。（源程序 ex14_1.py）
+    读取 `data/evaluation_indicator_matrix.csv` 的指标矩阵 a，逐列计算 2 范数 b、列最大值 m1、列最小值 m2，据此生成三种规范化矩阵：R1 = a/b 为列向量归一化，R2 = a/m1 为比例变换，R3 = (a-m2)/(m1-m2) 为极差变换。第 4 列为成本型（越小越好）指标，故分别取 1-a/b、m2/a、(m1-a)/(m1-m2) 作逆向处理。结果 R1 以 `%.4f` 写入 `data/evaluation_normalized_matrix.csv`，三种矩阵再写入 `data/evaluation_normalization_sheets.xlsx` 的三个 Sheet 便于后续制表。（源程序 ex14_1.py）
     """)
 
 
 @app.cell
 def _(np, pd):
-    a = np.loadtxt("data/14_1_1.txt")
+    a = np.loadtxt("data/evaluation_indicator_matrix.csv", delimiter=",")
     b = np.linalg.norm(a, axis=0)
     m1 = a.max(axis=0)
     m2 = a.min(axis=0)
@@ -53,8 +53,8 @@ def _(np, pd):
     R1[:, 3] = 1 - a[:, 3] / b[3]
     R2[:, 3] = m2[3] / a[:, 3]
     R3[:, 3] = (m1[3] - a[:, 3]) / (m1[3] - m2[3])
-    np.savetxt("data/14_1_2.txt", R1, fmt="%.4f")
-    f = pd.ExcelWriter("data/14_1_3.xlsx")
+    np.savetxt("data/evaluation_normalized_matrix.csv", R1, fmt="%.4f", delimiter=",")
+    f = pd.ExcelWriter("data/evaluation_normalization_sheets.xlsx")
     pd.DataFrame(R1).to_excel(f, index=None)
     pd.DataFrame(R2).to_excel(f, sheet_name="Sheet2", index=None)
     pd.DataFrame(R3).to_excel(f, sheet_name="Sheet3", index=None)
@@ -66,7 +66,7 @@ def _(mo):
     mo.md(r"""
     综合测评隶属度标定示例（源程序 anli14_1_1.py）。用 `fsolve` 解出 Logistic 型隶属函数的待定参数：
     对增长型部分 `f1` 由 f(1)=0.01、f(3)=0.8 定出 c1（alpha、beta）；对饱和型部分 `f2` 由对数直线在 x=3、x=5 处取值 0.8、1 定出 c2（a、b）。`fx(x)` 将两段按 x∈[1,3]、x∈(3,5] 拼接成分段隶属函数，并绘出曲线（x0=np.linspace(1,5,100)）。
-    随后读 `data/14_1_1.txt`：第 0 列为初试成绩 d1，第 3 列起为复试指标 d2，经 `fx` 打分后按行取均值再极差标准化得复试成绩 e2，初试成绩同样标准化得 e1，综合得分 f=(e1+e2)/2；    `np.argsort(-f)` 从大到小取逆序、再映射为 1..n 的名次，打印得分与名次并把 f 写入 `data/14_1_2_score.txt`，避免覆盖后续综合评价使用的规范化矩阵 `data/14_1_2.txt`。（原代码中 `f2=fx(2)`、`f4=fx(4)` 为演示标定值的死变量，已删。）
+    随后读 `data/evaluation_indicator_matrix.csv`：第 0 列为初试成绩 d1，第 3 列起为复试指标 d2，经 `fx` 打分后按行取均值再极差标准化得复试成绩 e2，初试成绩同样标准化得 e1，综合得分 f=(e1+e2)/2；    `np.argsort(-f)` 从大到小取逆序、再映射为 1..n 的名次，打印得分与名次并把 f 写入 `data/evaluation_composite_scores.csv`，避免覆盖后续综合评价使用的规范化矩阵 `data/evaluation_normalized_matrix.csv`。（原代码中 `f2=fx(2)`、`f4=fx(4)` 为演示标定值的死变量，已删。）
     """)
 
 
@@ -93,7 +93,7 @@ def _(fsolve, np, plt):
     x0 = np.linspace(1, 5, 100)
     _fig, ax = plt.subplots()
     ax.plot(x0, fx(x0))
-    d0 = np.loadtxt("data/14_1_1.txt")
+    d0 = np.loadtxt("data/evaluation_indicator_matrix.csv", delimiter=",")
     d1 = d0[:, 0]
     d2 = d0[:, 3:]
     e20 = fx(d2)
@@ -105,7 +105,7 @@ def _(fsolve, np, plt):
     ind[ind] = np.arange(1, len(ind) + 1)
     print("综合得分：\n", f_2)
     print("综合得分排序：\n", ind)
-    np.savetxt("data/14_1_2_score.txt", f_2)
+    np.savetxt("data/evaluation_composite_scores.csv", f_2, delimiter=",")
     plt.show()
 
 
@@ -113,7 +113,7 @@ def _(fsolve, np, plt):
 def _(mo):
     mo.md(r"""
     人岗匹配 0-1 整数规划（源程序 anli14_1_2.py）。方法与上一格类似，但增长段端点改为 f(1)=0.01、f(4)=0.8，饱和段对数直线过 (4,0.8)、(7,1)，得隶属函数 f(x)。`g(x)` 把评分差值映射为等级分（差 0→4、-1→5、…、≥3→1），对每位应聘者 i 与每个部门 j，用 `f(g(b_j-a_i)).mean()` 得到部门对应聘者的评分矩阵 s。
-    读取 16 名应聘者的指标 `data/til14_1_1.txt`、综合得分 `data/til14_1_2.txt` 与 7 个部门的指标 `data/14_1_3.txt`。用 `cvxpy` 构造 0-1 整数变量 x（n 名应聘者 × m 个部门），目标 `Maximize` 综合得分与匹配评分之和，约束：总录用 8 人、每人至多 1 部门、每部门 1~2 人。以 `GLPK_MI` 求解后打印最优值与最优解，提取非零匹配 `np.nonzero`，按部门序号排序后与评分矩阵 s 一起写入 `data/14_1_4.xlsx`。（原代码中 `f17=f(np.arange(1,8))` 为演示死变量，已删。）
+    读取 16 名应聘者的指标 `data/applicant_profiles.csv`、综合得分 `data/applicant_composite_scores.csv` 与 7 个部门的指标 `data/department_indicator_data.csv`。用 `cvxpy` 构造 0-1 整数变量 x（n 名应聘者 × m 个部门），目标 `Maximize` 综合得分与匹配评分之和，约束：总录用 8 人、每人至多 1 部门、每部门 1~2 人。以 `GLPK_MI` 求解后打印最优值与最优解，提取非零匹配 `np.nonzero`，按部门序号排序后与评分矩阵 s 一起写入 `data/job_matching_scores.xlsx`。（原代码中 `f17=f(np.arange(1,8))` 为演示死变量，已删。）
     """)
 
 
@@ -137,8 +137,8 @@ def _(cp, fsolve, np, pd):
             c2_2[0] * np.log(x) + c2_2[1]
         ) * ((x > 4) & (x <= 7))
 
-    d1_2 = np.loadtxt("data/til14_1_1.txt")
-    d2_2 = np.loadtxt("data/14_1_3.txt")
+    d1_2 = np.loadtxt("data/applicant_profiles.csv")
+    d2_2 = np.loadtxt("data/department_indicator_data.csv", delimiter=",")
     a_2 = d1_2[:, 3:]
     b_2 = d2_2[:, 6:]
 
@@ -161,7 +161,7 @@ def _(cp, fsolve, np, pd):
             t1 = g(b_2[j, :] - a_2[i_2, :])
             t2 = f_3(t1)
             s[i_2, j] = t2.mean()
-    d = np.loadtxt("data/til14_1_2.txt")
+    d = np.loadtxt("data/applicant_composite_scores.csv")
     x_2 = cp.Variable((n, m), integer=True)
     obj = cp.Maximize(
         cp.sum(cp.multiply(d, cp.sum(x_2, axis=1))) + cp.sum(cp.multiply(s, x_2))
@@ -184,7 +184,7 @@ def _(cp, fsolve, np, pd):
     out = np.vstack([j + 1, i_2 + 1, d[i_2], pf])
     ind_2 = np.argsort(j)
     out = out[:, ind_2]
-    fid = pd.ExcelWriter("data/14_1_4.xlsx")
+    fid = pd.ExcelWriter("data/job_matching_scores.xlsx")
     pd.DataFrame(s).to_excel(fid, index=None)
     pd.DataFrame(out).to_excel(fid, sheet_name="Sheet2", index=None)
     fid.close()
@@ -193,7 +193,7 @@ def _(cp, fsolve, np, pd):
 @app.cell(hide_code=True)
 def _(mo):
     mo.md(r"""
-    基于相互满意度的人岗匹配（源程序 anli14_1_3.py）。`fx(x)=log(4-x)/log(3)` 在 x=1,2,3 处取值得到权重向量 w，用于部门满意度的分档加权。    读取 `data/til14_1_1.txt` 的志愿类别列 a（第 1、2 列）与 `data/14_1_3.txt` 的部门客观评分列，`g(x)` 把志愿类别映射到部门编号。构造权重矩阵 wij（第一志愿权重 1、第二志愿权重 w[1]），与部门客观均值相乘得应聘者对部门的满意度 t；读取上一步结果 `data/14_1_4.xlsx` 得部门对应聘者的评分 s，相互满意度 `r=sqrt(s*t)`。再用 `cvxpy` 求与上一格相同约束的 0-1 最大匹配，打印最优值/最优解、提取非零满意度并按部门排序，写入 `data/14_1_5.xlsx`。
+    基于相互满意度的人岗匹配（源程序 anli14_1_3.py）。`fx(x)=log(4-x)/log(3)` 在 x=1,2,3 处取值得到权重向量 w，用于部门满意度的分档加权。    读取 `data/applicant_profiles.csv` 的志愿类别列 a（第 1、2 列）与 `data/department_indicator_data.csv` 的部门客观评分列，`g(x)` 把志愿类别映射到部门编号。构造权重矩阵 wij（第一志愿权重 1、第二志愿权重 w[1]），与部门客观均值相乘得应聘者对部门的满意度 t；读取上一步结果 `data/job_matching_scores.xlsx` 得部门对应聘者的评分 s，相互满意度 `r=sqrt(s*t)`。再用 `cvxpy` 求与上一格相同约束的 0-1 最大匹配，打印最优值/最优解、提取非零满意度并按部门排序，写入 `data/mutual_satisfaction_matching.csv`。
     """)
 
 
@@ -203,8 +203,8 @@ def _(cp, np, pd):
         return np.log(4 - x) / np.log(3)
 
     w = fx_2(np.arange(1, 4))
-    d1_3 = np.loadtxt("data/til14_1_1.txt")
-    d2_3 = np.loadtxt("data/14_1_3.txt")
+    d1_3 = np.loadtxt("data/applicant_profiles.csv")
+    d2_3 = np.loadtxt("data/department_indicator_data.csv", delimiter=",")
     a_3 = d1_3[:, [1, 2]]
 
     def g_2(x):
@@ -221,7 +221,7 @@ def _(cp, np, pd):
         wij[i_3, g_2(a_3[i_3, 1])] = w[1]
     tj = d2_3[:, 1:6]
     t = wij * tj.mean(axis=1)
-    s_2 = pd.read_excel("data/14_1_4.xlsx").values
+    s_2 = pd.read_excel("data/job_matching_scores.xlsx").values
     r = np.sqrt(s_2 * t)
     x_3 = cp.Variable((16, 7), integer=True)
     obj_2 = cp.Maximize(cp.sum(cp.multiply(r, x_3)))
@@ -244,7 +244,7 @@ def _(cp, np, pd):
     out_2 = np.vstack([j_2 + 1, i_3 + 1, fc])
     ind_3 = np.argsort(j_2)
     out_2 = out_2[:, ind_3]
-    pd.DataFrame(out_2).to_excel("data/14_1_5.xlsx", index=None)
+    pd.DataFrame(out_2).to_csv("data/mutual_satisfaction_matching.csv", index=False)
 
 
 @app.cell(hide_code=True)
@@ -252,13 +252,13 @@ def _(mo):
     mo.md(r"""
     ## 12.2  TOPSIS、灰色关联、熵权与秩和比综合评价
 
-    读取 `data/14_1_2.txt` 的规范化矩阵 a，用四种方法分别给对象打分：①TOPSIS——以列最大/最小为正、负理想解 bp/bm，算欧氏距离 d1、d2，贴近度 f1=d2/(d1+d2)；②灰色关联——参考序列与各行之差 c，取最大差 m1、最小差 m2，分辨系数 r=0.5，关联系数 xs 后按行求均值 f2；③熵权法——特征比重 P=a/a.sum(axis=0)，信息熵 e 求出差异系数 g=1-e，权重 `w=g/g.sum()`（g 为 ndarray，`.sum()` 与原 `sum(g)` 完全等价），评价值 f3=P@w；④秩和比——`rankdata(a,axis=0)` 逐列编秩后取行均值除以对象数 n 得 RSR。分别打印四类评价值（灰色关联、熵权、秩和比保留 4 位）。（源程序 ex14_2.py）
+    读取 `data/evaluation_normalized_matrix.csv` 的规范化矩阵 a，用四种方法分别给对象打分：①TOPSIS——以列最大/最小为正、负理想解 bp/bm，算欧氏距离 d1、d2，贴近度 f1=d2/(d1+d2)；②灰色关联——参考序列与各行之差 c，取最大差 m1、最小差 m2，分辨系数 r=0.5，关联系数 xs 后按行求均值 f2；③熵权法——特征比重 P=a/a.sum(axis=0)，信息熵 e 求出差异系数 g=1-e，权重 `w=g/g.sum()`（g 为 ndarray，`.sum()` 与原 `sum(g)` 完全等价），评价值 f3=P@w；④秩和比——`rankdata(a,axis=0)` 逐列编秩后取行均值除以对象数 n 得 RSR。分别打印四类评价值（灰色关联、熵权、秩和比保留 4 位）。（源程序 ex14_2.py）
     """)
 
 
 @app.cell
 def _(np, rankdata):
-    a_4 = np.loadtxt("data/14_1_2.txt")
+    a_4 = np.loadtxt("data/evaluation_normalized_matrix.csv", delimiter=",")
     bp = a_4.max(axis=0)
     bm = a_4.min(axis=0)
     d1_4 = np.linalg.norm(a_4 - bp, axis=1)
@@ -307,13 +307,13 @@ def _(mo):
     mo.md(r"""
     ## 12.4  隶属度函数加权综合评值
 
-    读取 `data/14_4.txt`（5 行指标），为第 i 行定义隶属度函数 f1..f5（分别为线性型、负线性型、梯形/降半型等）。原代码用 `eval("f{i+1}(a[i])")` 动态调用，存在安全隐患（S307），现改为安全等价写法：把函数放入列表 `funcs=[f1,f2,f3,f4,f5]`，用 `R=np.array([funcs[i](a[i]) for i in range(len(a))])` 逐行调用对应函数——已用 kaggle 环境断言新旧结果数组完全一致（byte-identical）。再以权重 w 求综合评价值 B=w@R，保留 4 位打印。（源程序 ex14_4.py）
+    读取 `data/fuzzy_evaluation_data.csv`（5 行指标），为第 i 行定义隶属度函数 f1..f5（分别为线性型、负线性型、梯形/降半型等）。原代码用 `eval("f{i+1}(a[i])")` 动态调用，存在安全隐患（S307），现改为安全等价写法：把函数放入列表 `funcs=[f1,f2,f3,f4,f5]`，用 `R=np.array([funcs[i](a[i]) for i in range(len(a))])` 逐行调用对应函数——已用 kaggle 环境断言新旧结果数组完全一致（byte-identical）。再以权重 w 求综合评价值 B=w@R，保留 4 位打印。（源程序 ex14_4.py）
     """)
 
 
 @app.cell
 def _(np):
-    a_6 = np.loadtxt("data/14_4.txt")
+    a_6 = np.loadtxt("data/fuzzy_evaluation_data.csv", delimiter=",")
 
     def f1_4(x):
         return x / 8800
@@ -342,13 +342,13 @@ def _(mo):
     mo.md(r"""
     ## 12.5  DEA 数据包络分析
 
-    读取 `data/14_5.txt`，前三列为投入 a、后两列为产出 b。对每个决策单元 j，用 `cvxpy` 求权重变量 u（投入权，pos=True）、v（产出权，pos=True）：约束所有单元“产出加权 ≥ 投入加权”且第 j 个单元投入加权=1，目标最大化第 j 个单元的产出加权。以 `GLPK_MI` 求解后打印各单元最优值与最优权重（各保留 4 位）。（源程序 ex14_5.py）
+    读取 `data/dea_input_output_data.csv`，前三列为投入 a、后两列为产出 b。对每个决策单元 j，用 `cvxpy` 求权重变量 u（投入权，pos=True）、v（产出权，pos=True）：约束所有单元“产出加权 ≥ 投入加权”且第 j 个单元投入加权=1，目标最大化第 j 个单元的产出加权。以 `GLPK_MI` 求解后打印各单元最优值与最优权重（各保留 4 位）。（源程序 ex14_5.py）
     """)
 
 
 @app.cell
 def _(cp, np):
-    d_2 = np.loadtxt("data/14_5.txt")
+    d_2 = np.loadtxt("data/dea_input_output_data.csv", delimiter=",")
     a_7 = d_2[:, :3]
     b_4 = d_2[:, 3:]
     u = cp.Variable(3, pos=True)

@@ -72,13 +72,13 @@ def _(mo):
     mo.md(r"""
     ## 13.5  相邻状态转移频数统计（2 状态）
 
-    读取 `data/15_5.txt` 并去换行得到状态序列字符串 s。`mfind(s,c)` 返回子串 c 在 s 中所有（重叠）出现位置。遍历状态对 (i,j)，统计 “i 之后紧跟 j” 的出现次数填入转移频数矩阵 a，打印矩阵及各行之和。（`a.sum(axis=1)` 即行和）（源程序 ex15_5.py）
+    读取 `data/binary_state_sequence.csv` 并去换行得到状态序列字符串 s。`mfind(s,c)` 返回子串 c 在 s 中所有（重叠）出现位置。遍历状态对 (i,j)，统计 “i 之后紧跟 j” 的出现次数填入转移频数矩阵 a，打印矩阵及各行之和。（`a.sum(axis=1)` 即行和）（源程序 ex15_5.py）
     """)
 
 
 @app.cell
 def _(np):
-    with open("data/15_5.txt") as f_2:
+    with open("data/binary_state_sequence.csv") as f_2:
         s_2 = f_2.read().replace("\n", "")
     a = np.zeros((2, 2))
 
@@ -103,8 +103,8 @@ def _(mo):
 
 @app.cell
 def _(np):
-    with open("data/15_6.txt") as f_3:
-        s_3 = f_3.read().replace(" ", "").replace("\n", "")
+    with open("data/four_state_sequence.csv") as f_3:
+        s_3 = f_3.read().replace(",", "").replace("\n", "")
     a_2 = np.zeros((4, 4))
 
     def mfind_2(s, c):
@@ -209,13 +209,13 @@ def _(mo):
     mo.md(r"""
     ## 13.11  MLP 分类器判别样本类别
 
-    读取 `data/15_11.txt`，前 10 行为训练样本 x0、其余为待判样本 x。对训练样本逐列取最大值 m1/最小值 m2 做极差标准化，其中 x2 列为逆向指标单独处理；标号 y0 取 5 个 0、5 个 1。用 `MLPClassifier(solver="lbfgs", activation="logistic", hidden_layer_sizes=30)` 拟合（计算保持原样），对待判样本作同样标准化后预测类别、各类别概率与训练集准确率。（源程序 ex15_11.py）
+    读取 `data/mlp_classification_samples.csv`，前 10 行为训练样本 x0、其余为待判样本 x。对训练样本逐列取最大值 m1/最小值 m2 做极差标准化，其中 x2 列为逆向指标单独处理；标号 y0 取 5 个 0、5 个 1。用 `MLPClassifier(solver="lbfgs", activation="logistic", hidden_layer_sizes=30)` 拟合（计算保持原样），对待判样本作同样标准化后预测类别、各类别概率与训练集准确率。（源程序 ex15_11.py）
     """)
 
 
 @app.cell
 def _(MLPClassifier, np):
-    a_5 = np.loadtxt("data/15_11.txt")
+    a_5 = np.loadtxt("data/mlp_classification_samples.csv", delimiter=",")
     x0_3 = a_5[:10, :]
     x_5 = a_5[10:, :]
     m1 = x0_3.max(axis=0)
@@ -239,13 +239,13 @@ def _(mo):
     mo.md(r"""
     ## 13.12  MLP 回归器预测与拟合曲线
 
-    读取 `data/15_12.txt`，前三列为特征 x0、第四列为目标 y0。将 x0 极差标准化并映射到 [-1,1]（`2*(x0-m2)/(m1-m2)-1`）；用 `MLPRegressor(solver="lbfgs", activation="identity", hidden_layer_sizes=10)` 拟合（计算保持原样）。对新输入 x 作同样标准化后预测并打印；再对已知数据回测得相对误差，最后绘制 1990–2009 年原始数据与预测数据的对比曲线。（源程序 ex15_12.py）
+    读取 `data/mlp_regression_samples.csv`，前三列为特征 x0、第四列为目标 y0。将 x0 极差标准化并映射到 [-1,1]（`2*(x0-m2)/(m1-m2)-1`）；用 `MLPRegressor(solver="lbfgs", activation="identity", hidden_layer_sizes=10)` 拟合（计算保持原样）。对新输入 x 作同样标准化后预测并打印；再对已知数据回测得相对误差，最后绘制 1990–2009 年原始数据与预测数据的对比曲线。（源程序 ex15_12.py）
     """)
 
 
 @app.cell
 def _(MLPRegressor, np, plt):
-    a_6 = np.loadtxt("data/15_12.txt")
+    a_6 = np.loadtxt("data/mlp_regression_samples.csv", delimiter=",")
     x0_4 = a_6[:, :3]
     y0_3 = a_6[:, 3]
     m1_2 = x0_4.max(axis=0)

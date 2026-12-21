@@ -83,13 +83,13 @@ def _(mo):
     mo.md(r"""
     ## 9.2  标准化后的系统聚类
 
-    读取 `data/11_2.txt`，对每一列做 0-1 标准化 `(a - a.min(axis=0)) / (a.max(axis=0) - a.min(axis=0))` 以消除量纲差异，再调用 `sch.linkage` 聚类，并以 $\omega_1..\omega_n$ 为标签绘制谱系图（源程序 ex11_2.py）。
+    读取 `data/clustering_indicator_samples.csv`，对每一列做 0-1 标准化 `(a - a.min(axis=0)) / (a.max(axis=0) - a.min(axis=0))` 以消除量纲差异，再调用 `sch.linkage` 聚类，并以 $\omega_1..\omega_n$ 为标签绘制谱系图（源程序 ex11_2.py）。
     """)
 
 
 @app.cell
 def _(np, plt, sch):
-    a_3 = np.loadtxt("data/11_2.txt")
+    a_3 = np.loadtxt("data/clustering_indicator_samples.csv", delimiter=",")
     n_2 = a_3.shape[0]
     b = (a_3 - a_3.min(axis=0)) / (a_3.max(axis=0) - a_3.min(axis=0))
     z = sch.linkage(b)
@@ -161,13 +161,13 @@ def _(mo):
     mo.md(r"""
     ## 9.6  肘部法则（SSE 随类数 K 变化）
 
-    读取并标准化 `data/11_2.txt`，对类数 $K=1..\ n$ 依次做 `KMeans(K).fit(b)`，记录每个模型的惯性（组内平方和 `inertia_`）到 SSE，再绘制 SSE-K 折线，用“肘部”位置判断合适的聚类数（源程序 ex11_6.py）。
+    读取并标准化 `data/clustering_indicator_samples.csv`，对类数 $K=1..\ n$ 依次做 `KMeans(K).fit(b)`，记录每个模型的惯性（组内平方和 `inertia_`）到 SSE，再绘制 SSE-K 折线，用“肘部”位置判断合适的聚类数（源程序 ex11_6.py）。
     """)
 
 
 @app.cell
 def _(KMeans, np, plt):
-    a_7 = np.loadtxt("data/11_2.txt")
+    a_7 = np.loadtxt("data/clustering_indicator_samples.csv", delimiter=",")
     b_2 = (a_7 - a_7.min(axis=0)) / (a_7.max(axis=0) - a_7.min(axis=0))
     SSE = []
     K = range(1, len(a_7) + 1)
@@ -184,13 +184,13 @@ def _(mo):
     mo.md(r"""
     ## 9.7  轮廓系数选择类数
 
-    标准化 `data/11_2.txt` 后，对 $K=2..n-1$ 依次做 KMeans 并取标签，计算每个 K 的轮廓系数 `silhouette_score(b, labels)`，绘制轮廓系数-K 折线，取轮廓系数最大者为最佳聚类数（源程序 ex11_7.py）。
+    标准化 `data/clustering_indicator_samples.csv` 后，对 $K=2..n-1$ 依次做 KMeans 并取标签，计算每个 K 的轮廓系数 `silhouette_score(b, labels)`，绘制轮廓系数-K 折线，取轮廓系数最大者为最佳聚类数（源程序 ex11_7.py）。
     """)
 
 
 @app.cell
 def _(KMeans, np, plt, silhouette_score):
-    a_8 = np.loadtxt("data/11_2.txt")
+    a_8 = np.loadtxt("data/clustering_indicator_samples.csv", delimiter=",")
     b_3 = (a_8 - a_8.min(axis=0)) / (a_8.max(axis=0) - a_8.min(axis=0))
     S = []
     K_2 = range(2, len(a_8))
@@ -208,13 +208,13 @@ def _(mo):
     mo.md(r"""
     ## 9.8  按相关系数做变量聚类
 
-    读取 `data/11_8.xlsx` 的（相关系数）矩阵并转置，用 `np.triu(b, k=1)` 取对角线上方元素 $r$，以距离 $d=1-|r|$ 做最长距离法系统聚类 `sch.linkage(d,'complete')`，并以 `range(1,15)` 作为变量标签绘制谱系图，实现变量聚类（源程序 ex11_8.py）。
+    读取 `data/variable_correlation_matrix.csv` 的（相关系数）矩阵并转置，用 `np.triu(b, k=1)` 取对角线上方元素 $r$，以距离 $d=1-|r|$ 做最长距离法系统聚类 `sch.linkage(d,'complete')`，并以 `range(1,15)` 作为变量标签绘制谱系图，实现变量聚类（源程序 ex11_8.py）。
     """)
 
 
 @app.cell
 def _(np, pd, plt, sch):
-    a_9 = pd.read_excel("data/11_8.xlsx", header=None)
+    a_9 = pd.read_csv("data/variable_correlation_matrix.csv", header=None)
     b_4 = a_9.values.T
     b_4 = np.triu(b_4, k=1)
     r = b_4[np.nonzero(b_4)]
@@ -229,13 +229,13 @@ def _(mo):
     mo.md(r"""
     ## 9.10  马氏距离判别分析
 
-    读取 `data/11_10.xlsx`：前段为已知样本观测 $x_0$ 及其真实类别 $y_0$，末两行为待判样本 $x$（均转为 float）。以前 10 个已知样本为第 1 类、其余为第 2 类，分别求均值 mu1/mu2 与协方差阵 s1/s2；对待判样本与已知样本各计算到两类的马氏距离 $d=\sqrt{(x-\mu)^T s^{-1}(x-\mu)}$，按 `argmin+1` 取最近类判类。打印待判样本分类与已知样本回判结果，并计算已知样本的误判率 rate（真实类别与回判类别之差的比例）（源程序 ex11_10.py）。
+    读取 `data/discriminant_mahalanobis_samples.csv`：前段为已知样本观测 $x_0$ 及其真实类别 $y_0$，末两行为待判样本 $x$（均转为 float）。以前 10 个已知样本为第 1 类、其余为第 2 类，分别求均值 mu1/mu2 与协方差阵 s1/s2；对待判样本与已知样本各计算到两类的马氏距离 $d=\sqrt{(x-\mu)^T s^{-1}(x-\mu)}$，按 `argmin+1` 取最近类判类。打印待判样本分类与已知样本回判结果，并计算已知样本的误判率 rate（真实类别与回判类别之差的比例）（源程序 ex11_10.py）。
     """)
 
 
 @app.cell
 def _(inv, np, pd):
-    a_10 = pd.read_excel("data/11_10.xlsx", header=None)
+    a_10 = pd.read_csv("data/discriminant_mahalanobis_samples.csv", header=None)
     b_5 = a_10.values
     x0 = b_5[:-2, :-1].astype(float)
     y0 = b_5[:-2, -1].astype(float)
@@ -268,13 +268,13 @@ def _(mo):
     mo.md(r"""
     ## 9.11  两总体线性判别（Fisher/LDA）
 
-    读取 `data/11_11.txt`：前 5 行为 A 类、次 5 行为 B 类已知样本，其余为待判样本 x。计算合并协方差阵 $V$（`np.cov(ddof=1)`）及其逆阵 $V^{-1}$，直接构造判别函数 $w(x)=k^Tx+b$，其中系数向量 $k=V^{-1}(\mu_1-\mu_2)$、常数项 $b=-\tfrac12(\mu_1+\mu_2)^TV^{-1}(\mu_1-\mu_2)$；由判别值 val 的正负判类。再用 `sklearn` 的 `LDA` 库函数拟合并取出 coef_、intercept_，验证其与手算 k、b 成同一比例 c（即两法等价），打印两法判别结果、k/b、k2/b2、c 及已知样本误判率（源程序 ex11_11.py）。
+    读取 `data/fisher_discriminant_samples.csv`：前 5 行为 A 类、次 5 行为 B 类已知样本，其余为待判样本 x。计算合并协方差阵 $V$（`np.cov(ddof=1)`）及其逆阵 $V^{-1}$，直接构造判别函数 $w(x)=k^Tx+b$，其中系数向量 $k=V^{-1}(\mu_1-\mu_2)$、常数项 $b=-\tfrac12(\mu_1+\mu_2)^TV^{-1}(\mu_1-\mu_2)$；由判别值 val 的正负判类。再用 `sklearn` 的 `LDA` 库函数拟合并取出 coef_、intercept_，验证其与手算 k、b 成同一比例 c（即两法等价），打印两法判别结果、k/b、k2/b2、c 及已知样本误判率（源程序 ex11_11.py）。
     """)
 
 
 @app.cell
 def _(LDA, inv, np):
-    a_11 = np.loadtxt("data/11_11.txt")
+    a_11 = np.loadtxt("data/fisher_discriminant_samples.csv", delimiter=",")
     a1 = a_11[:5, :]
     a2 = a_11[5:10, :]
     x_2 = a_11[10:, :]
@@ -307,13 +307,13 @@ def _(mo):
     mo.md(r"""
     ## 9.12  判别分析的交叉验证
 
-    读取 `data/11_10.xlsx` 已知样本的特征 $x_0$ 与类别 $y_0$，用 `sklearn` 的 `LinearDiscriminantAnalysis` 配合 `cross_val_score(md, x0, y0, cv=2)` 做 2 折交叉验证，输出各折的准确率以评估判别模型的泛化能力（源程序 ex11_12.py）。
+    读取 `data/discriminant_mahalanobis_samples.csv` 已知样本的特征 $x_0$ 与类别 $y_0$，用 `sklearn` 的 `LinearDiscriminantAnalysis` 配合 `cross_val_score(md, x0, y0, cv=2)` 做 2 折交叉验证，输出各折的准确率以评估判别模型的泛化能力（源程序 ex11_12.py）。
     """)
 
 
 @app.cell
 def _(LDA, cross_val_score, pd):
-    a_12 = pd.read_excel("data/11_10.xlsx", header=None)
+    a_12 = pd.read_csv("data/discriminant_mahalanobis_samples.csv", header=None)
     b_7 = a_12.values
     x0_2 = b_7[:-2, :-1].astype(float)
     y0_3 = b_7[:-2, -1].astype(float)
