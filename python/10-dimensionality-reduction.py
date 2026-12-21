@@ -34,12 +34,16 @@ def _():
     from sklearn.utils import check_array
 
     # factor_analyzer 0.5.1 仍向 sklearn 传递已改名的 force_all_finite，此处做参数兼容转换
-    def check_array_compat(array, **kwargs):
-        if "force_all_finite" in kwargs:
-            kwargs["ensure_all_finite"] = kwargs.pop("force_all_finite")
-        return check_array(array, **kwargs)
-
-    fa_module.check_array = cast(Any, check_array_compat)
+    fa_module.check_array = cast(
+        Any,
+        lambda array, **kwargs: check_array(
+            array,
+            **{
+                ("ensure_all_finite" if k == "force_all_finite" else k): v
+                for k, v in kwargs.items()
+            },
+        ),
+    )
 
     return FA, PCA, np, pd, sm, zscore
 

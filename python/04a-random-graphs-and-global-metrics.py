@@ -141,7 +141,9 @@ def _(mo):
 
 @app.cell
 def _(nx):
-    kite = nx.krackhardt_kite_graph()  # 10 节点、18 边的示例图
+    kite = nx.relabel_nodes(
+        nx.krackhardt_kite_graph(), dict(enumerate("ABCDEFGHIJ"))
+    )  # 10 节点、18 边的示例图，顶点按 A–J 标记
     kite.number_of_nodes(), kite.number_of_edges()
     dict(kite.degree())  # 各顶点度数
     nx.to_numpy_array(kite)  # 邻接矩阵

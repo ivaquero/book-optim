@@ -16,26 +16,7 @@ from matplotlib.figure import Figure
 from matplotlib.ticker import LogLocator, NullLocator
 from scipy.stats import poisson
 
-try:
-    from ._registry import chart
-    from ._style import set_style
-except ImportError:  # standalone use without the chart framework
-
-    def chart(_name):
-        return lambda fn: fn
-
-    def set_style():
-        pass
-
-
 # ---------------------------------------------------------------- helpers --
-
-KITE_LABELS = "ABCDEFGHIJ"
-
-
-def _kite(labels=KITE_LABELS):
-    """Krackhardt kite graph, relabelled ``A..J`` (the standard SNA worked example)."""
-    return nx.relabel_nodes(nx.krackhardt_kite_graph(), dict(enumerate(labels)))
 
 
 def _eight_node():
@@ -67,11 +48,6 @@ def _diameter_pair(g):
         key=lambda item: item[0],
     )
     return pair
-
-
-def _degree_sequence(g):
-    """Degree of every node as an integer array."""
-    return np.array(list(dict(g.degree()).values()), dtype=int)
 
 
 def _pmf_ccdf(degs):
@@ -118,24 +94,17 @@ def _draw(
     ax.set_axis_off()
 
 
-def _project(B, top):
-    """One-mode projection of a bipartite graph onto ``top`` (shared-neighbour count)."""
-    return nx.bipartite.weighted_projected_graph(B, top)
-
-
 # ------------------------------------------------------------- ch.11: 模型 --
 
 
-@chart("network/er_degree")
 def make_network_er_degree(
     *, n=2000, mean_degree=4, seed=42, title="ER Degree: Binomial → Poisson"
 ) -> Figure:
     """Empirical degree histogram of G(n, p) against the Poisson limit."""
-    set_style()
 
     p = mean_degree / (n - 1)
     g = nx.gnp_random_graph(n, p, seed=seed)
-    degs = _degree_sequence(g)
+    degs = np.array(list(dict(g.degree()).values()), dtype=int)
     ks = np.arange(max(int(degs.max()), mean_degree * 3) + 1)
 
     fig, ax = plt.subplots(figsize=(7, 4))
@@ -150,7 +119,6 @@ def make_network_er_degree(
     return fig
 
 
-@chart("network/ba_model")
 def make_network_ba_model(
     *,
     n=1000,
@@ -169,11 +137,10 @@ def make_network_ba_model(
     ``ccdf_cut`` of the mass. A CCDF slope s implies an exponent gamma = 1 - s, and
     preferential attachment predicts gamma = 3.
     """
-    set_style()
 
     g = nx.barabasi_albert_graph(n, m, seed=seed)
     show = nx.barabasi_albert_graph(n_draw, m, seed=seed + 1)
-    ks, pmf, ccdf = _pmf_ccdf(_degree_sequence(g))
+    ks, pmf, ccdf = _pmf_ccdf(np.array(list(dict(g.degree()).values()), dtype=int))
     tail = ks >= kmin
     fit = tail & (ccdf >= ccdf_cut)
     slope, intercept = np.polyfit(np.log(ks[fit]), np.log(ccdf[fit]), 1)
@@ -208,15 +175,23 @@ def make_network_ba_model(
     return fig
 
 
-@chart("network/ccdf")
 def make_network_ccdf(
     *, n=2000, m=2, mean_degree=4, seed=42, title="PMF vs CCDF on Log-Log Axes"
 ) -> Figure:
     """The CCDF smooths the tail: power law (BA) versus exponential (ER)."""
-    set_style()
 
-    ba = _degree_sequence(nx.barabasi_albert_graph(n, m, seed=seed))
-    er = _degree_sequence(nx.gnp_random_graph(n, mean_degree / (n - 1), seed=seed + 1))
+    ba = np.array(
+        list(dict(nx.barabasi_albert_graph(n, m, seed=seed).degree()).values()),
+        dtype=int,
+    )
+    er = np.array(
+        list(
+            dict(
+                nx.gnp_random_graph(n, mean_degree / (n - 1), seed=seed + 1).degree()
+            ).values()
+        ),
+        dtype=int,
+    )
 
     fig, ax = plt.subplots(figsize=(7, 4))
     for degs, name, color in (
@@ -244,14 +219,12 @@ def make_network_ccdf(
 # -------------------------------------------------------- ch.12: 节点分析 --
 
 
-@chart("network/centrality_panels")
 def make_network_centrality_panels(
     *, title="Three Centralities on the Kite Graph"
 ) -> Figure:
     """Same graph, three rankings: degree, closeness and betweenness centrality."""
-    set_style()
 
-    g = _kite()
+    g = nx.relabel_nodes(nx.krackhardt_kite_graph(), dict(enumerate("ABCDEFGHIJ")))
     metrics = {
         "degree": nx.degree_centrality(g),
         "closeness": nx.closeness_centrality(g),
@@ -274,12 +247,10 @@ def make_network_centrality_panels(
     return fig
 
 
-@chart("network/pagerank")
 def make_network_pagerank(
     *, alpha=0.85, title="PageRank on a Directed Graph"
 ) -> Figure:
     """Directed citation-style example graph: node size and bar plot of PageRank."""
-    set_style()
 
     g = nx.DiGraph()
     g.add_edges_from(
@@ -316,10 +287,8 @@ def make_network_pagerank(
     return fig
 
 
-@chart("network/eccentricity")
 def make_network_eccentricity(*, title="Eccentricity, Radius and Diameter") -> Figure:
     """Node shade = eccentricity; the diameter pair and the centre are marked."""
-    set_style()
 
     g = _eight_node()
     ecc = nx.eccentricity(g)
@@ -363,10 +332,8 @@ def make_network_eccentricity(*, title="Eccentricity, Radius and Diameter") -> F
     return fig
 
 
-@chart("network/bridge")
 def make_network_bridge(*, title="Bridge Nodes and Weak Ties") -> Figure:
     """Two dense clusters joined by one edge: the bridge carries all traffic."""
-    set_style()
 
     g = nx.Graph()
     g.add_edges_from(itertools.combinations("ABCDEF", 2))
@@ -393,12 +360,10 @@ def make_network_bridge(*, title="Bridge Nodes and Weak Ties") -> Figure:
     return fig
 
 
-@chart("network/ego_network")
 def make_network_ego_network(
     *, ego=4, title="Ego Network of an Affiliation Projection"
 ) -> Figure:
     """Membership data projected onto people, then the ego net around one member."""
-    set_style()
 
     events = {
         "E1": [1, 2, 3, 4],
@@ -441,12 +406,10 @@ def make_network_ego_network(
     return fig
 
 
-@chart("network/bipartite")
 def make_network_bipartite(
     *, title="Bipartite Graph and One-Mode Projection"
 ) -> Figure:
     """Events-by-people membership graph and the projected people graph."""
-    set_style()
 
     b = nx.Graph()
     b.add_nodes_from([1, 2, 3, 4, 5, 6], bipartite=0)
@@ -467,7 +430,7 @@ def make_network_bipartite(
         ]
     )
     people = [v for v in b if isinstance(v, int)]
-    p = _project(b, people)
+    p = nx.bipartite.weighted_projected_graph(b, people)
     pos0 = nx.bipartite_layout(b, people)
     pos1 = nx.circular_layout(p)
     weights = nx.get_edge_attributes(p, "weight")
@@ -502,12 +465,10 @@ def make_network_bipartite(
 # ---------------------------------------------------------- ch.13: 群分析 --
 
 
-@chart("network/clique")
 def make_network_clique(*, title="Maximal Cliques and Clique Number") -> Figure:
     """Kite graph with its maximal cliques shaded; ω is the largest order."""
-    set_style()
 
-    g = _kite()
+    g = nx.relabel_nodes(nx.krackhardt_kite_graph(), dict(enumerate("ABCDEFGHIJ")))
     cliques = [c for c in nx.find_cliques(g) if len(c) >= 3]
     omega = max(len(c) for c in cliques)
     palette = ["C0", "C1", "C2", "C3", "C4", "C5"]
@@ -522,10 +483,8 @@ def make_network_clique(*, title="Maximal Cliques and Clique Number") -> Figure:
     return fig
 
 
-@chart("network/kcore")
 def make_network_kcore(*, title="k-Core Decomposition and Coreness") -> Figure:
     """Karate club graph coloured by coreness; one legend entry per existing shell."""
-    set_style()
 
     g = nx.karate_club_graph()
     cn = nx.core_number(g)
@@ -552,12 +511,10 @@ def make_network_kcore(*, title="k-Core Decomposition and Coreness") -> Figure:
     return fig
 
 
-@chart("network/transitivity")
 def make_network_transitivity(
     *, title="Transitivity: Closed versus Open Triples"
 ) -> Figure:
     """Friends of friends: the share of connected triples that close into triangles."""
-    set_style()
 
     open_g = nx.Graph([("A", "B"), ("A", "C"), ("B", "D")])
     closed_g = nx.complete_graph(3)
@@ -585,12 +542,10 @@ def make_network_transitivity(
     return fig
 
 
-@chart("network/triad_census")
 def make_network_triad_census(
     *, title="The 16 Directed Triad Types (M-A-N Code)"
 ) -> Figure:
     """Every triad isomorphism class: M mutual, A asymmetric, N null dyads."""
-    set_style()
 
     types = {
         "003": [],
@@ -624,12 +579,10 @@ def make_network_triad_census(
     return fig
 
 
-@chart("network/blockmodel")
 def make_network_blockmodel(
     *, title="Blockmodel: Image Matrix and Quotient Graph"
 ) -> Figure:
     """Path graph folded into pairs: permuted adjacency matrix plus quotient graph."""
-    set_style()
 
     g = nx.path_graph(10)
     partition = [[0, 1], [2, 3], [4, 5], [6, 7], [8, 9]]
@@ -648,7 +601,6 @@ def make_network_blockmodel(
     return fig
 
 
-@chart("network/modularity")
 def make_network_modularity(
     *,
     blocks=4,
@@ -659,7 +611,6 @@ def make_network_modularity(
     title="Modularity of a Planted Partition",
 ) -> Figure:
     """SBM communities versus random labels: Q rewards the dense within-block cut."""
-    set_style()
 
     size = n // blocks
     probs = [[p_in if i == j else p_out for j in range(blocks)] for i in range(blocks)]
@@ -685,10 +636,8 @@ def make_network_modularity(
     return fig
 
 
-@chart("network/core_periphery")
 def make_network_core_periphery(*, title="Core / Periphery Structure") -> Figure:
     """Adjacency matrix sorted by coreness: dense block = core, sparse fringe = rest."""
-    set_style()
 
     g = nx.karate_club_graph()
     cn = nx.core_number(g)
@@ -714,12 +663,10 @@ def make_network_core_periphery(*, title="Core / Periphery Structure") -> Figure
 # -------------------------------------------------------- ch.14: 全网分析 --
 
 
-@chart("network/components")
 def make_network_components(
     *, n=120, p=0.035, seed=42, title="Components, Isolates and the Giant Component"
 ) -> Figure:
     """Sparse G(n, p): component sizes, with the giant component in colour."""
-    set_style()
 
     g = nx.gnp_random_graph(n, p, seed=seed)
     comps = sorted(nx.connected_components(g), key=len, reverse=True)
@@ -743,12 +690,10 @@ def make_network_components(
     return fig
 
 
-@chart("network/density")
 def make_network_density(
     *, n=14, ps=(0.1, 0.35, 1.0), seed=42, title="Graph Density D = 2m / n(n-1)"
 ) -> Figure:
     """Three graphs of equal order with increasing density."""
-    set_style()
 
     fig, axes = plt.subplots(1, 3, figsize=(11, 3.8))
     for ax, p in zip(axes, ps, strict=True):
@@ -760,10 +705,8 @@ def make_network_density(
     return fig
 
 
-@chart("network/reciprocity")
 def make_network_reciprocity(*, title="Reciprocity of a Directed Graph") -> Figure:
     """Mutual arcs in red, one-way arcs in grey; R = mutual arcs / all arcs."""
-    set_style()
 
     g = nx.DiGraph()
     g.add_edges_from(
@@ -802,12 +745,10 @@ def make_network_reciprocity(*, title="Reciprocity of a Directed Graph") -> Figu
     return fig
 
 
-@chart("network/homophily")
 def make_network_homophily(
     *, n=60, p_same=0.14, p_diff=0.01, seed=42, title="Homophily and Assortativity"
 ) -> Figure:
     """Two equally sized groups: like-with-like edges raise the attribute correlation."""
-    set_style()
 
     g = nx.Graph()
     half = n // 2

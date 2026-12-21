@@ -9,29 +9,7 @@ import networkx as nx
 import numpy as np
 from matplotlib.figure import Figure
 
-try:
-    from ._registry import chart
-    from ._style import set_style
-except ImportError:  # standalone use without the chart framework
-
-    def chart(_name):
-        return lambda fn: fn
-
-    def set_style():
-        pass
-
-
 # ---------------------------------------------------------------- helpers --
-
-
-def make_ring_lattice(n, k):
-    """Build a ring lattice with ``n`` nodes and degree ``k`` (``k`` even)."""
-    return nx.circulant_graph(n, range(1, k // 2 + 1))
-
-
-def make_watts_strogatz(n, k, p, rng):
-    """Watts-Strogatz graph: ring lattice, then rewire edges with probability ``p``."""
-    return nx.watts_strogatz_graph(n, k, p, seed=rng)
 
 
 def characteristic_path_length(g):
@@ -55,11 +33,6 @@ def node_clustering(g, u):
     return nx.triangles(g, u) / math.comb(k, 2)
 
 
-def clustering_coefficient(g):
-    """Average node clustering coefficient over the whole graph."""
-    return float(np.nanmean([node_clustering(g, u) for u in g]))
-
-
 def reachable_nodes(g, start, directed=False):
     """Set of nodes reachable from ``start`` (following successors if directed)."""
     if directed:
@@ -69,13 +42,10 @@ def reachable_nodes(g, start, directed=False):
 
 def prob_connected(n, p, iters, rng):
     """Fraction of ``iters`` fresh G(n, p) draws that are connected."""
-    hits = sum(nx.is_connected(make_random_graph(n, p, rng)) for _ in range(iters))
+    hits = sum(
+        nx.is_connected(nx.gnp_random_graph(n, p, seed=rng)) for _ in range(iters)
+    )
     return hits / iters
-
-
-def make_random_graph(n, p, rng):
-    """Erdős–Rényi G(n, p): ``n`` nodes, every edge present with prob ``p``."""
-    return nx.gnp_random_graph(n, p, seed=rng)
 
 
 def sample_path_lengths(g, rng, trials=1000):
@@ -92,29 +62,18 @@ def sample_path_lengths(g, rng, trials=1000):
     ]
 
 
-def estimate_path_length(g, rng, trials=1000):
-    """Mean of :func:`sample_path_lengths` -- a cheap characteristic path length."""
-    lengths = sample_path_lengths(g, rng, trials)
-    return float(np.mean(lengths)) if lengths else np.nan
-
-
-def make_m_graph(n, m, rng):
-    """Erdős–Rényi G(n, m): ``n`` nodes and exactly ``m`` random edges."""
-    return nx.gnm_random_graph(n, m, seed=rng)
-
-
-def make_complete_digraph(n):
-    """Directed graph with an arc between every distinct ordered pair."""
-    return nx.complete_graph(n, create_using=nx.DiGraph)
-
-
 def _run_experiment(ps, n, k, iters, rng):
     res = []
     for p in ps:
         trials = []
         for _ in range(iters):
-            ws = make_watts_strogatz(n, k, p, rng)
-            trials.append((characteristic_path_length(ws), clustering_coefficient(ws)))
+            ws = nx.watts_strogatz_graph(n, k, p, seed=rng)
+            trials.append(
+                (
+                    characteristic_path_length(ws),
+                    float(np.nanmean([node_clustering(ws, u) for u in ws])),
+                )
+            )
         res.append(np.mean(trials, axis=0))
     return np.array(res)
 
@@ -131,15 +90,13 @@ def make_regular_graph(n, k):
 # ---------------------------------------------------------------- charts --
 
 
-@chart("graphs/bfs_reach")
 def make_graph_bfs_reach(
     *, n=30, p=0.05, seed=7, start=0, node_size=900, title="BFS Reachable Component"
 ) -> Figure:
     """Circular layout of ``G(n, p)`` with the reachable component of ``start`` red."""
-    set_style()
 
     rng = np.random.default_rng(seed)
-    g = make_random_graph(n, p, rng)
+    g = nx.gnp_random_graph(n, p, seed=rng)
     seen = reachable_nodes(g, start)
     colors = ["tab:red" if v in seen else "0.75" for v in g]
 
@@ -153,15 +110,13 @@ def make_graph_bfs_reach(
     return fig
 
 
-@chart("graphs/cluster_size")
 def make_graph_cluster_size(
     *, n=60, p=0.04, seed=42, title="Component Size via DFS Reachability"
 ) -> Figure:
     """Histogram of reachable-component sizes; counts sum to ``n``."""
-    set_style()
 
     rng = np.random.default_rng(seed)
-    g = make_random_graph(n, p, rng)
+    g = nx.gnp_random_graph(n, p, seed=rng)
     sizes = [len(reachable_nodes(g, start)) for start in g]
     bins = np.arange(1, n + 2) - 0.5
 
@@ -176,7 +131,6 @@ def make_graph_cluster_size(
     return fig
 
 
-@chart("graphs/clustering_bars")
 def make_graph_clustering_bars(
     *,
     n=15,
@@ -187,12 +141,11 @@ def make_graph_clustering_bars(
     title="Per-Node Clustering Coefficient",
 ) -> Figure:
     """Bar of ``C(u)`` per node, with graph-mean ``C`` overlaid as an hline."""
-    set_style()
 
     rng = np.random.default_rng(seed)
-    g = make_watts_strogatz(n, k, p, rng)
+    g = nx.watts_strogatz_graph(n, k, p, seed=rng)
     vals = [node_clustering(g, u) for u in g]
-    mean = clustering_coefficient(g)
+    mean = float(np.nanmean([node_clustering(g, u) for u in g]))
 
     fig, ax = plt.subplots(figsize=(7, 4))
     ax.bar(range(n), vals, color=node_color, alpha=0.75, label="per-node")
@@ -204,13 +157,11 @@ def make_graph_clustering_bars(
     return fig
 
 
-@chart("graphs/complete_digraph")
 def make_graph_random_d(
     *, n=5, node_color="C2", node_size=1000, title="Complete Directed Graph"
 ) -> Figure:
     """Circular layout of the complete digraph on ``n`` nodes."""
-    set_style()
-    g = make_complete_digraph(n)
+    g = nx.complete_graph(n, create_using=nx.DiGraph)
 
     fig, ax = plt.subplots(figsize=(6, 6))
     nx.draw_circular(
@@ -220,7 +171,6 @@ def make_graph_random_d(
     return fig
 
 
-@chart("graphs/connectivity")
 def make_graph_connectivity(
     *,
     n=15,
@@ -230,7 +180,6 @@ def make_graph_connectivity(
     title="P(connected) for G(n, p)",
 ) -> Figure:
     """Sharp connectivity transition around ``p = ln n / n``."""
-    set_style()
 
     rng = np.random.default_rng(seed)
     probs = [prob_connected(n, p, iters, rng) for p in ps]
@@ -255,7 +204,6 @@ def make_graph_connectivity(
     return fig
 
 
-@chart("graphs/dijkstra")
 def make_graph_dijkstra(
     *,
     n=15,
@@ -266,9 +214,8 @@ def make_graph_dijkstra(
     title="Shortest-Path Levels (Dijkstra)",
 ) -> Figure:
     """Ring lattice ``G(n, k)`` with nodes coloured by shortest-hop distance."""
-    set_style()
 
-    g = make_ring_lattice(n, k)
+    g = nx.circulant_graph(n, range(1, k // 2 + 1))
     dist = dict(nx.single_source_shortest_path_length(g, source))
     colors = np.array([dist.get(v, -1) for v in g], dtype=float)
 
@@ -285,14 +232,12 @@ def make_graph_dijkstra(
     return fig
 
 
-@chart("graphs/path_matrix")
 def make_graph_path_matrix(
     *, n=12, k=4, cmap="magma", title="All-Pairs Shortest-Path Distances"
 ) -> Figure:
     """Heatmap of the unweighted distance matrix for the ring lattice ``G(n, k)``."""
-    set_style()
 
-    g = make_ring_lattice(n, k)
+    g = nx.circulant_graph(n, range(1, k // 2 + 1))
     matrix = nx.floyd_warshall_numpy(g)
     mean = characteristic_path_length(g)
 
@@ -309,7 +254,6 @@ def make_graph_path_matrix(
     return fig
 
 
-@chart("graphs/random_graph")
 def make_graph_random(
     *,
     n=10,
@@ -320,10 +264,9 @@ def make_graph_random(
     title="Erdős–Rényi G(n, p)",
 ) -> Figure:
     """Circular layout of an Erdős–Rényi G(n, p) random graph."""
-    set_style()
 
     rng = np.random.default_rng(seed)
-    g = make_random_graph(n, p, rng)
+    g = nx.gnp_random_graph(n, p, seed=rng)
 
     fig, ax = plt.subplots(figsize=(6, 6))
     nx.draw_circular(
@@ -333,15 +276,13 @@ def make_graph_random(
     return fig
 
 
-@chart("graphs/random_nm")
 def make_graph_er(
     *, n=10, m=15, seed=42, node_color="C4", node_size=1000, title="Erdős–Rényi G(n, m)"
 ) -> Figure:
     """Circular layout of an Erdős–Rényi G(n, m) random graph."""
-    set_style()
 
     rng = np.random.default_rng(seed)
-    g = make_m_graph(n, m, rng)
+    g = nx.gnm_random_graph(n, m, seed=rng)
 
     fig, ax = plt.subplots(figsize=(6, 6))
     nx.draw_circular(
@@ -351,12 +292,10 @@ def make_graph_er(
     return fig
 
 
-@chart("graphs/regular")
 def make_path_regular(
     *, n=10, k=3, node_color="C4", node_size=1000, title="Regular Graph"
 ) -> Figure:
     """Circular layout of a ``k``-regular graph on ``n`` nodes."""
-    set_style()
     g = make_regular_graph(n, k)
 
     fig, ax = plt.subplots(figsize=(6, 6))
@@ -367,13 +306,11 @@ def make_path_regular(
     return fig
 
 
-@chart("graphs/ring_lattice")
 def make_graph_ring_lattice(
     *, n=12, k=4, node_size=900, node_color="C0", title="Ring Lattice G(n, k)"
 ) -> Figure:
     """Every node joined to its ``k/2`` neighbours on both sides of a ring."""
-    set_style()
-    g = make_ring_lattice(n, k)
+    g = nx.circulant_graph(n, range(1, k // 2 + 1))
 
     fig, ax = plt.subplots(figsize=(6, 6))
     pos = nx.circular_layout(g)
@@ -385,7 +322,6 @@ def make_graph_ring_lattice(
     return fig
 
 
-@chart("graphs/ws_experiment")
 def make_graph_ws_exp(
     *,
     n=100,
@@ -396,7 +332,6 @@ def make_graph_ws_exp(
     title="Normalized clustering coefficient and path length",
 ) -> Figure:
     """Both metrics divided by their ring-lattice value: the small-world window."""
-    set_style()
 
     rng = np.random.default_rng(seed)
     ps = list(ps)
@@ -419,7 +354,6 @@ def make_graph_ws_exp(
     return fig
 
 
-@chart("graphs/ws_lattice")
 def make_graph_ws(
     *,
     n=10,
@@ -431,7 +365,6 @@ def make_graph_ws(
     title="Watts-Strogatz Rewiring",
 ) -> Figure:
     """One ring lattice (``p=0``) to one random graph (``p=1``) per panel."""
-    set_style()
 
     rng = np.random.default_rng(seed)
     ps = list(ps)
@@ -442,7 +375,7 @@ def make_graph_ws(
     axes = np.atleast_1d(axes).flatten()
 
     for p, ax in zip(ps, axes, strict=True):
-        g = make_watts_strogatz(n, k, p, rng)
+        g = nx.watts_strogatz_graph(n, k, p, seed=rng)
         nx.draw(
             g,
             ax=ax,
@@ -460,7 +393,6 @@ def make_graph_ws(
     return fig
 
 
-@chart("graphs/ws_sampled")
 def make_graph_ws_sampled(
     *,
     n=80,
@@ -472,22 +404,17 @@ def make_graph_ws_sampled(
     title="Sampled Characteristic Path Length L(p)",
 ) -> Figure:
     """Monte-Carlo mean of pair-sampled shortest-path distances across ``p``."""
-    set_style()
 
     rng = np.random.default_rng(seed)
-    ls = [
-        float(
-            np.mean(
-                [
-                    estimate_path_length(
-                        make_watts_strogatz(n, k, pw, rng), rng, trials
-                    )
-                    for _ in range(iters)
-                ]
+    ls = []
+    for pw in ps:
+        means = []
+        for _ in range(iters):
+            lengths = sample_path_lengths(
+                nx.watts_strogatz_graph(n, k, pw, seed=rng), rng, trials
             )
-        )
-        for pw in ps
-    ]
+            means.append(float(np.mean(lengths)) if lengths else np.nan)
+        ls.append(float(np.mean(means)))
 
     fig, ax = plt.subplots(figsize=(7, 4))
     ax.plot(ps, ls, "o-", label=f"sampled (trials={trials}, iters={iters})")
