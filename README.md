@@ -44,7 +44,7 @@ plt.rc("font", size=15, family=[f for f in cjk_fonts if f in installed_fonts])
   ```bash
   uv run python scripts/patch_marimo_book.py
   ```
-- `scikit-learn` 使用 `1.10.x`；`factor_analyzer 0.5.1` 仍向 `check_array` 传递已改名的 `force_all_finite`，第 10 章在依赖导入单元内把 `factor_analyzer.factor_analyzer.check_array` 替换为参数兼容包装，无需再手动修改 site-packages。
+- `scikit-learn` 使用 `1.10.x`；第 10 章的因子分析使用 `statsmodels.multivariate.factor.Factor`（主轴因子法 + `varimax` 旋转）。
 - CI 使用 Ubuntu 并预装 `fonts-noto-cjk`；中文字体的运行时选取方式见上文“全局绘图配置”。
 - 静态页面中的代码与输出在构建时预先计算；每页提供 `.py` 源文件下载按钮，便于本地交互修改。
 

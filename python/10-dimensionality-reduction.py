@@ -16,36 +16,20 @@ def _(mo):
     mo.md(r"""
     ## 依赖导入
 
-    本例集合演示降维与因子分析：用 `sklearn.decomposition.PCA` 做主成分分析（标准化、贡献率、主成分回归、核主成分综合评价），用 `factor_analyzer.FactorAnalyzer` 做 varimax 旋转的因子分析与因子得分评价。统一导入 `numpy`、`pandas`、`statsmodels`、`zscore`、`PCA` 与 `FA`。
+    本例集合演示降维与因子分析：用 `sklearn.decomposition.PCA` 做主成分分析（标准化、贡献率、主成分回归、核主成分综合评价），用 `statsmodels.multivariate.factor.Factor` 做 varimax 旋转的因子分析与因子得分评价。统一导入 `numpy`、`pandas`、`statsmodels`、`zscore`、`PCA` 与 `Factor`。
     """)
 
 
 @app.cell
 def _():
-    from typing import Any, cast
-
-    import factor_analyzer.factor_analyzer as fa_module
     import numpy as np
     import pandas as pd
     import statsmodels.api as sm
-    from factor_analyzer import FactorAnalyzer as FA
     from scipy.stats import zscore
     from sklearn.decomposition import PCA
-    from sklearn.utils import check_array
+    from statsmodels.multivariate.factor import Factor
 
-    # factor_analyzer 0.5.1 仍向 sklearn 传递已改名的 force_all_finite，此处做参数兼容转换
-    fa_module.check_array = cast(
-        Any,
-        lambda array, **kwargs: check_array(
-            array,
-            **{
-                ("ensure_all_finite" if k == "force_all_finite" else k): v
-                for k, v in kwargs.items()
-            },
-        ),
-    )
-
-    return FA, PCA, np, pd, sm, zscore
+    return Factor, PCA, np, pd, sm, zscore
 
 
 @app.cell(hide_code=True)
@@ -186,12 +170,12 @@ def _(mo):
     mo.md(r"""
     ## 10.5  因子分析与 varimax 旋转（两种载荷提取）
 
-    读取 `data/factor_analysis_indicators.csv` 标准化、求相关阵 `r` 及其特征值贡献率（`sorted(rate, reverse=True)` 降序打印）。用 `FA(3, rotation="varimax")` 拟合，以 `fa.loadings_` 取载荷矩阵 `A`，计算信息贡献 `gx`、特殊方差 `s2`、因子得分系数与得分 `df`，按 $pj = df\cdot gx/\sum gx$ 得综合评价值并排名，最后把 `r`、`df`、`pj` 写入 `data/factor_analysis_results.xlsx`（源程序 ex12_5_1.py）。
+    读取 `data/factor_analysis_indicators.csv` 标准化、求相关阵 `r` 及其特征值贡献率（`sorted(rate, reverse=True)` 降序打印）。用 `Factor(d, n_factor=3, method="pa")` 拟合主轴因子模型并做 `varimax` 旋转，取旋转后载荷矩阵 `A`（按列和符号统一方向），计算信息贡献 `gx`、特殊方差 `s2`、因子得分系数与得分 `df`，按 $pj = df\cdot gx/\sum gx$ 得综合评价值并排名，最后把 `r`、`df`、`pj` 写入 `data/factor_analysis_results.xlsx`（源程序 ex12_5_1.py）。
     """)
 
 
 @app.cell
-def _(FA, np, pd, zscore):
+def _(Factor, np, pd, zscore):
     c_2 = pd.read_csv("data/factor_analysis_indicators.csv", dtype=float).to_numpy()
     d = zscore(c_2, ddof=1)
     r_2 = np.corrcoef(d.T)
@@ -200,9 +184,11 @@ def _(FA, np, pd, zscore):
     rate = val_2 / cs[-1]
     srate = sorted(rate, reverse=True)
     print("特征值为：", val_2, "\n贡献率为：", srate)
-    fa = FA(3, rotation="varimax")
-    fa.fit(d)
-    A_2 = fa.loadings_
+    fa = Factor(d, n_factor=3, method="pa")
+    fa_res = fa.fit()
+    fa_res.rotate("varimax")
+    loadings = np.real(fa_res.loadings)
+    A_2 = loadings * np.sign(loadings.sum(axis=0))
     gx = np.sum(A_2**2, axis=0)
     s2 = 1 - np.sum(A_2**2, axis=1)
     ss = np.linalg.inv(np.diag(s2))
@@ -226,12 +212,12 @@ def _(FA, np, pd, zscore):
 @app.cell(hide_code=True)
 def _(mo):
     mo.md(r"""
-    同一数据的第二种写法：改用 `fa.loadings_.T` 作为载荷矩阵 `A`，其余信息贡献 `gx`、特殊方差 `s2`、因子得分 `df` 与综合评价值 `pj` 的计算相同，输出载荷矩阵、特殊方差并计算得分 `pj`（源程序 ex12_5.py）。
+    同一数据的第二种写法：改用旋转后载荷矩阵的转置作为载荷矩阵 `A`，其余信息贡献 `gx`、特殊方差 `s2`、因子得分 `df` 与综合评价值 `pj` 的计算相同，输出载荷矩阵、特殊方差并计算得分 `pj`（源程序 ex12_5.py）。
     """)
 
 
 @app.cell
-def _(FA, np, pd, zscore):
+def _(Factor, np, pd, zscore):
     c_3 = pd.read_csv("data/factor_analysis_indicators.csv", dtype=float).to_numpy()
     d_2 = zscore(c_3, ddof=1)
     r_3 = np.corrcoef(d_2.T)
@@ -239,9 +225,11 @@ def _(FA, np, pd, zscore):
     cs_2 = np.cumsum(val_3)
     rate_2 = val_3 / cs_2[-1]
     print("特征值为：", val_3, "\n贡献率为：", rate_2)
-    fa_2 = FA(3, rotation="varimax")
-    fa_2.fit(d_2)
-    A_3 = fa_2.loadings_.T  # 因子数 × 变量数
+    fa_2 = Factor(d_2, n_factor=3, method="pa")
+    fa_res_2 = fa_2.fit()
+    fa_res_2.rotate("varimax")
+    loadings_2 = np.real(fa_res_2.loadings)
+    A_3 = (loadings_2 * np.sign(loadings_2.sum(axis=0))).T  # 因子数 × 变量数
     gx_2 = np.sum(A_3**2, axis=1)  # 每个因子的方差贡献
     s2_2 = 1 - np.sum(A_3**2, axis=0)  # 每个变量的特殊方差
     ss_2 = np.linalg.inv(np.diag(s2_2))

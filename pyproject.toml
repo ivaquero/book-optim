@@ -4,7 +4,6 @@ version = "0.1.0"
 requires-python = ">=3.13"
 dependencies = [
   "cvxpy>=1.10.0",
-  "factor-analyzer>=0.5.1",
   "loro<1.19",
   "marimo>=0.25,<0.26",
   "marimo-book>=0.1.13",
