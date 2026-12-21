@@ -58,7 +58,7 @@ def _(np, pd, plt, sm):
         print("残差的方差", re.mse_resid)
         pre = re.get_prediction(d)
         df = pre.summary_frame(alpha=0.05)
-        dfv = df.values
+        dfv = df.to_numpy()
         low, upp = dfv[:, 4:].T
         r = (upp - low) / 2
         num = np.arange(1, len(x0) + 1)
@@ -95,7 +95,7 @@ def _(np, pd, plt, sm):
     print("残差的方差", re_2.mse_resid)
     pre = re_2.get_prediction(d_2)
     df = pre.summary_frame(alpha=0.05)
-    dfv = df.values
+    dfv = df.to_numpy()
     low, upp = dfv[:, 4:].T
     r = (upp - low) / 2
     num = np.arange(1, len(x0) + 1)
@@ -228,7 +228,7 @@ def _(mo):
 @app.cell
 def _(f, np, pd, sm, t):
     a_6 = pd.read_csv("data/multiple_regression_data.csv")
-    b = a_6.values
+    b = a_6.to_numpy()
     Y = np.hstack([b[:, 1], b[:-1, 6]])
     X_2 = np.vstack([b[:, 2:5], b[:-1, 7:]])
     XX = np.hstack([np.ones((25, 1)), X_2])
@@ -434,8 +434,7 @@ def _(mo):
 def _(np, pd, sm):
     a_13 = pd.read_csv("data/logistic_regression_bfgs_data.csv", dtype=float).to_numpy()
     d_11 = {"x1": a_13[:, 0], "x2": a_13[:, 1], "x3": a_13[:, 2], "y": a_13[:, -1]}
-    md_7 = sm.formula.logit("y~x1+x2+x3", d_11)
-    md_7 = md_7.fit(method="bfgs")
+    md_7 = sm.formula.logit("y~x1+x2+x3", d_11).fit(method="bfgs")
     print(md_7.summary())
     print(md_7.predict({"x1": [49.2, 40.6], "x2": [-17.2, 26.4], "x3": [0.3, 1.8]}))
 

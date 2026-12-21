@@ -36,7 +36,7 @@ def _(mo):
     mo.md(r"""
     ## 14.3  矩阵对策的均衡条件与线性方程组
 
-    6×6 实对策矩阵 A（每行一个策略）。把局中一的均衡条件写成 $A^{\top}x-u=0$：`Az1` 是 $A^{\top}$ 横接 -1 列，`Az2` 再纵接归一化方程 [1,…,1 | 0]，构成完整的系数阵；`B` 为常数项列（末行 1、其余 0），横接后得增广阵 `Az3`。`sp.Matrix(Az3.astype(int)).rref()` 化为精确行最简形（打印 s1[0]），`np.linalg.pinv(Az2) @ B` 求最小范数解（打印 s2）。最后 `np.savetxt("data/matrix_game_payoff.csv", A, fmt="%.0f", delimiter=",")` 保存对策矩阵，供 14.4 读取（源程序 ex16_3.py）。
+    6×6 实对策矩阵 A（每行一个策略）。把局中一的均衡条件写成 $A^{\top}x-u=0$：`Az1` 是 $A^{\top}$ 横接 -1 列，`Az2` 再纵接归一化方程 [1,…,1 | 0]，构成完整的系数阵；`B` 为常数项列（末行 1、其余 0），横接后得增广阵 `Az3`。`sp.Matrix(Az3.astype(int)).rref()` 化为精确行最简形（打印 s1[0]），`np.linalg.pinv(Az2) @ B` 求最小范数解（打印 s2）。最后用 `np.savetxt` 把对策矩阵保存到 `data/matrix_game_payoff.csv`（带 `strategy_1`…`strategy_6` 表头），供 14.4 读取（源程序 ex16_3.py）。
     """)
 
 
@@ -77,7 +77,7 @@ def _(mo):
     mo.md(r"""
     ## 14.4  两个线性规划求解矩阵对策（数据来自 14.3）
 
-    读 `data/matrix_game_payoff.csv` 的支付矩阵 A，变量 x、y 均 6 维且 pos=True（非负）。局中一 LP：变量 u，Maximize u，约束 $A^{\top}x\ge u$、$\sum x=1$；局中二 LP：变量 v，Minimize v，约束 $Ay\le v$、$\sum y=1$（约束中的 sum 作用于 cvxpy 表达式，保持原写法）。两个 LP 均以 GLPK_MI 求解，分别打印最优值 u、最优解 x 与最优值 v、最优解 y（源程序 ex16_4.py）。最优时 u=v 即对策值。
+    读 `data/matrix_game_payoff.csv` 的支付矩阵 A，变量 x、y 均 6 维且 pos=True（非负）。局中一 LP：变量 u，Maximize u，约束 $A^{\top}x\ge u$、$\sum x=1$；局中二 LP：变量 v，Minimize v，约束 $Ay\le v$、$\sum y=1$（均用 `cp.sum` 表达）。两个 LP 均以 HIGHS 求解，分别打印最优值 u、最优解 x 与最优值 v、最优解 y（源程序 ex16_4.py）。最优时 u=v 即对策值。
     """)
 
 
@@ -89,15 +89,15 @@ def _(cp, np, pd):
     u = cp.Variable()
     v = cp.Variable()
     ob1 = cp.Maximize(u)
-    con1 = [A_2.T @ x_2 >= u, sum(x_2) == 1]
+    con1 = [A_2.T @ x_2 >= u, cp.sum(x_2) == 1]
     prob1 = cp.Problem(ob1, con1)
-    prob1.solve(solver="GLPK_MI")
+    prob1.solve(solver="HIGHS")
     print("最优值 u:", prob1.value)
     print("最优解 x:\n", x_2.value)
     ob2 = cp.Minimize(v)
-    con2 = [A_2 @ y <= v, sum(y) == 1]
+    con2 = [A_2 @ y <= v, cp.sum(y) == 1]
     prob2 = cp.Problem(ob2, con2)
-    prob2.solve(solver="GLPK_MI")
+    prob2.solve(solver="HIGHS")
     print("最优解 v:", prob2.value)
     print("最优解 y:\n", y.value)
 
@@ -107,7 +107,7 @@ def _(mo):
     mo.md(r"""
     ## 14.5  3×3 具体对策的双 LP 解法
 
-    给定 3×3 支付矩阵（元素为 1/3、1/2、-2/5 等分数），方法与 14.4 完全相同：构造 Maximize u（$A^{\top}x\ge u$、$\sum x=1$）与 Minimize v（$Ay\le v$、$\sum y=1$）一对线性规划，GLPK_MI 求解，打印最优值与 round 4 位的最优解 x、y（源程序 ex16_5.py）。
+    给定 3×3 支付矩阵（元素为 1/3、1/2、-2/5 等分数），方法与 14.4 完全相同：构造 Maximize u（$A^{\top}x\ge u$、$\sum x=1$）与 Minimize v（$Ay\le v$、$\sum y=1$）一对线性规划，HIGHS 求解，打印最优值与 round 4 位的最优解 x、y（源程序 ex16_5.py）。
     """)
 
 
@@ -121,15 +121,15 @@ def _(cp, np):
     u_2 = cp.Variable()
     v_2 = cp.Variable()
     ob1_2 = cp.Maximize(u_2)
-    con1_2 = [A_3.T @ x_3 >= u_2, sum(x_3) == 1]
+    con1_2 = [A_3.T @ x_3 >= u_2, cp.sum(x_3) == 1]
     prob1_2 = cp.Problem(ob1_2, con1_2)
-    prob1_2.solve(solver="GLPK_MI")
+    prob1_2.solve(solver="HIGHS")
     print("最优值 u:", prob1_2.value)
     print("最优解 x:\n", np.round(x_3.value, 4))
     ob2_2 = cp.Minimize(v_2)
-    con2_2 = [A_3 @ y_2 <= v_2, sum(y_2) == 1]
+    con2_2 = [A_3 @ y_2 <= v_2, cp.sum(y_2) == 1]
     prob2_2 = cp.Problem(ob2_2, con2_2)
-    prob2_2.solve(solver="GLPK_MI")
+    prob2_2.solve(solver="HIGHS")
     print("最优解 v:", prob2_2.value)
     print("最优解 y:\n", np.round(y_2.value, 4))
 
@@ -156,7 +156,7 @@ def _(minimize, np):
     con3 = {"type": "eq", "fun": lambda z: z[:3].sum() - 1}
     con4 = {"type": "eq", "fun": lambda z: z[3:].sum() - 1}
     con = [con1_3, con2_3, con3, con4]
-    bd = [(0, 1) for i in range(6)]
+    bd = [(0, 1)] * 6
     s = minimize(obj, np.ones(6), constraints=con, bounds=bd)
     print("解的详细信息如下：\n", s)
     x_4 = s.x[:3]

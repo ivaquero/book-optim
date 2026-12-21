@@ -61,11 +61,10 @@ def _(np, pd):
         header="indicator_1,indicator_2,indicator_3,indicator_4,indicator_5,indicator_6",
         comments="",
     )
-    f = pd.ExcelWriter("data/evaluation_normalization_sheets.xlsx")
-    pd.DataFrame(R1).to_excel(f, index=None)
-    pd.DataFrame(R2).to_excel(f, sheet_name="Sheet2", index=None)
-    pd.DataFrame(R3).to_excel(f, sheet_name="Sheet3", index=None)
-    f.close()
+    with pd.ExcelWriter("data/evaluation_normalization_sheets.xlsx") as f:
+        pd.DataFrame(R1).to_excel(f, index=None)
+        pd.DataFrame(R2).to_excel(f, sheet_name="Sheet2", index=None)
+        pd.DataFrame(R3).to_excel(f, sheet_name="Sheet3", index=None)
 
 
 @app.cell(hide_code=True)
@@ -126,7 +125,7 @@ def _(fsolve, np, pd, plt):
 def _(mo):
     mo.md(r"""
     人岗匹配 0-1 整数规划（源程序 anli14_1_2.py）。方法与上一格类似，但增长段端点改为 f(1)=0.01、f(4)=0.8，饱和段对数直线过 (4,0.8)、(7,1)，得隶属函数 f(x)。`g(x)` 把评分差值映射为等级分（差 0→4、-1→5、…、≥3→1），对每位应聘者 i 与每个部门 j，用 `f(g(b_j-a_i)).mean()` 得到部门对应聘者的评分矩阵 s。
-    读取 16 名应聘者的指标 `data/applicant_profiles.csv`、综合得分 `data/applicant_composite_scores.csv` 与 7 个部门的指标 `data/department_indicator_data.csv`。用 `cvxpy` 构造 0-1 整数变量 x（n 名应聘者 × m 个部门），目标 `Maximize` 综合得分与匹配评分之和，约束：总录用 8 人、每人至多 1 部门、每部门 1~2 人。以 `GLPK_MI` 求解后打印最优值与最优解，提取非零匹配 `np.nonzero`，按部门序号排序后与评分矩阵 s 一起写入 `data/job_matching_scores.xlsx`。（原代码中 `f17=f(np.arange(1,8))` 为演示死变量，已删。）
+    读取 16 名应聘者的指标 `data/applicant_profiles.csv`、综合得分 `data/applicant_composite_scores.csv` 与 7 个部门的指标 `data/department_indicator_data.csv`。用 `cvxpy` 构造 0-1 整数变量 x（n 名应聘者 × m 个部门），目标 `Maximize` 综合得分与匹配评分之和，约束：总录用 8 人、每人至多 1 部门、每部门 1~2 人。以 `HIGHS` 求解后打印最优值与最优解，提取非零匹配 `np.nonzero`，按部门序号排序后与评分矩阵 s 一起写入 `data/job_matching_scores.xlsx`。（原代码中 `f17=f(np.arange(1,8))` 为演示死变量，已删。）
     """)
 
 
@@ -192,7 +191,7 @@ def _(cp, fsolve, np, pd):
         x_2 <= 1,
     ]
     prob = cp.Problem(obj, con)
-    prob.solve(solver="GLPK_MI")
+    prob.solve(solver="HIGHS")
     print("最优值：", prob.value)
     print("最优解：\n", x_2.value)
     i_2, j = np.nonzero(x_2.value)
@@ -201,10 +200,9 @@ def _(cp, fsolve, np, pd):
     out = np.vstack([j + 1, i_2 + 1, d[i_2], pf])
     ind_2 = np.argsort(j)
     out = out[:, ind_2]
-    fid = pd.ExcelWriter("data/job_matching_scores.xlsx")
-    pd.DataFrame(s).to_excel(fid, index=None)
-    pd.DataFrame(out).to_excel(fid, sheet_name="Sheet2", index=None)
-    fid.close()
+    with pd.ExcelWriter("data/job_matching_scores.xlsx") as fid:
+        pd.DataFrame(s).to_excel(fid, index=None)
+        pd.DataFrame(out).to_excel(fid, sheet_name="Sheet2", index=None)
 
 
 @app.cell(hide_code=True)
@@ -238,7 +236,7 @@ def _(cp, np, pd):
         wij[i_3, g_2(a_3[i_3, 1])] = w[1]
     tj = d2_3[:, 1:6]
     t = wij * tj.mean(axis=1)
-    s_2 = pd.read_excel("data/job_matching_scores.xlsx").values
+    s_2 = pd.read_excel("data/job_matching_scores.xlsx").to_numpy()
     r = np.sqrt(s_2 * t)
     x_3 = cp.Variable((16, 7), integer=True)
     obj_2 = cp.Maximize(cp.sum(cp.multiply(r, x_3)))
@@ -251,7 +249,7 @@ def _(cp, np, pd):
         x_3 <= 1,
     ]
     prob_2 = cp.Problem(obj_2, con_2)
-    prob_2.solve(solver="GLPK_MI")
+    prob_2.solve(solver="HIGHS")
     print("最优值：", prob_2.value)
     xx = x_3.value
     print("最优解：\n", xx)
@@ -361,7 +359,7 @@ def _(mo):
     mo.md(r"""
     ## 12.5  DEA 数据包络分析
 
-    读取 `data/dea_input_output_data.csv`，前三列为投入 a、后两列为产出 b。对每个决策单元 j，用 `cvxpy` 求权重变量 u（投入权，pos=True）、v（产出权，pos=True）：约束所有单元“产出加权 ≥ 投入加权”且第 j 个单元投入加权=1，目标最大化第 j 个单元的产出加权。以 `GLPK_MI` 求解后打印各单元最优值与最优权重（各保留 4 位）。（源程序 ex14_5.py）
+    读取 `data/dea_input_output_data.csv`，前三列为投入 a、后两列为产出 b。对每个决策单元 j，用 `cvxpy` 求权重变量 u（投入权，pos=True）、v（产出权，pos=True）：约束所有单元“产出加权 ≥ 投入加权”且第 j 个单元投入加权=1，目标最大化第 j 个单元的产出加权。以 `HIGHS` 求解后打印各单元最优值与最优权重（各保留 4 位）。（源程序 ex14_5.py）
     """)
 
 
@@ -376,7 +374,7 @@ def _(cp, np, pd):
         con_3 = [a_7 @ u >= b_4 @ v, a_7[j_3] @ u == 1]
         obj_3 = cp.Maximize(b_4[j_3] @ v)
         prob_3 = cp.Problem(obj_3, con_3)
-        prob_3.solve(solver="GLPK_MI")
+        prob_3.solve(solver="HIGHS")
         print("第", str(j_3 + 1), "个对象最优值：", round(prob_3.value, 4))
         print("最优解：\n", np.round(u.value, 4), "\n", np.round(v.value, 4))
 

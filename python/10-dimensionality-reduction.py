@@ -82,7 +82,6 @@ def _(PCA, np, pd, sm):
     mu = a_2.mean(axis=0)
     s = a_2.std(axis=0, ddof=1)
     b_2 = (a_2 - mu) / s
-    _r = np.corrcoef(b_2[:, :-1].T)
     md1 = PCA().fit(b_2[:, :-1])
     print("特征值为：", md1.explained_variance_)
     print("各主成分贡献率：", md1.explained_variance_ratio_)
@@ -116,7 +115,7 @@ def _(mo):
 @app.cell
 def _(PCA, np, pd, zscore):
     a_3 = pd.read_csv("data/pca_comprehensive_indicators.csv")
-    b_3 = a_3.values
+    b_3 = a_3.to_numpy()
     c = zscore(b_3, ddof=1)
     md1_2 = PCA().fit(c)
     print("特征值为：", md1_2.explained_variance_)
@@ -135,10 +134,7 @@ def _(PCA, np, pd, zscore):
     print("排序结果：", ind11)
     print("---------------")
     n_2 = b_3.shape[0]
-    K = np.zeros((n_2, n_2))
-    for i in range(n_2):
-        for j in range(n_2):
-            K[i, j] = (1 + c[i] @ c[j]) ** 3
+    K = (1 + c @ c.T) ** 3
     In = np.ones((n_2, n_2)) / n_2
     Kw = K - K @ In - In @ K + In @ K @ In
     md2_2 = PCA().fit(Kw)
@@ -163,7 +159,7 @@ def _(mo):
     mo.md(r"""
     ## 10.4  因子分析主成分解与载荷矩阵
 
-    给定相关系数阵 `r`，用 `np.linalg.eig` 求特征值/特征向量，按广播 $A_0=\text{vec}\cdot\sqrt{\text{val}}$ 得载荷矩阵；由 `input` 读入公共因子个数 `num`，截取载荷阵 `A`，计算各变量的信息贡献（逐列平方和 `Ac`）与共同度（逐行平方和 `Ar`）（源程序 ex12_4.py）。
+    给定相关系数阵 `r`，用 `np.linalg.eig` 求特征值/特征向量，按广播 $A_0=\text{vec}\cdot\sqrt{\text{val}}$ 得载荷矩阵；公共因子个数取示例值 `num=2`（静态构建时不调用 `input()`），截取载荷阵 `A`，计算各变量的信息贡献（逐列平方和 `Ac`）与共同度（逐行平方和 `Ar`）（源程序 ex12_4.py）。
     """)
 
 
@@ -217,11 +213,10 @@ def _(FA, np, pd, zscore):
     ind = np.zeros(17)
     ind[ind0] = np.arange(1, 18)
     print("排名次序为：", ind)
-    F = pd.ExcelWriter("data/factor_analysis_results.xlsx")
-    pd.DataFrame(r_2).to_excel(F)
-    pd.DataFrame(df).to_excel(F, sheet_name="Sheet2", index=False)
-    pd.DataFrame(pj).to_excel(F, sheet_name="Sheet3", index=False)
-    F.close()
+    with pd.ExcelWriter("data/factor_analysis_results.xlsx") as F:
+        pd.DataFrame(r_2).to_excel(F)
+        pd.DataFrame(df).to_excel(F, sheet_name="Sheet2", index=False)
+        pd.DataFrame(pj).to_excel(F, sheet_name="Sheet3", index=False)
 
 
 @app.cell(hide_code=True)
@@ -249,7 +244,8 @@ def _(FA, np, pd, zscore):
     df_2 = d_2 @ ss_2 @ A_3.T @ np.linalg.inv(A_3 @ ss_2 @ A_3.T)
     print("载荷矩阵为：\n", A_3)
     print("特殊方差为：\n", s2_2)
-    _pj = df_2 @ gx_2 / sum(gx_2)
+    pj_2 = df_2 @ gx_2 / sum(gx_2)
+    print("评价值为：\n", pj_2)
 
 
 if __name__ == "__main__":

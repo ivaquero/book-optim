@@ -155,14 +155,18 @@ def _(mo):
 @app.cell
 def _(np, pd):
     a_2 = pd.read_csv("data/two_group_scores.csv")
-    b = a_2.values
-    _mu = np.mean(b, axis=1)
-    _zw = np.median(b, axis=1)
-    _jc = np.ptp(b, axis=1)
-    _fc = np.var(b, axis=1, ddof=1)
-    _bz = np.std(b, axis=1, ddof=1)
-    _xf = np.cov(b)
-    _xs = np.corrcoef(b)
+    b = a_2.to_numpy()
+    desc = {
+        "均值": b.mean(axis=1),
+        "中位数": np.median(b, axis=1),
+        "极差": np.ptp(b, axis=1),
+        "样本方差": b.var(axis=1, ddof=1),
+        "样本标准差": b.std(axis=1, ddof=1),
+    }
+    for name, value in desc.items():
+        print(f"{name}：", value)
+    print("协方差矩阵：\n", np.cov(b))
+    print("相关系数矩阵：\n", np.corrcoef(b))
 
 
 @app.cell(hide_code=True)
@@ -252,7 +256,7 @@ def _(mo):
 @app.cell
 def _(norm, np, pd, plt, probplot):
     df_6 = pd.read_csv("data/two_group_scores.csv")
-    d_2 = df_6.values[0]
+    d_2 = df_6.to_numpy()[0]
     mu, s = (d_2.mean(), d_2.std())
     sd = np.sort(d_2)
     n_2 = len(d_2)
@@ -430,7 +434,7 @@ def _(mo):
 @app.cell
 def _(np, pd, sm):
     a_7 = pd.read_csv("data/one_way_anova_groups.csv")
-    b_4 = a_7.values.T
+    b_4 = a_7.to_numpy().T
     y_2 = b_4[~np.isnan(b_4)]
     x_4 = np.hstack([np.ones(5), np.full(4, 2), np.full(4, 3), np.full(3, 4)])
     data = {"x": x_4, "y": y_2}

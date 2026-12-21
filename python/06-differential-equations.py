@@ -16,7 +16,7 @@ def _(mo):
     mo.md(r"""
     ## 依赖导入
 
-    本例集合演示常微分/差分方程模型的数值求解与参数拟合：用 `scipy.integrate.odeint` 积分方程组（Logistic、Lorenz、三体轨道、追及与拦截问题等），用 `scipy.optimize.curve_fit`/`minimize` 拟合与优化参数，并用 `numpy`、`pandas`、`matplotlib` 处理数据与绘图。
+    本例集合演示常微分/差分方程模型的数值求解与参数拟合：用 `scipy.integrate.solve_ivp` 积分方程组（Logistic、Lorenz、三体轨道、追及与拦截问题等），用 `scipy.optimize.curve_fit`/`minimize` 拟合与优化参数，并用 `numpy`、`pandas`、`matplotlib` 处理数据与绘图。
     """)
 
 
@@ -25,10 +25,10 @@ def _():
     import matplotlib.pyplot as plt
     import numpy as np
     import pandas as pd
-    from scipy.integrate import odeint
+    from scipy.integrate import solve_ivp
     from scipy.optimize import curve_fit, minimize
 
-    return curve_fit, minimize, np, odeint, pd, plt
+    return curve_fit, minimize, np, pd, plt, solve_ivp
 
 
 @app.cell
@@ -72,17 +72,17 @@ def _(mo):
     mo.md(r"""
     ## 6.8  悬链线型方程数值积分
 
-    把二阶方程化为一阶方程组 `yx`（初值 $[0,0]$），用 `odeint` 在 $x\in[0,1)$、步长 $10^{-5}$ 上积分，绘制 $y_0(x)$ 曲线（源程序 ex8_8.py）。
+    把二阶方程化为一阶方程组 `yx`（初值 $[0,0]$），用 `solve_ivp` 在 $x\in[0,1)$、步长 $10^{-5}$ 上积分，绘制 $y_0(x)$ 曲线（源程序 ex8_8.py）。
     """)
 
 
 @app.cell
-def _(np, odeint, plt):
-    def yx(y, x):
+def _(np, plt, solve_ivp):
+    def yx(x, y):
         return [y[1], np.sqrt(1 + y[1] ** 2) / 5 / (1 - x)]
 
     x0 = np.arange(0, 1, 1e-05)
-    y0 = odeint(yx, [0, 0], x0)
+    y0 = solve_ivp(yx, (0, x0[-1]), [0, 0], t_eval=x0).y.T
     _fig, ax_2 = plt.subplots()
     ax_2.plot(x0, y0[:, 0])
     plt.show()
@@ -93,33 +93,33 @@ def _(mo):
     mo.md(r"""
     ## 6.9  Lorenz 吸引子与初值敏感性
 
-    用 `odeint` 积分 Lorenz 方程组 `g`（$\sigma=10,\rho=28,\beta=8/3$）。先 `np.random.seed(2)` 固定随机初值 $s_{01}$ 以保证每次运行可比；左子图用 3D 绘制轨线 $(x,y,z)$。再取扰动初值 $s_{02}=s_{01}+10^{-6}$ 积分，右子图绘制两条轨线 $x_1(t)-x_2(t)$ 之差随 $t$ 的增长，展示混沌系统的初值敏感性（源程序 ex8_9.py）。
+    用 `solve_ivp` 积分 Lorenz 方程组 `g`（$\sigma=10,\rho=28,\beta=8/3$）。先用 `rng = np.random.default_rng(2)` 固定随机初值 $s_{01}$ 以保证每次运行可比；左子图用 3D 绘制轨线 $(x,y,z)$。再取扰动初值 $s_{02}=s_{01}+10^{-6}$ 积分，右子图绘制两条轨线 $x_1(t)-x_2(t)$ 之差随 $t$ 的增长，展示混沌系统的初值敏感性（源程序 ex8_9.py）。
     """)
 
 
 @app.cell
-def _(np, odeint, plt):
-    np.random.seed(2)
+def _(np, plt, solve_ivp):
+    rng = np.random.default_rng(2)
     sigma = 10
     rho = 28
     beta = 8 / 3
 
-    def g(f, t):
+    def g(t, f):
         return [
             sigma * (f[1] - f[0]),
             rho * f[0] - f[1] - f[0] * f[2],
             f[0] * f[1] - beta * f[2],
         ]
 
-    s01 = np.random.rand(3)
+    s01 = rng.random(3)
     t0 = np.linspace(0, 50, 5000)
-    s1 = odeint(g, s01, t0)
+    s1 = solve_ivp(g, (0, 50), s01, t_eval=t0, rtol=1e-8, atol=1e-8).y.T
     fig = plt.figure()
     ax_3 = fig.add_subplot(1, 2, 1, projection="3d")
     ax_3.plot(s1[:, 0], s1[:, 1], s1[:, 2], "r")
     ax_3.set(xlabel="$x$", ylabel="$y$", zlabel="$z$")
     s02 = s01 + 1e-06
-    s2 = odeint(g, s02, t0)
+    s2 = solve_ivp(g, (0, 50), s02, t_eval=t0, rtol=1e-8, atol=1e-8).y.T
     ax2_2 = fig.add_subplot(1, 2, 2)
     ax2_2.plot(t0, s1[:, 0] - s2[:, 0], ".-")
     ax2_2.set(xlabel="$t$")
@@ -137,29 +137,18 @@ def _(mo):
 
 
 @app.cell
-def _(np, odeint, plt):
-    def df(f, t, w):
-        return [
-            w
-            / np.sqrt(
-                (10 + 20 * np.cos(t) - f[0]) ** 2 + (20 + 15 * np.sin(t) - f[1]) ** 2
-            )
-            * (10 + 20 * np.cos(t) - f[0]),
-            w
-            / np.sqrt(
-                (10 + 20 * np.cos(t) - f[0]) ** 2 + (20 + 15 * np.sin(t) - f[1]) ** 2
-            )
-            * (20 + 15 * np.sin(t) - f[1]),
-        ]
+def _(np, plt, solve_ivp):
+    def df(t, f, w):
+        dx = 10 + 20 * np.cos(t) - f[0]
+        dy = 20 + 15 * np.sin(t) - f[1]
+        r = np.hypot(dx, dy)
+        return [w * dx / r, w * dy / r]
 
     def d(xy, t):
-        return np.sqrt(
-            (xy[:, 0] - 10 - 20 * np.cos(t)) ** 2
-            + (xy[:, 1] - 20 - 15 * np.sin(t)) ** 2
-        )
+        return np.hypot(xy[:, 0] - 10 - 20 * np.cos(t), xy[:, 1] - 20 - 15 * np.sin(t))
 
     t1 = np.linspace(0, 3.4068, 100)
-    s1_2 = odeint(df, [0, 0], t1, args=(20,))
+    s1_2 = solve_ivp(df, (0, t1[-1]), [0, 0], t_eval=t1, args=(20,)).y.T
     d1 = d(s1_2, t1)
     _fig, ax_4 = plt.subplots()
     ax_4.plot(t1, d1)
@@ -167,7 +156,7 @@ def _(np, odeint, plt):
     ax_4.set_ylabel("$d$", rotation=0)
     _fig2, ax2_3 = plt.subplots()
     t2 = np.linspace(0, 50, 501)
-    s2_2 = odeint(df, [0, 0], t2, args=(5,))
+    s2_2 = solve_ivp(df, (0, t2[-1]), [0, 0], t_eval=t2, args=(5,)).y.T
     d2 = d(s2_2, t2)
     ax2_3.plot(t2, d2)
     ax2_3.set(xlabel="$t$")
@@ -180,16 +169,16 @@ def _(mo):
     mo.md(r"""
     ## 6.12  限制性三体问题的周期轨道
 
-    以地月质量比 $\mu=1/82.45$ 构造旋转坐标系下的 Hill 方程组 `dz`（4 维状态），用 `odeint` 从初值 $[1.2,0,0,-1.0494]$ 积分 $t\in[0,100]$，在 $(x,z)$ 平面绘制轨道曲线（源程序 ex8_12.py）。
+    以地月质量比 $\mu=1/82.45$ 构造旋转坐标系下的 Hill 方程组 `dz`（4 维状态），用 `solve_ivp` 从初值 $[1.2,0,0,-1.0494]$ 积分 $t\in[0,100]$，在 $(x,z)$ 平面绘制轨道曲线（源程序 ex8_12.py）。
     """)
 
 
 @app.cell
-def _(np, odeint, plt):
+def _(np, plt, solve_ivp):
     mu = 1 / 82.45
     lamda = 1 - mu
 
-    def dz(z, t):
+    def dz(t, z):
         return [
             z[1],
             2 * z[3]
@@ -204,7 +193,7 @@ def _(np, odeint, plt):
         ]
 
     t_3 = np.linspace(0, 100, 1001)
-    s = odeint(dz, [1.2, 0, 0, -1.0494], t_3)
+    s = solve_ivp(dz, (0, 100), [1.2, 0, 0, -1.0494], t_eval=t_3).y.T
     _fig, ax_5 = plt.subplots()
     ax_5.plot(s[:, 0], s[:, 2])
     plt.show()
@@ -222,7 +211,7 @@ def _(mo):
 @app.cell
 def _(curve_fit, np, pd):
     a = pd.read_csv("data/us_population_census.csv")
-    b = a.values
+    b = a.to_numpy()
     xd = b[1::2, :]
     xd = xd[~np.isnan(xd)]
     td = np.linspace(1790, 2000, 22)
@@ -314,7 +303,7 @@ def _(mo):
 @app.cell
 def _(np, pd):
     a_2 = pd.read_csv("data/us_population_census.csv")
-    b_3 = a_2.values
+    b_3 = a_2.to_numpy()
     xd_2 = b_3[1::2, :]
     xd_2 = xd_2[~np.isnan(xd_2)]
     A = np.vstack([xd_2[:-1], xd_2[:-1] ** 2]).T
@@ -329,7 +318,7 @@ def _(mo):
     mo.md(r"""
     ## 6.18  追及问题的欧拉法数值解
 
-    追者速度 $u=5v$（$v=1$）、步长 $dt=4\times10^{-5}$，从原点 $(0,0)$ 出发，每步沿指向目标的视线方向用欧拉法更新 $(x,y)$ 与时间 $t$，同时逐点绘制轨线；当 $x$ 接近 1 时停止，输出 $x, y, t$（源程序 ex8_18.py）。
+    追者速度 $u=5v$（$v=1$）、步长 $dt=4\times10^{-5}$，从原点 $(0,0)$ 出发，每步沿指向目标的视线方向用欧拉法更新 $(x,y)$ 与时间 $t$，把各步位置收集到 `xs`/`ys`，循环结束后一次性绘制轨线；当 $x$ 接近 1 时停止，输出 $x, y, t$（源程序 ex8_18.py）。
     """)
 
 
@@ -341,17 +330,21 @@ def _(np, plt):
     x_4 = 0
     y = 0
     t_4 = 0
-    _fig, ax_6 = plt.subplots()
-    ax_6.plot(x_4, y, ".")
+    xs = [x_4]
+    ys = [y]
     while x_4 <= 0.99999:
         pq = [1 - x_4, v * t_4 - y]
-        x_4 = x_4 + u * pq[0] / np.linalg.norm(pq) * dt_2
-        y = y + u * pq[1] / np.linalg.norm(pq) * dt_2
+        r = np.linalg.norm(pq)
+        x_4 = x_4 + u * pq[0] / r * dt_2
+        y = y + u * pq[1] / r * dt_2
         t_4 = t_4 + dt_2
-        ax_6.plot(x_4, y, ".")
+        xs.append(x_4)
+        ys.append(y)
     print("x=", round(x_4, 4))
     print("y=", round(y, 4))
     print("t=", round(t_4, 4))
+    _fig, ax_6 = plt.subplots()
+    ax_6.plot(xs, ys, ".")
     ax_6.set(xlabel="$x$")
     ax_6.set_ylabel("$y$", rotation=0)
     plt.show()
@@ -375,7 +368,8 @@ def _(np, plt):
     X = []
     Z = []
     N_2 = []
-    for k in np.arange(0, 0.875, 0.001):
+    ks = np.arange(0, 0.875, 0.001)
+    for k in ks:
         x1 = (
             1.22
             * 10**11
@@ -407,7 +401,7 @@ def _(np, plt):
             + k * w4 * (1 - (1 - a_3 - k) ** 8) / (a_3 + k) * x4
         )
         Z.append(z)
-    mz = max(np.array(Z))
+    mz = max(Z)
     ind = np.argmax(Z)
     k4 = 0.001 * ind
     k3 = 0.42 * k4
@@ -416,7 +410,7 @@ def _(np, plt):
     print("k4=", k4)
     print("k3=", k3)
     _fig, ax_7 = plt.subplots()
-    ax_7.plot(np.arange(0, 0.875, 0.001), Z)
+    ax_7.plot(ks, Z)
     ax_7.set_ylabel("$z$", rotation=0)
     ax_7.set(xlabel="$k$")
     plt.show()
@@ -425,7 +419,7 @@ def _(np, plt):
 @app.cell(hide_code=True)
 def _(mo):
     mo.md(r"""
-    下半改用 `minimize` 直接优化：决策向量 $z=[x_1,x_2,x_3,x_4,k]$，`n(z)` 为补充量、`b(z)` 为存活率，目标 `obj(z)` 取负年产量（等价于最大化产量）；四个等式约束 `con` 表达相邻年龄组的递推关系，`bd` 给定 $x_i$ 下界 $10^9$ 与 $k\in(0,1-a)$，随机初值 `np.random.rand(5)` 出发，打印最优解与最优值（源程序 ex8_19_2.py）。
+    下半改用 `minimize` 直接优化：决策向量 $z=[x_1,x_2,x_3,x_4,k]$，`n(z)` 为补充量、`b(z)` 为存活率，目标 `obj(z)` 取负年产量（等价于最大化产量）；四个等式约束 `con` 表达相邻年龄组的递推关系，`bd` 给定 $x_i$ 下界 $10^9$ 与 $k\in(0,1-a)$，`rng.random(5)` 随机初值出发，打印最优解与最优值（源程序 ex8_19_2.py）。
     """)
 
 
@@ -466,9 +460,9 @@ def _(minimize, np):
             ),
         },
     ]
-    bd_2 = [(10**9, np.inf) for i in range(4)]
-    bd_2.append((0, 1 - a_4))
-    res = minimize(obj, 1000 * np.random.rand(5), constraints=con, bounds=bd_2)
+    bd_2 = [(10**9, np.inf)] * 4 + [(0, 1 - a_4)]
+    rng_2 = np.random.default_rng(0)
+    res = minimize(obj, 1000 * rng_2.random(5), constraints=con, bounds=bd_2)
     print(res)
     print("最优解：", np.round(res.x, 4))
     print("目标函数的最优值：", round(res.fun, 4))

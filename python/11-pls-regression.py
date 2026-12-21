@@ -84,12 +84,12 @@ def _(PLSRegression, cross_val_predict, mean_squared_error, np, pd, plt, zscore)
     print("\n------")
     print("y 主成分回归 (行)：\n", yzh)
     print("\n------")
-    beta2 = md_2.coef_
+    # sklearn 1.10 的 coef_ 形状为 (目标数, 特征数)，转置为 (特征数, 目标数)
+    beta2 = md_2.coef_.T
     print("（标准化）y 关于 x 回归系数 (列)：\n", np.round(beta2, 4))
     beta3 = np.zeros((n + 1, m))
     beta3[0, :] = mu[n:] - mu[:n] / s[:n] @ beta2 * s[n:]
-    for i in range(m):
-        beta3[1:, i] = s[n + i] / s[:n] * beta2[:, i]
+    beta3[1:, :] = s[n:] / s[:n, None] * beta2
     print("(原始数据)y 关于 x 回归系数 (列):\n", beta3)
     aa = np.hstack([np.ones((N, 1)), d0[:, :n]])
     yh = aa @ beta3
@@ -144,8 +144,7 @@ def _(PLSRegression, cross_val_predict, mean_squared_error, np, pd, zscore):
     print("标准化数据的回归系数 (列)：\n", b_2)
     b0_2 = np.zeros((n_2 + 1, m_2))
     b0_2[0, :] = mu_2[n_2:] - mu_2[:n_2] / s_2[:n_2] @ b_2 * s_2[n_2:]
-    for i_2 in range(m_2):
-        b0_2[1:, i_2] = s_2[n_2 + i_2] / s_2[:n_2] * b_2[:, i_2]
+    b0_2[1:, :] = s_2[n_2:] / s_2[:n_2, None] * b_2
     print("(原始数据)y 关于 x 回归系数 (列):\n", b0_2)
 
 

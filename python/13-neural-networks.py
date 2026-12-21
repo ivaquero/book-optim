@@ -22,13 +22,15 @@ def _(mo):
 
 @app.cell
 def _():
+    import itertools
+
     import matplotlib.pyplot as plt
     import numpy as np
     import pandas as pd
     from sklearn.linear_model import Perceptron
     from sklearn.neural_network import MLPClassifier, MLPRegressor
 
-    return MLPClassifier, MLPRegressor, Perceptron, np, pd, plt
+    return MLPClassifier, MLPRegressor, Perceptron, itertools, np, pd, plt
 
 
 @app.cell
@@ -73,24 +75,19 @@ def _(mo):
     mo.md(r"""
     ## 13.5  相邻状态转移频数统计（2 状态）
 
-    读取 `data/binary_state_sequence.csv` 并去换行得到状态序列字符串 s。`mfind(s,c)` 返回子串 c 在 s 中所有（重叠）出现位置。遍历状态对 (i,j)，统计 “i 之后紧跟 j” 的出现次数填入转移频数矩阵 a，打印矩阵及各行之和。（`a.sum(axis=1)` 即行和）（源程序 ex15_5.py）
+    读取 `data/binary_state_sequence.csv` 并拼接成状态序列字符串 s。遍历相邻字符对 `itertools.pairwise(s)`，统计 “i 之后紧跟 j” 的出现次数填入转移频数矩阵 a，打印矩阵及各行之和（`a.sum(axis=1)` 即行和）（源程序 ex15_5.py）。
     """)
 
 
 @app.cell
-def _(np, pd):
+def _(itertools, np, pd):
     s_2 = "".join(
         pd.read_csv("data/binary_state_sequence.csv", dtype=str).to_numpy().ravel()
     )
     a = np.zeros((2, 2))
-
-    def mfind(s, c):
-        return [x for x in range(s.find(c), len(s)) if s[x : x + 2] == c]
-
-    for i in range(2):
-        for j in range(2):
-            a[i, j] = len(mfind(s_2, str(i) + str(j)))
-    print("统计数据矩阵 a:\n", a)
+    for x, y in itertools.pairwise(s_2):
+        a[int(x), int(y)] += 1
+    print("统计数据矩阵 a://n", a)
     print("a 的行和：", a.sum(axis=1))
 
 
@@ -99,24 +96,19 @@ def _(mo):
     mo.md(r"""
     ## 13.6  相邻状态转移频数统计（4 状态）
 
-    与上一格方法相同，但先去掉空格与换行，状态编号 1~4，构造 4×4 转移频数矩阵 a，打印矩阵与各行之和。（源程序 ex15_6.py）
+    与上一格方法相同，状态编号 1~4，直接遍历相邻字符对统计频数，构造 4×4 转移频数矩阵 a，打印矩阵与各行之和。（源程序 ex15_6.py）
     """)
 
 
 @app.cell
-def _(np, pd):
+def _(itertools, np, pd):
     s_3 = "".join(
         pd.read_csv("data/four_state_sequence.csv", dtype=str).to_numpy().ravel()
     )
     a_2 = np.zeros((4, 4))
-
-    def mfind_2(s, c):
-        return [x for x in range(s.find(c), len(s)) if s[x : x + 2] == c]
-
-    for i_2 in range(1, 5):
-        for j_2 in range(1, 5):
-            a_2[i_2 - 1, j_2 - 1] = len(mfind_2(s_3, str(i_2) + str(j_2)))
-    print("统计数据矩阵 a:\n", a_2)
+    for x_7, y_3 in itertools.pairwise(s_3):
+        a_2[int(x_7) - 1, int(y_3) - 1] += 1
+    print("统计数据矩阵 a://n", a_2)
     print("a 的行和：", a_2.sum(axis=1))
 
 
@@ -125,15 +117,15 @@ def _(mo):
     mo.md(r"""
     ## 13.7  马尔可夫链多步状态转移
 
-    初始分布 P1 与一步转移矩阵 P 均用 `np.asmatrix` 表示，计算三步后分布 `P4=P1@P**3` 并打印。（源程序 ex15_7.py）
+    初始分布 `P1` 与一步转移矩阵 `P` 均用 `ndarray` 表示，用 `np.linalg.matrix_power(P, 3)` 计算三步转移矩阵，再求三步后分布 `P4 = P1 @ P**3` 并打印。（源程序 ex15_7.py）
     """)
 
 
 @app.cell
 def _(np):
-    P1 = np.asmatrix([0.2, 0.4, 0.4])
-    P = np.asmatrix([[0.8, 0.1, 0.1], [0.5, 0.1, 0.4], [0.5, 0.3, 0.2]])
-    P4 = P1 @ P**3
+    P1 = np.array([0.2, 0.4, 0.4])
+    P = np.array([[0.8, 0.1, 0.1], [0.5, 0.1, 0.4], [0.5, 0.3, 0.2]])
+    P4 = P1 @ np.linalg.matrix_power(P, 3)
     print("P4:", P4)
 
 

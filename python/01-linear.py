@@ -113,15 +113,15 @@ def _(mo):
 def _(cp, np):
     x14 = cp.Variable((4, 4), nonneg=True, integer=True)
     objective14 = cp.Minimize(
-        2800 * sum(x14[0:4, 0])
-        + 4500 * sum(x14[0:3, 1])
-        + 6000 * sum(x14[0:2, 2])
+        2800 * cp.sum(x14[0:4, 0])
+        + 4500 * cp.sum(x14[0:3, 1])
+        + 6000 * cp.sum(x14[0:2, 2])
         + 7300 * x14[0, 3]
     )
     constraints14 = [
-        sum(x14[0, :]) >= 15,
-        sum(x14[0, 1:]) + sum(x14[1, 0:4]) >= 10,
-        sum(x14[0, 2:]) + sum(x14[1, 1:3]) + sum(x14[2, 0:2]) >= 20,
+        cp.sum(x14[0, :]) >= 15,
+        cp.sum(x14[0, 1:]) + cp.sum(x14[1, 0:4]) >= 10,
+        cp.sum(x14[0, 2:]) + cp.sum(x14[1, 1:3]) + cp.sum(x14[2, 0:2]) >= 20,
         x14[0, 3] + x14[1, 2] + x14[2, 1] + x14[3, 0] >= 12,
         x14[1, 3] == 0,
         x14[2, 2] == 0,
@@ -171,13 +171,12 @@ def _(mo):
 def _(eigs, np, plt):
     L = [(1, 2), (2, 3), (2, 4), (3, 4), (3, 5), (3, 6), (4, 1), (5, 6), (6, 1)]
     w = np.zeros((6, 6))
-    for i in range(len(L)):
-        w[L[i][0] - 1, L[i][1] - 1] = 1
+    for u_4, v_4 in L:
+        w[u_4 - 1, v_4 - 1] = 1
     r = np.sum(w, axis=1, keepdims=True)
-    P = w / np.tile(r, (1, w.shape[1]))
+    P = w / r
     _, vec = eigs(P.T, 1)
-    V = vec.real
-    V = V.flatten()
+    V = vec.real.ravel()
     V = V / V.sum()
     print(f"V={V}")
     _fig, ax = plt.subplots()
@@ -198,13 +197,12 @@ def _(mo):
 def _(eigs, np, plt):
     L_2 = [(1, 2), (2, 3), (2, 4), (3, 4), (3, 5), (3, 6), (4, 1), (5, 6), (6, 1)]
     w_2 = np.zeros((6, 6))
-    for i_2 in range(len(L_2)):
-        w_2[L_2[i_2][0] - 1, L_2[i_2][1] - 1] = 1
+    for u_3, v_3 in L_2:
+        w_2[u_3 - 1, v_3 - 1] = 1
     r_2 = np.sum(w_2, axis=1, keepdims=True)
-    P_2 = (1 - 0.85) / w_2.shape[0] + 0.85 * w_2 / np.tile(r_2, (1, w_2.shape[1]))
+    P_2 = (1 - 0.85) / w_2.shape[0] + 0.85 * w_2 / r_2
     _, vec_2 = eigs(P_2.T, 1)
-    V_2 = vec_2.real
-    V_2 = V_2.flatten()
+    V_2 = vec_2.real.ravel()
     V_2 = V_2 / V_2.sum()
     print("V=", np.round(V_2, 4))
     _fig, ax_2 = plt.subplots()
@@ -248,15 +246,10 @@ def _(np, pd):
     c.to_csv("data/item_similarity_correlation.csv", index=False)
     print("示例人员编号：1")
     user = 1  # 静态构建时使用固定示例值，避免 input() 阻塞
-    n = a_2.shape[1]
     no = np.where(a_2[user - 1, :] == 0)[0]
-    yb = set(range(n)) - set(no)
-    yb = list(yb)
-    ys = a_2[user - 1, yb]
-    sc = np.zeros(len(no))
-    for i_3 in range(len(no)):
-        sim = b[no[i_3], yb]
-        sc[i_3] = ys @ sim / sum(sim)
+    yb = np.flatnonzero(a_2[user - 1, :])
+    sim = b[np.ix_(no, yb)]
+    sc = sim @ a_2[user - 1, yb] / sim.sum(axis=1)
     print("未评分项的编号为：", no + 1)
     print("未评分项的分数为：", np.round(sc, 4))
 
@@ -285,15 +278,10 @@ def _(np, pd):
     dd.to_csv("data/item_similarity_svd.csv", index=False)
     print("示例人员编号：1")
     user_2 = 1  # 静态构建时使用固定示例值，避免 input() 阻塞
-    n_2 = a_3.shape[1]
     no_2 = np.where(a_3[user_2 - 1, :] == 0)[0]
-    yb_2 = set(range(n_2)) - set(no_2)
-    yb_2 = list(yb_2)
-    ys_2 = a_3[user_2 - 1, yb_2]
-    sc_2 = np.zeros(len(no_2))
-    for i_4 in range(len(no_2)):
-        sim_2 = d[no_2[i_4], yb_2]
-        sc_2[i_4] = ys_2 @ sim_2 / sum(sim_2)
+    yb_2 = np.flatnonzero(a_3[user_2 - 1, :])
+    sim_2 = d[np.ix_(no_2, yb_2)]
+    sc_2 = sim_2 @ a_3[user_2 - 1, yb_2] / sim_2.sum(axis=1)
     print("未评分项的编号为：", no_2 + 1)
     print("未评分项的分数为：", np.round(sc_2, 4))
 
@@ -320,16 +308,15 @@ def _(Image, LA, np, plt):
     ax_3.plot(np.arange(1, len(d_2) + 1), d_2, "k.")
     ax_3.set(ylabel="奇异值", title="图像矩阵的奇异值")
     CR = []
+    src = m * n_3
     for K in range(1, int(R / 4), 10):
         _fig2, (ax2, ax3) = plt.subplots(1, 2)
         ax2.set(title="原图")
         ax2.imshow(b_3, cmap="gray")
-        recon = p[:, : K + 1] @ np.diag(d_2[: K + 1]) @ q[: K + 1, :]
+        recon = (p[:, : K + 1] * d_2[: K + 1]) @ q[: K + 1, :]
         ax3.set(title="图像矩阵的秩=" + str(K))
         ax3.imshow(recon, cmap="gray")
-        src = m * n_3
-        compress = K * (m + n_3 + 1)
-        ratio = (1 - compress / src) * 100
+        ratio = (1 - K * (m + n_3 + 1) / src) * 100
         CR.append(ratio)
         print(f"Rank={R}:K={K}个：ratio={ratio:.2f}%")
     _fig3, ax4 = plt.subplots()

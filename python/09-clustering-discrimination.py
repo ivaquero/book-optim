@@ -16,7 +16,7 @@ def _(mo):
     mo.md(r"""
     ## 依赖导入
 
-    本例演示聚类与判别分析：系统聚类（`scipy.cluster.hierarchy`：`linkage`/`dendrogram`/`fcluster`，含马氏距离法）、K 均值聚类（`sklearn.cluster.KMeans`）、用轮廓系数与肘部法则选 K、判别分析（马氏距离判别、`sklearn` 的 `LinearDiscriminantAnalysis` 及交叉验证）。矩阵求逆用 `numpy.linalg.inv`；9.3 中读取用户输入的类数用 `int(input(...))` 安全解析为整数（替代 `eval`）。
+    本例演示聚类与判别分析：系统聚类（`scipy.cluster.hierarchy`：`linkage`/`dendrogram`/`fcluster`，含马氏距离法）、K 均值聚类（`sklearn.cluster.KMeans`）、用轮廓系数与肘部法则选 K、判别分析（马氏距离判别、`sklearn` 的 `LinearDiscriminantAnalysis` 及交叉验证）。矩阵求逆用 `numpy.linalg.inv`；9.3 的类数在静态构建时固定为示例值 `n0=3`（避免 `input()` 阻塞）。
     """)
 
 
@@ -103,7 +103,7 @@ def _(mo):
     mo.md(r"""
     ## 9.3  马氏距离系统聚类与类数选择
 
-    对 $\{2,3,3.5,7,9\}$ 用 `sch.linkage(a, 'complete', 'mahalanobis')`（最长距离法 + 马氏距离）聚类并绘制谱系图；随后由键盘输入类数 n0（用 `int(input(...))` 把键入的整数类数安全解析（替代不安全的 `eval`）），再用 `sch.fcluster(c, t=n0, criterion='maxclust')` 按最大类数切割，打印各样本的聚类结果（源程序 ex11_3.py）。
+    对 $\{2,3,3.5,7,9\}$ 用 `sch.linkage(a, 'complete', 'mahalanobis')`（最长距离法 + 马氏距离）聚类并绘制谱系图；随后取示例类数 `n0=3`（静态构建时不调用 `input()`），再用 `sch.fcluster(c, t=n0, criterion="maxclust")` 按最大类数切割，打印各样本的聚类结果（源程序 ex11_3.py）。
     """)
 
 
@@ -215,8 +215,7 @@ def _(mo):
 @app.cell
 def _(np, pd, plt, sch):
     a_9 = pd.read_csv("data/variable_correlation_matrix.csv")
-    b_4 = a_9.values.T
-    b_4 = np.triu(b_4, k=1)
+    b_4 = np.triu(a_9.to_numpy().T, k=1)
     r = b_4[np.nonzero(b_4)]
     d_2 = 1 - abs(r)
     z_2 = sch.linkage(d_2, "complete")
@@ -229,14 +228,14 @@ def _(mo):
     mo.md(r"""
     ## 9.10  马氏距离判别分析
 
-    读取 `data/discriminant_mahalanobis_samples.csv`：前段为已知样本观测 $x_0$ 及其真实类别 $y_0$，末两行为待判样本 $x$（均转为 float）。以前 10 个已知样本为第 1 类、其余为第 2 类，分别求均值 mu1/mu2 与协方差阵 s1/s2；对待判样本与已知样本各计算到两类的马氏距离 $d=\sqrt{(x-\mu)^T s^{-1}(x-\mu)}$，按 `argmin+1` 取最近类判类。打印待判样本分类与已知样本回判结果，并计算已知样本的误判率 rate（真实类别与回判类别之差的比例）（源程序 ex11_10.py）。
+    读取 `data/discriminant_mahalanobis_samples.csv`：前段为已知样本观测 $x_0$ 及其真实类别 $y_0$，末两行为待判样本 $x$（均转为 float）。以前 10 个已知样本为第 1 类、其余为第 2 类，分别求均值 mu1/mu2 与协方差阵 s1/s2；对待判样本与已知样本各计算到两类的马氏距离 $d=\sqrt{(x-\mu)^T s^{-1}(x-\mu)}$，按 `argmin+1` 取最近类判类。打印待判样本分类与已知样本回判结果，并输出已知样本的误判率（回判类别与真实类别不一致的比例）（源程序 ex11_10.py）。
     """)
 
 
 @app.cell
 def _(inv, np, pd):
     a_10 = pd.read_csv("data/discriminant_mahalanobis_samples.csv")
-    b_5 = a_10.values
+    b_5 = a_10.to_numpy()
     x0 = b_5[:-2, :-1].astype(float)
     y0 = b_5[:-2, -1].astype(float)
     x = b_5[-2:, :-1].astype(float)
@@ -244,23 +243,20 @@ def _(inv, np, pd):
     A2 = x0[10:16, :]
     mu1 = A1.mean(axis=0)
     mu2 = A2.mean(axis=0)
-    s1 = np.cov(A1.T, ddof=1)
-    s2 = np.cov(A2.T, ddof=1)
-    D = []
-    for i_4 in x:
-        d1 = np.sqrt((i_4 - mu1) @ inv(s1) @ (i_4 - mu1))
-        d2 = np.sqrt((i_4 - mu2) @ inv(s2) @ (i_4 - mu2))
-        D.append([d1, d2])
+    VI1 = inv(np.cov(A1.T, ddof=1))
+    VI2 = inv(np.cov(A2.T, ddof=1))
+
+    def mahal(pts, mu, VI):
+        diff = pts - mu
+        return np.sqrt(np.sum(diff @ VI * diff, axis=1))
+
+    D = np.column_stack([mahal(x, mu1, VI1), mahal(x, mu2, VI2)])
     ind = np.argmin(D, axis=1) + 1
-    check = []
-    for i_4 in x0:
-        d1 = np.sqrt((i_4 - mu1) @ inv(s1) @ (i_4 - mu1))
-        d2 = np.sqrt((i_4 - mu2) @ inv(s2) @ (i_4 - mu2))
-        check.append([d1, d2])
+    check = np.column_stack([mahal(x0, mu1, VI1), mahal(x0, mu2, VI2)])
     ind2 = np.argmin(check, axis=1) + 1
-    _rate = (y0 - ind2).sum() / len(y0)
     print("待判样本的分类：", ind)
     print("已知样本的检验：", ind2)
+    print("已知样本的误判率：", (y0 != ind2).mean())
 
 
 @app.cell(hide_code=True)
@@ -293,7 +289,6 @@ def _(LDA, inv, np, pd):
     k2 = md_6.coef_
     b2 = md_6.intercept_
     c_4 = b2 / b_6
-    _check = k * c_4
     val2 = md_6.predict(x_2)
     print("库函数结果：  ", [d_3[e] for e in val2])
     print("k=", k, ",b=", b_6)
@@ -314,7 +309,7 @@ def _(mo):
 @app.cell
 def _(LDA, cross_val_score, pd):
     a_12 = pd.read_csv("data/discriminant_mahalanobis_samples.csv")
-    b_7 = a_12.values
+    b_7 = a_12.to_numpy()
     x0_2 = b_7[:-2, :-1].astype(float)
     y0_3 = b_7[:-2, -1].astype(float)
     md_7 = LDA()

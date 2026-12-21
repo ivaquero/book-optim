@@ -16,7 +16,7 @@ def _(mo):
     mo.md(r"""
     ## 依赖导入
 
-    本例集合演示非线性规划（二次/凹二次规划、均值-方差模型、L1 最小化、双目标规划与选址-运输问题）的两种求解途径：用 `cvxpy` 建模凸优化问题（`CVXOPT`/`GLPK_MI` 求解器），用 `scipy.optimize.minimize` 求解带约束的一般非线性规划。统一导入 `cvxpy`、`numpy`、`pandas` 与 `minimize`。
+    本例集合演示非线性规划（二次/凹二次规划、均值-方差模型、L1 最小化、双目标规划与选址-运输问题）的两种求解途径：用 `cvxpy` 建模凸优化问题（连续凸问题用默认求解器 `CLARABEL`，线性/混合整数规划用 `HIGHS`），用 `scipy.optimize.minimize` 求解带约束的一般非线性规划。统一导入 `cvxpy`、`numpy`、`pandas` 与 `minimize`。
     """)
 
 
@@ -35,17 +35,17 @@ def _(mo):
     mo.md(r"""
     ## 3.1  带约束二次规划（CVXPY）
 
-    用 CVXPY 求解 $\min \sum_j x_j^2 - 4x_1 + 4 = \min\,(x_1-2)^2 + x_2^2$，约束 $-x_1 + x_2 \le 2$、$x_1^2 - x_2 + 1 \le 0$，且 $x \ge 0$（`pos=True`）。选用 `CVXOPT` 求解器，输出最优值与四舍五入的最优解（源程序 ex5_1.py）。
+    用 CVXPY 求解 $\min \sum_j x_j^2 - 4x_1 + 4 = \min\,(x_1-2)^2 + x_2^2$，约束 $-x_1 + x_2 \le 2$、$x_1^2 - x_2 + 1 \le 0$，且 $x \ge 0$（`pos=True`）。用 cvxpy 默认求解器求解，输出最优值与四舍五入的最优解（源程序 ex5_1.py）。
     """)
 
 
 @app.cell
 def _(cp, np):
     x_2 = cp.Variable(2, pos=True)
-    obj_2 = cp.Minimize(sum(x_2**2) - 4 * x_2[0] + 4)
+    obj_2 = cp.Minimize(cp.sum(x_2**2) - 4 * x_2[0] + 4)
     con = [-x_2[0] + x_2[1] - 2 <= 0, x_2[0] ** 2 - x_2[1] + 1 <= 0]
     prob = cp.Problem(obj_2, con)
-    prob.solve(solver="CVXOPT")
+    prob.solve()
     print("最优值为:", round(prob.value, 4))
     print("最优解为：\n", np.round(x_2.value, 4))
 
@@ -55,7 +55,7 @@ def _(mo):
     mo.md(r"""
     ## 3.3  凹二次最大化（CVXPY）
 
-    求解 $\max\ x^T C_2 x + c_1^T x$（$C_2$ 负定，为凹二次规划），约束 $Ax \le b$、$x \ge 0$；用 `cp.quad_form` 表达二次项、`CVXOPT` 求解，输出最优解与最优值（源程序 ex5_3.py）。
+    求解 $\max\ x^T C_2 x + c_1^T x$（$C_2$ 负定，为凹二次规划），约束 $Ax \le b$、$x \ge 0$；用 `cp.quad_form` 表达二次项，由 cvxpy 默认求解器求解，输出最优解与最优值（源程序 ex5_3.py）。
     """)
 
 
@@ -69,7 +69,7 @@ def _(cp, np):
     obj_3 = cp.Maximize(cp.quad_form(x_3, c2) + c1 @ x_3)
     con_2 = [a @ x_3 <= b]
     prob_2 = cp.Problem(obj_3, con_2)
-    prob_2.solve(solver="CVXOPT")
+    prob_2.solve()
     print("最优解为：", np.round(x_3.value, 4))
     print("最优值为：", round(prob_2.value, 4))
 
@@ -79,7 +79,7 @@ def _(mo):
     mo.md(r"""
     ## 3.4  均值-方差投资组合（CVXPY）
 
-    读取 `data/asset_annual_returns.csv` 三种资产年收益数据，逐列求平均得年平均收益 `mu`，对转置数据求协方差得矩阵 `F`。建立两个二次规划：① 最小化方差 `quad_form(x, F)`，约束期望收益 $\mu^T x \ge 0.15$、权重和 $\sum x = 1$；② 最大化期望收益，约束权重和为 1、方差不超过 0.09。分别用 `CVXOPT` 求解并输出最优值与最优解（源程序 ex5_4.py）。
+    读取 `data/asset_annual_returns.csv` 三种资产年收益数据，逐列求平均得年平均收益 `mu`，对转置数据求协方差得矩阵 `F`。建立两个二次规划：① 最小化方差 `quad_form(x, F)`，约束期望收益 $\mu^T x \ge 0.15$、权重和 $\sum x = 1$；② 最大化期望收益，约束权重和为 1、方差不超过 0.09。分别由 cvxpy 默认求解器求解并输出最优值与最优解（源程序 ex5_4.py）。
     """)
 
 
@@ -90,15 +90,15 @@ def _(cp, np, pd):
     F = np.cov(a_2.T)
     x_4 = cp.Variable(3, pos=True)
     ob1 = cp.Minimize(cp.quad_form(x_4, F))
-    con1 = [mu @ x_4 >= 0.15, sum(x_4) == 1]
+    con1 = [mu @ x_4 >= 0.15, cp.sum(x_4) == 1]
     prob1 = cp.Problem(ob1, con1)
-    prob1.solve(solver="CVXOPT")
+    prob1.solve()
     print("最优值为：", round(prob1.value, 4))
     print("最优解为：", np.round(x_4.value, 4))
     ob2 = cp.Maximize(mu @ x_4)
-    con2 = [sum(x_4) == 1, cp.quad_form(x_4, F) <= 0.09]
+    con2 = [cp.sum(x_4) == 1, cp.quad_form(x_4, F) <= 0.09]
     prob2 = cp.Problem(ob2, con2)
-    prob2.solve(solver="CVXOPT")
+    prob2.solve()
     print("最优值为：", round(prob2.value, 4))
     print("最优解为：", np.round(x_4.value, 4))
 
@@ -108,7 +108,7 @@ def _(mo):
     mo.md(r"""
     ## 3.5  用 scipy minimize 求解二次规划
 
-    对与 3.3 相同的凹二次目标 $f(x)=x^T C_2 x + c_1^T x$，改用 `scipy.optimize.minimize` 求最小值：以 $b - Ax \ge 0$ 表示不等式约束 `con`，用 `bd` 给定 $x \ge 0$，随机初值 `np.random.randn(2)` 出发，打印完整结果 `res`（源程序 ex5_5.py）。
+    对与 3.3 相同的凹二次目标 $f(x)=x^T C_2 x + c_1^T x$，改用 `scipy.optimize.minimize` 求最小值：以 $b - Ax \ge 0$ 表示不等式约束 `con`，用 `bd` 给定 $x \ge 0$，随机初值 `rng.standard_normal(2)`（`default_rng(0)` 固定种子）出发，打印完整结果 `res`（源程序 ex5_5.py）。
     """)
 
 
@@ -123,8 +123,9 @@ def _(minimize, np):
         return x @ c2_2 @ x + c1_2 @ x
 
     con_3 = {"type": "ineq", "fun": lambda x: b_2 - a_3 @ x}
-    bd = [(0, np.inf) for i in range(a_3.shape[1])]
-    res = minimize(obj_4, np.random.randn(2), constraints=con_3, bounds=bd)
+    bd = [(0, np.inf)] * a_3.shape[1]
+    rng = np.random.default_rng(0)
+    res = minimize(obj_4, rng.standard_normal(2), constraints=con_3, bounds=bd)
     print(res)
 
 
@@ -153,8 +154,9 @@ def _(minimize, np):
     con1_2 = {"type": "ineq", "fun": constr1}
     con2_2 = {"type": "eq", "fun": constr2}
     con_4 = [con1_2, con2_2]
-    bd_2 = [(0, np.inf) for i in range(3)]
-    res_2 = minimize(obj_5, np.random.randn(3), constraints=con_4, bounds=bd_2)
+    bd_2 = [(0, np.inf)] * 3
+    rng_2 = np.random.default_rng(0)
+    res_2 = minimize(obj_5, rng_2.standard_normal(3), constraints=con_4, bounds=bd_2)
     print(res_2)
 
 
@@ -163,7 +165,7 @@ def _(mo):
     mo.md(r"""
     ## 3.7  L1 范数最小化的两种写法
 
-    求解等式约束 $Ax = b$ 下的 $\min \sum_{j} c_j |x_j|$（$c = 1..4$）。本单元用 `cp.abs(x)` 直接对绝对值建模，选用 `GLPK_MI` 混合整数求解器，输出最优值与最优解（源程序 ex5_7_1.py）。
+    求解等式约束 $Ax = b$ 下的 $\min \sum_{j} c_j |x_j|$（$c = 1..4$）。本单元用 `cp.abs(x)` 直接对绝对值建模，选用 `HIGHS` 混合整数求解器，输出最优值与最优解（源程序 ex5_7_1.py）。
     """)
 
 
@@ -176,7 +178,7 @@ def _(cp, np):
     obj_6 = cp.Minimize(c @ cp.abs(x_5))
     con_5 = [a_4 @ x_5 == b_3]
     prob_3 = cp.Problem(obj_6, con_5)
-    prob_3.solve(solver="GLPK_MI")
+    prob_3.solve(solver="HIGHS")
     print("最优值为:", prob_3.value)
     print("最优解为：\n", x_5.value)
 
@@ -184,7 +186,7 @@ def _(cp, np):
 @app.cell(hide_code=True)
 def _(mo):
     mo.md(r"""
-    改写为线性规划：引入 $u, v \ge 0$ 令 $x = u - v$，则 $|x| = u + v$，目标变为 $\min\ c^T(u+v)$、约束 $A(u-v) = b$。用 `GLPK_MI` 求解后分别打印 $u, v$，并还原原问题最优解 $u - v$（源程序 ex5_7_2.py）。
+    改写为线性规划：引入 $u, v \ge 0$ 令 $x = u - v$，则 $|x| = u + v$，目标变为 $\min\ c^T(u+v)$、约束 $A(u-v) = b$。用 `HIGHS` 求解后分别打印 $u, v$，并还原原问题最优解 $u - v$（源程序 ex5_7_2.py）。
     """)
 
 
@@ -198,7 +200,7 @@ def _(cp, np):
     obj_7 = cp.Minimize(c_2 @ (u + v))
     con_6 = [a_5 @ (u - v) == b_4]
     prob_4 = cp.Problem(obj_7, con_6)
-    prob_4.solve(solver="GLPK_MI")
+    prob_4.solve(solver="HIGHS")
     print("最优值为:", prob_4.value)
     print("最优解为：\n", u.value, "\n", v.value)
     print("原问题的最优解为：", u.value - v.value)
@@ -209,7 +211,7 @@ def _(mo):
     mo.md(r"""
     ## 3.8  两料场选址-运输非线性规划
 
-    读取 `data/site_coordinates_demand.csv`（依次为工地坐标、需求等），构造决策向量 $[x_1,x_2,y_1,y_2,z_{ij}]$：目标 `obj` 为各工地到两料场的加权运输距离之和；等式约束保证每个工地运量满足需求 $c$，不等式约束保证每个料场运量不超过 $e=20$；`bd` 限定各分量 $\ge 0$，随机初值出发用 `minimize` 求解，打印 `res` 并输出两个料场坐标与运输量表（源程序 ex5_8.py）。
+    读取 `data/site_coordinates_demand.csv`（依次为工地坐标、需求等），构造决策向量 $[x_1,x_2,y_1,y_2,z_{ij}]$：目标 `obj` 为各工地到两料场的加权运输距离之和；等式约束保证每个工地运量满足需求 $c$，不等式约束保证每个料场运量不超过 $e=20$；`bd` 限定各分量 $\ge 0$，以 `rng.random(16)` 随机初值出发用 `minimize` 求解，打印 `res` 并输出两个料场坐标与运输量表（源程序 ex5_8.py）。
     """)
 
 
@@ -225,19 +227,16 @@ def _(minimize, np, pd):
         x = xyz[:2]
         y = xyz[2:4]
         z = xyz[4:].reshape(6, 2)
-        obj = 0
-        for i in range(6):
-            for j in range(2):
-                obj = obj + z[i, j] * np.sqrt(
-                    (x[j] - a_6[i]) ** 2 + (y[j] - b_5[i]) ** 2
-                )
-        return obj
+        dist = np.hypot(x - a_6[:, None], y - b_5[:, None])
+        return np.sum(z * dist)
 
-    con_7 = []
-    con_7.append({"type": "eq", "fun": lambda z: z[4:].reshape(6, 2).sum(axis=1) - c_3})
-    con_7.append({"type": "ineq", "fun": lambda z: e - z[4:].reshape(6, 2).sum(axis=0)})
-    bd_3 = [(0, np.inf) for i in range(16)]
-    res_3 = minimize(obj_8, np.random.rand(16), constraints=con_7, bounds=bd_3)
+    con_7 = [
+        {"type": "eq", "fun": lambda z: z[4:].reshape(6, 2).sum(axis=1) - c_3},
+        {"type": "ineq", "fun": lambda z: e - z[4:].reshape(6, 2).sum(axis=0)},
+    ]
+    bd_3 = [(0, np.inf)] * 16
+    rng_3 = np.random.default_rng(0)
+    res_3 = minimize(obj_8, rng_3.random(16), constraints=con_7, bounds=bd_3)
     print(res_3)
     s = np.round(res_3.x, 4)
     print("目标函数的最优值：", round(res_3.fun, 4))
@@ -251,7 +250,7 @@ def _(mo):
     mo.md(r"""
     ## 3.9  双目标规划的三种解法
 
-    利润目标 $c_1^T x$（取最小即最大利润）与排污目标 $c_2^T x$（最小）的双目标线性规划，约束 $Ax \le b, x \ge 0$。解法一等权平均：最小化 $0.5(c_1+c_2)^T x$；解法二距离法：先分别求两目标各自最优值 $v_1, v_2$，再最小化到理想点的距离平方 $(c_1x-v_1)^2+(c_2x-v_2)^2$；解法三序贯（分层）法：在附加约束 $c_1^T x = v_1$ 下最小化 $c_2^T x$。分别用 `GLPK_MI` 与 `CVXOPT` 求解（源程序 ex5_9.py）。
+    利润目标 $c_1^T x$（取最小即最大利润）与排污目标 $c_2^T x$（最小）的双目标线性规划，约束 $Ax \le b, x \ge 0$。解法一等权平均：最小化 $0.5(c_1+c_2)^T x$；解法二距离法：先分别求两目标各自最优值 $v_1, v_2$，再最小化到理想点的距离平方 $(c_1x-v_1)^2+(c_2x-v_2)^2$；解法三序贯（分层）法：在附加约束 $c_1^T x = v_1$ 下最小化 $c_2^T x$。分别用 `HIGHS` 与 cvxpy 默认求解器求解（源程序 ex5_9.py）。
     """)
 
 
@@ -265,25 +264,25 @@ def _(cp, np):
     obj_9 = cp.Minimize(0.5 * (c1_3 + c2_3) @ x_6)
     con_8 = [a_7 @ x_6 <= b_6]
     prob_5 = cp.Problem(obj_9, con_8)
-    prob_5.solve(solver="GLPK_MI")
+    prob_5.solve(solver="HIGHS")
     print("最优解为：", x_6.value)
     print("最优值为：", prob_5.value)
     obj1 = cp.Minimize(c1_3 @ x_6)
     prob1_2 = cp.Problem(obj1, con_8)
-    prob1_2.solve(solver="GLPK_MI")
+    prob1_2.solve(solver="HIGHS")
     v1 = prob1_2.value
     obj2 = cp.Minimize(c2_3 @ x_6)
     prob2_2 = cp.Problem(obj2, con_8)
-    prob2_2.solve(solver="GLPK_MI")
+    prob2_2.solve(solver="HIGHS")
     v2 = prob2_2.value
     print("两个目标函数的最优值分别为：", v1, v2)
     obj3 = cp.Minimize((c1_3 @ x_6 - v1) ** 2 + (c2_3 @ x_6 - v2) ** 2)
     prob3 = cp.Problem(obj3, con_8)
-    prob3.solve(solver="CVXOPT")
+    prob3.solve()
     print("解法二的最优解：", x_6.value)
     con_8.append(c1_3 @ x_6 == v1)
     prob4 = cp.Problem(obj2, con_8)
-    prob4.solve(solver="GLPK_MI")
+    prob4.solve(solver="HIGHS")
     x3 = x_6.value
     print("解法三的最优解：", x3)
     print("利润：", -c1_3 @ x3)
@@ -295,7 +294,7 @@ def _(mo):
     mo.md(r"""
     ## 3.10  带角度约束的偏差修正
 
-    给定 6 个点坐标 `x0, y0` 与方位角 `q`，先算两两欧氏距离阵 `d`（对角置 $\infty$）、方位角阵 `a0`、夹角阵 `b0`，分别写入 `data/point_distance_azimuth.xlsx` 的 sheet1、sheet2。再以偏差向量绝对值之和 $\sum|x_i|$ 为目标，用 `minimize` 在角度不等式约束、$x_i \in [-30,30]$ 边界下求最小修正量（随机初值出发），打印最优值与最优解（源程序 ex5_10.py）。
+    给定 6 个点坐标 `x0, y0` 与方位角 `q`，先算两两欧氏距离阵 `d`（对角置 $\infty$）、方位角阵 `a0`、夹角阵 `b0`，分别写入 `data/point_distance_azimuth.xlsx` 的 sheet1、sheet2。再以偏差向量绝对值之和 $\sum|x_i|$ 为目标，用 `minimize` 在角度不等式约束、$x_i \in [-30,30]$ 边界下用 `rng.random(6) * 30` 随机初值求最小修正量，打印最优值与最优解（源程序 ex5_10.py）。
     """)
 
 
@@ -304,13 +303,10 @@ def _(minimize, np, pd):
     x0 = np.array([150, 85, 150, 145, 130, 0])
     y0 = np.array([140, 85, 155, 50, 150, 0])
     q = np.array([243, 236, 220.5, 159, 230, 52])
-    d_2 = np.zeros((6, 6))
     a0 = np.zeros((6, 6))
     b0 = np.zeros((6, 6))
     xy0 = np.vstack([x0, y0]).T
-    for i in range(6):
-        for j in range(6):
-            d_2[i, j] = np.linalg.norm(xy0[i] - xy0[j])
+    d_2 = np.linalg.norm(xy0[:, None, :] - xy0[None, :, :], axis=2)
     d_2[d_2 == 0] = np.inf
     a0 = np.arcsin(8.0 / d_2) * 180 / np.pi
     xy1 = x0 + 1j * y0
@@ -320,16 +316,16 @@ def _(minimize, np, pd):
             if n != m:
                 b0[m, n] = np.angle((xy2[n] - xy2[m]) / (xy1[m] - xy1[n]))
     b0 = b0 * 180 / np.pi
-    f = pd.ExcelWriter("data/point_distance_azimuth.xlsx")
-    pd.DataFrame(a0).to_excel(f, sheet_name="sheet1", index=None)
-    pd.DataFrame(b0).to_excel(f, sheet_name="sheet2", index=None)
-    f.close()
+    with pd.ExcelWriter("data/point_distance_azimuth.xlsx") as f:
+        pd.DataFrame(a0).to_excel(f, sheet_name="sheet1", index=None)
+        pd.DataFrame(b0).to_excel(f, sheet_name="sheet2", index=None)
 
     def obj_10(x):
         return sum(np.abs(x))
 
-    bd_4 = [(-30, 30) for i in range(6)]
-    x0 = 30 * np.random.rand(6)
+    bd_4 = [(-30, 30)] * 6
+    rng_4 = np.random.default_rng(0)
+    x0 = 30 * rng_4.random(6)
     cons = [
         {
             "type": "ineq",

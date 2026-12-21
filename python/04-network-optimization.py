@@ -16,7 +16,7 @@ def _(mo):
     mo.md(r"""
     ## 依赖导入
 
-    本案例集以 `networkx` 建立并求解各类图优化问题（最短路径、最小生成树、最大流、图着色、TSP 等），并用 `cvxpy` 建立整数/线性规划模型求解运筹优化实例；绘图接口经 `pylab` 导入为 `plt`，`pandas` 负责 Excel/文件导出，`norm` 用于 PERT 的正态概率计算，`itertools` 提供相邻顶点配对。
+    本案例集以 `networkx` 建立并求解各类图优化问题（最短路径、最小生成树、最大流、图着色、TSP 等），并用 `cvxpy` 建立整数/线性规划模型求解运筹优化实例；绘图接口由 `matplotlib.pyplot` 提供，`pandas` 负责 Excel/文件导出，`norm` 用于 PERT 的正态概率计算，`itertools` 提供相邻顶点配对。
     """)
 
 
@@ -25,10 +25,10 @@ def _():
     import itertools
 
     import cvxpy as cp
+    import matplotlib.pyplot as plt
     import networkx as nx
     import numpy as np
     import pandas as pd
-    import pylab as plt
     from scipy.stats import norm
 
     return cp, itertools, norm, np, nx, pd, plt
@@ -83,8 +83,7 @@ def _(cp, np, nx, pd):
     ]
     G1.add_weighted_edges_from(L1)
     d1 = nx.floyd_warshall_numpy(G1)
-    d1 = np.array(d1)
-    c1 = np.ones(d1.shape) * np.inf
+    c1 = np.full(d1.shape, np.inf)
     c1[d1 == 0] = 0
     c1[(d1 > 0) & (d1 <= 300)] = 20
     c1[(d1 > 300) & (d1 <= 350)] = 23
@@ -135,25 +134,22 @@ def _(cp, np, nx, pd):
     ]
     G2.add_weighted_edges_from(L2)
     c2 = nx.to_numpy_array(G2)
-    c2 = np.array(c2)
     c2[c2 == 0] = np.inf
     c3 = np.minimum(c1, 0.1 * c2)
     G3 = nx.Graph(c3)
     c4 = nx.floyd_warshall_numpy(G3)
     c5 = c4[:7, 7:22]
-    f = pd.ExcelWriter("data/transport_purchase_cost_plan.xlsx")
-    pd.DataFrame(c5).to_excel(f, index=False)
     s = np.array([800, 800, 1000, 2000, 2000, 2000, 3000])
     p = np.array([160, 155, 155, 160, 155, 150, 160])
     b = np.array([104, 301, 750, 606, 194, 205, 201, 680, 480, 300, 220, 210, 420, 500])
-    c = np.tile(p, (15, 1)).T + c5
+    c = p[:, None] + c5
     x = cp.Variable((7, 15), integer=True)
     y = cp.Variable(15, pos=True)
     z = cp.Variable(15, pos=True)
     t = cp.Variable(7, integer=True)
     obj = cp.Minimize(
         cp.sum(cp.multiply(c, x)) + 0.05 * cp.sum(y + z)
-    )  # 线性近似，便于 GLPK_MI 求解
+    )  # 线性近似，便于 HIGHS 求解
     con = [
         500 * t <= cp.sum(x, axis=1),
         cp.sum(x, axis=1) <= cp.multiply(s, t),
@@ -166,12 +162,13 @@ def _(cp, np, nx, pd):
         x >= 0,
     ]
     prob = cp.Problem(obj, con)
-    prob.solve(solver="GLPK_MI")
+    prob.solve(solver="HIGHS")
     print("最优值为：", prob.value)
     print("最优解为：\n", x.value)
-    pd.DataFrame(c).to_excel(f, sheet_name="Sheet2", index=False)
-    pd.DataFrame(x.value).to_excel(f, sheet_name="Sheet3", index=False)
-    f.close()
+    with pd.ExcelWriter("data/transport_purchase_cost_plan.xlsx") as f:
+        pd.DataFrame(c5).to_excel(f, index=False)
+        pd.DataFrame(c).to_excel(f, sheet_name="Sheet2", index=False)
+        pd.DataFrame(x.value).to_excel(f, sheet_name="Sheet3", index=False)
 
 
 @app.cell(hide_code=True)
@@ -188,8 +185,7 @@ def _(nx, plt):
     G = nx.cubical_graph()
     _fig, (ax_2, ax2) = plt.subplots(1, 2)
     nx.draw(G, with_labels=True, ax=ax_2)
-    s_2 = ["v" + str(i) for i in range(1, 9)]
-    s_2 = dict(zip(range(8), s_2))
+    s_2 = {i: f"v{i + 1}" for i in range(8)}
     nx.draw(
         G,
         ax=ax2,
@@ -262,7 +258,7 @@ def _(mo):
     mo.md(r"""
     ## 4.6  赋权图的邻接矩阵与边标签
 
-    构造含 4 顶点、5 条赋权边的无向图，用 `to_numpy_matrix` 得权重邻接矩阵 `W1`、`get_edge_attributes` 得边权字典 `W2`；以弹簧布局绘制节点并在边上标注权重，打印邻接矩阵、邻接表字典/列表及 `to_dict_of_lists` 结果，最后把邻接矩阵以整数格式保存到 `data/weighted_graph_adjacency.csv`（源程序 ex6_6.py）。
+    构造含 4 顶点、5 条赋权边的无向图，用 `to_numpy_array` 得权重邻接矩阵 `W1`、`get_edge_attributes` 得边权字典 `W2`；以弹簧布局绘制节点并在边上标注权重，打印邻接矩阵、邻接表字典/列表及 `to_dict_of_lists` 结果，最后把邻接矩阵以整数格式保存到 `data/weighted_graph_adjacency.csv`（源程序 ex6_6.py）。
     """)
 
 
@@ -377,14 +373,14 @@ def _(itertools, np, nx, plt):
     print("d=", d_3)
     pos_4 = nx.shell_layout(G_7)
     w = nx.get_edge_attributes(G_7, "weight")
-    key = range(6)
-    s_3 = ["v" + str(i + 1) for i in key]
-    s_3 = dict(zip(key, s_3))
-    nx.draw(G_7, pos_4, font_weight="bold", labels=s_3, node_color="r")
-    nx.draw_networkx_edge_labels(G_7, pos_4, edge_labels=w)
+    s_3 = {i: f"v{i + 1}" for i in range(6)}
+    fig, ax = plt.subplots()
+    nx.draw(G_7, pos_4, font_weight="bold", labels=s_3, node_color="r", ax=ax)
+    nx.draw_networkx_edge_labels(G_7, pos_4, edge_labels=w, ax=ax)
     path_edges = list(itertools.pairwise(p_2))
-    nx.draw_networkx_edges(G_7, pos_4, edgelist=path_edges, edge_color="r", width=3)
-    fig = plt.figure()
+    nx.draw_networkx_edges(
+        G_7, pos_4, edgelist=path_edges, edge_color="r", width=3, ax=ax
+    )
     fig.savefig("data/shortest_path_graph.png", dpi=500)
     plt.show()
 
@@ -414,9 +410,8 @@ def _(np, nx):
     G_8.add_nodes_from(np.arange(1, 7))
     G_8.add_weighted_edges_from(L_2)
     d_4 = nx.floyd_warshall_numpy(G_8)
-    d_4 = np.array(d_4)
     md = np.max(d_4, axis=1)
-    mmd = min(md)
+    mmd = md.min()
     ind_2 = np.argmin(md) + 1
     print(d_4)
     print("最小值为：", mmd)
@@ -428,7 +423,7 @@ def _(mo):
     mo.md(r"""
     ## 4.11  最短路问题的 0–1 规划模型
 
-    以边表初始化 6×6 对称代价矩阵 `a`（缺边置 10 万），用 `cvxpy` 建立流量守恒型 0–1 整数规划：`x[i,j]` 表示是否选弧，目标最小化选中弧的总权，约束为源点发出 1 条、汇点收入 0 条外发的净平衡、其余点进出弧数相等且 `0≤x≤1`；用 GLPK_MI 求解并打印最优值、解矩阵及最短路端点下标（源程序 ex6_11.py）。
+    以边表初始化 6×6 对称代价矩阵 `a`（缺边置 10 万），用 `cvxpy` 建立流量守恒型 0–1 整数规划：`x[i,j]` 表示是否选弧，目标最小化选中弧的总权，约束为源点发出 1 条、汇点收入 0 条外发的净平衡、其余点进出弧数相等且 `0≤x≤1`；用 HIGHS 求解并打印最优值、解矩阵及最短路端点下标（源程序 ex6_11.py）。
     """)
 
 
@@ -445,22 +440,24 @@ def _(cp, np):
         (4, 6, 10),
         (5, 6, 15),
     ]
-    a_3 = np.ones((6, 6)) * 100000
-    for i_3 in range(len(L_3)):
-        a_3[L_3[i_3][0] - 1, L_3[i_3][1] - 1] = L_3[i_3][2]
-        a_3[L_3[i_3][1] - 1, L_3[i_3][0] - 1] = L_3[i_3][2]
+    a_3 = np.full((6, 6), 100000)
+    for u_2, v_2, cost_2 in L_3:
+        a_3[u_2 - 1, v_2 - 1] = cost_2
+        a_3[v_2 - 1, u_2 - 1] = cost_2
     x_2 = cp.Variable((6, 6), integer=True)
     obj_2 = cp.Minimize(cp.sum(cp.multiply(a_3, x_2)))
     con_2 = [
-        sum(x_2[1, :]) == 1,
-        sum(x_2[:, 1]) == 0,
-        sum(x_2[:, 3]) == 1,
+        cp.sum(x_2[1, :]) == 1,
+        cp.sum(x_2[:, 1]) == 0,
+        cp.sum(x_2[:, 3]) == 1,
         x_2 >= 0,
         x_2 <= 1,
     ]
-    con_2.extend(sum(x_2[i_3, :]) == sum(x_2[:, i_3]) for i_3 in set(range(6)) - {1, 3})
+    con_2.extend(
+        cp.sum(x_2[i_3, :]) == cp.sum(x_2[:, i_3]) for i_3 in set(range(6)) - {1, 3}
+    )
     prob_2 = cp.Problem(obj_2, con_2)
-    prob_2.solve(solver="GLPK_MI")
+    prob_2.solve(solver="HIGHS")
     print("最优值为:", prob_2.value)
     print("最优解为：\n", x_2.value)
     i_3, j_2 = np.nonzero(x_2.value)
@@ -520,7 +517,7 @@ def _(mo):
     mo.md(r"""
     ## 4.13  旅行商问题（TSP）的整数规划
 
-    以边表构造 9×9 代价矩阵 `a`，用 `cvxpy` 建立 TSP 模型：`x[i,j]` 决定弧是否入选、`u` 为子序消除变量，目标最小化总行程，约束含起点发出弧数、每点恰入一次及 MTZ 圈消除不等式；GLPK_MI 求解后打印最优值、解矩阵与非零弧端点（源程序 ex6_13.py）。
+    以边表构造 9×9 代价矩阵 `a`，用 `cvxpy` 建立 TSP 模型：`x[i,j]` 决定弧是否入选、`u` 为子序消除变量，目标最小化总行程，约束含起点发出弧数、每点恰入一次及 MTZ 圈消除不等式；HIGHS 求解后打印最优值、解矩阵与非零弧端点（源程序 ex6_13.py）。
     """)
 
 
@@ -544,10 +541,10 @@ def _(cp, np):
         (6, 7, 3),
         (7, 8, 5),
     ]
-    a_4 = np.ones((9, 9)) * 10000
-    for i_4 in range(len(L_5)):
-        a_4[L_5[i_4][0], L_5[i_4][1]] = L_5[i_4][2]
-        a_4[L_5[i_4][1], L_5[i_4][0]] = L_5[i_4][2]
+    a_4 = np.full((9, 9), 10000)
+    for u_3, v_3, cost_3 in L_5:
+        a_4[u_3, v_3] = cost_3
+        a_4[v_3, u_3] = cost_3
     x_3 = cp.Variable((9, 9), integer=True)
     u = cp.Variable(9, pos=True)
     obj_3 = cp.Minimize(cp.sum(cp.multiply(a_4, x_3)))
@@ -559,14 +556,14 @@ def _(cp, np):
         x_3 >= 0,
         x_3 <= 1,
     ]
-    con_3.extend(sum(x_3[:, i_4]) == 1 for i_4 in range(1, 9))
+    con_3.extend(cp.sum(x_3[:, i_4]) == 1 for i_4 in range(1, 9))
     con_3.extend(
         u[i_4] - u[j_3] + 9 * x_3[i_4, j_3] <= 8
         for i_4 in range(9)
         for j_3 in range(1, 9)
     )
     prob_3 = cp.Problem(obj_3, con_3)
-    prob_3.solve(solver="GLPK_MI")
+    prob_3.solve(solver="HIGHS")
     i_4, j_3 = np.nonzero(x_3.value)
     print("最优值为:", prob_3.value)
     print("最优解为：\n", x_3.value)
@@ -579,7 +576,7 @@ def _(mo):
     mo.md(r"""
     ## 4.16  图顶点着色的整数规划
 
-    由 6 个代表队的成员集合构造相邻关系得上三角邻接矩阵 `w`，转置相加得完整矩阵并求各顶点度 `deg` 与最大度 `K`；用 `cvxpy` 建立着色模型：`x[i,k]` 表示顶点 i 用颜色 k，目标最小化颜色总数 `y`，约束每点恰一色、相邻点不同色；GLPK_MI 求解后打印所用颜色数及顶点—颜色的对应关系（源程序 ex6_16.py）。
+    由 6 个代表队的成员集合构造相邻关系得上三角邻接矩阵 `w`，转置相加得完整矩阵并求各顶点度 `deg` 与最大度 `K`；用 `cvxpy` 建立着色模型：`x[i,k]` 表示顶点 i 用颜色 k，目标最小化颜色总数 `y`，约束每点恰一色、相邻点不同色；HIGHS 求解后打印所用颜色数及顶点—颜色的对应关系（源程序 ex6_16.py）。
     """)
 
 
@@ -601,7 +598,7 @@ def _(cp, np):
     ni, nj = np.nonzero(w_3)
     w_3 = w_3 + w_3.T
     deg = w_3.sum(axis=1)
-    K = int(max(deg))
+    K = int(deg.max())
     n = len(w_3)
     x_4 = cp.Variable((n, K + 1), integer=True)
     y_2 = cp.Variable()
@@ -614,7 +611,7 @@ def _(cp, np):
         for i_5 in range(len(ni))
     )
     prob_4 = cp.Problem(obj_4, con_4)
-    prob_4.solve(solver="GLPK_MI")
+    prob_4.solve(solver="HIGHS")
     i_5, k = np.nonzero(x_4.value)
     print("最优值为:", prob_4.value)
     print("最优解为：\n", x_4.value)
@@ -724,8 +721,7 @@ def _(np, nx):
         ("3", "t", 4),
         ("4", "t", 3),
     ]
-    for k_2 in range(len(L_8)):
-        G_11.add_edge(L_8[k_2][0], L_8[k_2][1], capacity=L_8[k_2][2])
+    G_11.add_weighted_edges_from(L_8, weight="capacity")
     value_3, flow_dict_2 = nx.maximum_flow(G_11, "s", "t")
     print(value_3)
     print(flow_dict_2)
@@ -739,7 +735,7 @@ def _(np, nx):
 @app.cell(hide_code=True)
 def _(mo):
     mo.md(r"""
-    本单元改用 `cvxpy` 整数规划建立同类的分配模型：决策变量 `x` 为 4×5 的 0–1 矩阵，列方向受容量向量 `a` 限制（`cp.sum(x, axis=0) ≤ a`），并对若干行施加组合上限，目标最大化分配总量 `cp.sum(x)`，GLPK_MI 求解后打印最优值与解（源程序 ex6_18_2.py）。
+    本单元改用 `cvxpy` 整数规划建立同类的分配模型：决策变量 `x` 为 4×5 的 0–1 矩阵，列方向受容量向量 `a` 限制（`cp.sum(x, axis=0) ≤ a`），并对若干行施加组合上限，目标最大化分配总量 `cp.sum(x)`，HIGHS 求解后打印最优值与解（源程序 ex6_18_2.py）。
     """)
 
 
@@ -752,12 +748,12 @@ def _(cp, np):
         cp.sum(x_5, axis=0) <= a_5,
         x_5[1, 0] + x_5[1, 1] + x_5[1, 4] <= 2,
         x_5[2, 0] + x_5[2, 3] <= 1,
-        sum(x_5[3, :-1]) <= 2,
+        cp.sum(x_5[3, :-1]) <= 2,
         x_5 >= 0,
         x_5 <= 1,
     ]
     prob_5 = cp.Problem(obj_5, con_5)
-    prob_5.solve(solver="GLPK_MI")
+    prob_5.solve(solver="HIGHS")
     print("最优值为:", prob_5.value)
     print("最优解为：\n", x_5.value)
 
@@ -785,10 +781,8 @@ def _(np, nx):
         ("v5", "vt", 5, 2),
     ]
     G_12 = nx.DiGraph()
-    for k_3 in range(len(L_9)):
-        G_12.add_edge(
-            L_9[k_3][0], L_9[k_3][1], capacity=L_9[k_3][2], weight=L_9[k_3][3]
-        )
+    for u_4, v_4, capacity, weight_2 in L_9:
+        G_12.add_edge(u_4, v_4, capacity=capacity, weight=weight_2)
     maxFlow = nx.max_flow_min_cost(G_12, "vs", "vt")
     print("所求最大流为：", maxFlow)
     mincost = nx.cost_of_flow(G_12, maxFlow)
@@ -808,7 +802,7 @@ def _(mo):
     mo.md(r"""
     ## 4.20  工程最早完工时间（CPM 线性规划）
 
-    以活动表 `L`（起点、终点、工期）建立各事件最早时间的线性规划：`x`（8 维非负变量）表示各节点时间，对每条活动约束终点时间 ≥ 起点时间加工期，目标最小化 `sum(x)`，GLPK_MI 求解后打印最优值与各节点时间（源程序 ex6_20.py）。
+    以活动表 `L`（起点、终点、工期）建立各事件最早时间的线性规划：`x`（8 维非负变量）表示各节点时间，对每条活动约束终点时间 ≥ 起点时间加工期，目标最小化 `cp.sum(x)`，HIGHS 求解后打印最优值与各节点时间（源程序 ex6_20.py）。
     """)
 
 
@@ -830,13 +824,10 @@ def _(cp):
         (6, 8, 20),
         (7, 8, 15),
     ]
-    obj_6 = cp.Minimize(sum(x_6))
-    con_6 = [
-        x_6[L_10[k_4][1] - 1] >= x_6[L_10[k_4][0] - 1] + L_10[k_4][2]
-        for k_4 in range(len(L_10))
-    ]
+    obj_6 = cp.Minimize(cp.sum(x_6))
+    con_6 = [x_6[v_5 - 1] >= x_6[u_5 - 1] + d for u_5, v_5, d in L_10]
     prob_6 = cp.Problem(obj_6, con_6)
-    prob_6.solve(solver="GLPK_MI")
+    prob_6.solve(solver="HIGHS")
     print("最优值为", prob_6.value)
     print("最优解为：", x_6.value)
 
@@ -870,25 +861,19 @@ def _(cp, np):
         (6, 8, 20),
         (7, 8, 15),
     ]
-    obj_7 = cp.Minimize(sum(x_7))
-    con_7 = [
-        x_7[L_11[k_5][1] - 1] >= x_7[L_11[k_5][0] - 1] + L_11[k_5][2]
-        for k_5 in range(len(L_11))
-    ]
+    obj_7 = cp.Minimize(cp.sum(x_7))
+    con_7 = [x_7[v_6 - 1] >= x_7[u_6 - 1] + d for u_6, v_6, d in L_11]
     prob_7 = cp.Problem(obj_7, con_7)
-    prob_7.solve(solver="GLPK_MI")
+    prob_7.solve(solver="HIGHS")
     print("最优值为", prob_7.value)
     print("最优解为：", x_7.value)
     xx = x_7.value
     z_2[-1] = xx[-1]
     for k_5 in range(n_5 - 1, 0, -1):
-        z_2[k_5 - 1] = min([z_2[a[1] - 1] - a[2] for a in L_11 if a[0] == k_5])
+        z_2[k_5 - 1] = min(z_2[v_6 - 1] - d for u_6, v_6, d in L_11 if u_6 == k_5)
     print("z:", z_2)
-    es = []
-    ls = []
-    for i_9 in range(len(L_11)):
-        es.append([L_11[i_9][0], L_11[i_9][1], xx[L_11[i_9][0] - 1]])
-        ls.append([L_11[i_9][0], L_11[i_9][1], z_2[L_11[i_9][1] - 1] - L_11[i_9][2]])
+    es = [[u_6, v_6, xx[u_6 - 1]] for u_6, v_6, _ in L_11]
+    ls = [[u_6, v_6, z_2[v_6 - 1] - d] for u_6, v_6, d in L_11]
     print("作业最早开工时间如下：")
     print(es)
     print("作业最晚开工时间如下：")
@@ -900,7 +885,7 @@ def _(mo):
     mo.md(r"""
     ## 4.22  关键路径的 0–1 规划
 
-    以活动表 `L` 建立 8×8 的 0–1 路径矩阵 `x`，目标最大化沿路径的活动工期之和 `fun`；约束起点只发一条弧、终点只入一条弧、中间点进出平衡，GLPK_MI 求解后打印最优值、解矩阵及关键路径端点（源程序 ex6_22.py）。
+    以活动表 `L` 建立 8×8 的 0–1 路径矩阵 `x`，目标最大化沿路径的活动工期之和 `fun`；约束起点只发一条弧、终点只入一条弧、中间点进出平衡，HIGHS 求解后打印最优值、解矩阵及关键路径端点（源程序 ex6_22.py）。
     """)
 
 
@@ -922,21 +907,19 @@ def _(cp, np):
         (7, 8, 15),
     ]
     x_8 = cp.Variable((8, 8), integer=True)
-    fun = 0
-    for i_10 in range(len(L_12)):
-        fun = fun + x_8[L_12[i_10][0] - 1, L_12[i_10][1] - 1] * L_12[i_10][2]
+    fun = sum(x_8[u_7 - 1, v_7 - 1] * d for u_7, v_7, d in L_12)
     obj_8 = cp.Maximize(fun)
     con_8 = [x_8 >= 0, x_8 <= 1]
-    out = [a[1] - 1 for a in L_12 if a[0] == 1]
-    con_8.append(sum(x_8[0, out]) == 1)
-    ind_3 = [a[0] - 1 for a in L_12 if a[1] == 8]
-    con_8.append(sum(x_8[ind_3, 7]) == 1)
+    out = [v_7 - 1 for u_7, v_7, _ in L_12 if u_7 == 1]
+    con_8.append(cp.sum(x_8[0, out]) == 1)
+    ind_3 = [u_7 - 1 for u_7, v_7, _ in L_12 if v_7 == 8]
+    con_8.append(cp.sum(x_8[ind_3, 7]) == 1)
     for k_6 in range(2, 8):
-        out = [a[1] - 1 for a in L_12 if a[0] == k_6]
-        ind_3 = [a[0] - 1 for a in L_12 if a[1] == k_6]
-        con_8.append(sum(x_8[k_6 - 1, out]) == sum(x_8[ind_3, k_6 - 1]))
+        out = [v_7 - 1 for u_7, v_7, _ in L_12 if u_7 == k_6]
+        ind_3 = [u_7 - 1 for u_7, v_7, _ in L_12 if v_7 == k_6]
+        con_8.append(cp.sum(x_8[k_6 - 1, out]) == cp.sum(x_8[ind_3, k_6 - 1]))
     prob_8 = cp.Problem(obj_8, con_8)
-    prob_8.solve(solver="GLPK_MI")
+    prob_8.solve(solver="HIGHS")
     print("最优值为", prob_8.value)
     print("最优解为：\n", x_8.value)
     ni_3, nj_3 = np.nonzero(x_8.value)
@@ -950,7 +933,7 @@ def _(mo):
     mo.md(r"""
     ## 4.23  工期压缩的最小费用模型
 
-    活动表 `L` 含正常工期 `L[i,2]`、最短工期 `L[i,3]`、赶工单位费用 `L[i,4]`；建立节点时间 `x` 与压缩量 `y` 的混合整数规划，目标最小化总赶工费用，约束总工期 ≤49 天、每活动终点-起点+压缩量≥正常工期、压缩量 ≤（正常-最短）工期；GLPK_MI 求解后打印最优值、`x`、`y` 及需压缩作业的两端（源程序 ex6_23.py）。
+    活动表 `L` 含正常工期 `L[i,2]`、最短工期 `L[i,3]`、赶工单位费用 `L[i,4]`；建立节点时间 `x` 与压缩量 `y` 的混合整数规划，目标最小化总赶工费用，约束总工期 ≤49 天、每活动终点-起点+压缩量≥正常工期、压缩量 ≤（正常-最短）工期；HIGHS 求解后打印最优值、`x`、`y` 及需压缩作业的两端（源程序 ex6_23.py）。
     """)
 
 
@@ -973,23 +956,14 @@ def _(cp, np):
     ]
     x_9 = cp.Variable(8, pos=True)
     y_3 = cp.Variable((8, 8), integer=True)
-    fun_2 = 0
-    for i_11 in range(len(L_13)):
-        fun_2 = fun_2 + y_3[L_13[i_11][0] - 1, L_13[i_11][1] - 1] * L_13[i_11][4]
+    fun_2 = sum(y_3[u_8 - 1, v_8 - 1] * cost_4 for u_8, v_8, _, _, cost_4 in L_13)
     obj_9 = cp.Minimize(fun_2)
     con_9 = [x_9[7] - x_9[0] <= 49, y_3 >= 0]
-    for i_11 in range(len(L_13)):
-        con_9.append(
-            x_9[L_13[i_11][1] - 1]
-            - x_9[L_13[i_11][0] - 1]
-            + y_3[L_13[i_11][0] - 1, L_13[i_11][1] - 1]
-            >= L_13[i_11][2]
-        )
-        con_9.append(
-            y_3[L_13[i_11][0] - 1, L_13[i_11][1] - 1] <= L_13[i_11][2] - L_13[i_11][3]
-        )
+    for u_9, v_9, normal_2, minimum_2, _ in L_13:
+        con_9.append(x_9[v_9 - 1] - x_9[u_9 - 1] + y_3[u_9 - 1, v_9 - 1] >= normal_2)
+        con_9.append(y_3[u_9 - 1, v_9 - 1] <= normal_2 - minimum_2)
     prob_9 = cp.Problem(obj_9, con_9)
-    prob_9.solve(solver="GLPK_MI")
+    prob_9.solve(solver="HIGHS")
     print("最优值为", prob_9.value)
     print("x 的取值为：\n", x_9.value)
     print("y 的取值为：\n", y_3.value)
@@ -1004,7 +978,7 @@ def _(mo):
     mo.md(r"""
     ## 4.24  工期压缩与时间参数计算
 
-    在赶工模型（同 ex6_23）目标中加入 `sum(x)` 一并最小化，求得压缩量 `yy`、节点时间 `xx` 后由汇点反推最晚时间 `z`，计算各活动的最早开工 `es` 与含压缩量的最晚开工 `ls` 并打印（源程序 ex6_24.py）。
+    在赶工模型（同 ex6_23）目标中加入 `cp.sum(x)` 一并最小化，求得压缩量 `yy`、节点时间 `xx` 后由汇点反推最晚时间 `z`，计算各活动的最早开工 `es` 与含压缩量的最晚开工 `ls` 并打印（源程序 ex6_24.py）。
     """)
 
 
@@ -1028,23 +1002,16 @@ def _(cp, np):
     n_6 = 8
     x_10 = cp.Variable(n_6, pos=True)
     y_4 = cp.Variable((n_6, n_6), integer=True)
-    fun_3 = 0
-    for i_12 in range(len(L_14)):
-        fun_3 = fun_3 + y_4[L_14[i_12][0] - 1, L_14[i_12][1] - 1] * L_14[i_12][4]
-    obj_10 = cp.Minimize(fun_3 + sum(x_10))
+    fun_3 = sum(y_4[u_10 - 1, v_10 - 1] * cost_5 for u_10, v_10, _, _, cost_5 in L_14)
+    obj_10 = cp.Minimize(fun_3 + cp.sum(x_10))
     con_10 = [x_10[7] - x_10[0] <= 49, y_4 >= 0]
-    for i_12 in range(len(L_14)):
+    for u_11, v_11, normal_3, minimum_3, _ in L_14:
         con_10.append(
-            x_10[L_14[i_12][1] - 1]
-            - x_10[L_14[i_12][0] - 1]
-            + y_4[L_14[i_12][0] - 1, L_14[i_12][1] - 1]
-            >= L_14[i_12][2]
+            x_10[v_11 - 1] - x_10[u_11 - 1] + y_4[u_11 - 1, v_11 - 1] >= normal_3
         )
-        con_10.append(
-            y_4[L_14[i_12][0] - 1, L_14[i_12][1] - 1] <= L_14[i_12][2] - L_14[i_12][3]
-        )
+        con_10.append(y_4[u_11 - 1, v_11 - 1] <= normal_3 - minimum_3)
     prob_10 = cp.Problem(obj_10, con_10)
-    prob_10.solve(solver="GLPK_MI")
+    prob_10.solve(solver="HIGHS")
     print("最优值为", prob_10.value)
     print("x 的取值为：\n", x_10.value)
     print("y 的取值为：\n", y_4.value)
@@ -1054,21 +1021,15 @@ def _(cp, np):
     z_3[-1] = xx_2[-1]
     for k_7 in range(n_6 - 1, 0, -1):
         z_3[k_7 - 1] = min(
-            [z_3[a[1] - 1] - a[2] + yy[a[0] - 1, a[1] - 1] for a in L_14 if a[0] == k_7]
+            z_3[v_12 - 1] - normal_4 + yy[u_12 - 1, v_12 - 1]
+            for u_12, v_12, normal_4, _, _ in L_14
+            if u_12 == k_7
         )
-    es_2 = []
-    ls_2 = []
-    for i_12 in range(len(L_14)):
-        es_2.append([L_14[i_12][0], L_14[i_12][1], xx_2[L_14[i_12][0] - 1]])
-        ls_2.append(
-            [
-                L_14[i_12][0],
-                L_14[i_12][1],
-                z_3[L_14[i_12][1] - 1]
-                - L_14[i_12][2]
-                + yy[L_14[i_12][0] - 1, L_14[i_12][1] - 1],
-            ]
-        )
+    es_2 = [[u_13, v_13, xx_2[u_13 - 1]] for u_13, v_13, _, _, _ in L_14]
+    ls_2 = [
+        [u_14, v_14, z_3[v_14 - 1] - normal_5 + yy[u_14 - 1, v_14 - 1]]
+        for u_14, v_14, normal_5, _, _ in L_14
+    ]
     print(es_2)
     print(ls_2)
 
@@ -1105,10 +1066,9 @@ def _(cp, norm, np):
     dt = (L_15[:, 4] - L_15[:, 2]) ** 2 / 36
     n_7 = 8
     x_11 = cp.Variable((n_7, n_7), integer=True)
-    m = len(L_15)
-    fun_4 = 0
-    for i_13 in range(m):
-        fun_4 = fun_4 + x_11[L_15[i_13][0] - 1, L_15[i_13][1] - 1] * et[i_13]
+    fun_4 = sum(
+        x_11[u_15 - 1, v_15 - 1] * et[i] for i, (u_15, v_15, *_) in enumerate(L_15)
+    )
     obj_11 = cp.Maximize(fun_4)
     con_11 = [x_11 >= 0, x_11 <= 1]
     out_2 = np.where(L_15[:, 0] == 1)[0]
@@ -1123,14 +1083,14 @@ def _(cp, norm, np):
     ind_4 = np.where(L_15[:, 1] == n_7)
     con_11.append(cp.sum(x_11[L_15[ind_4, 0] - 1, n_7 - 1]) == 1)
     prob_11 = cp.Problem(obj_11, con_11)
-    prob_11.solve(solver="GLPK_MI")
+    prob_11.solve(solver="HIGHS")
     print("最优值为：", prob_11.value)
     print("最优解为:\n", x_11.value)
     f_4 = prob_11.value
     xx_3 = x_11.value
-    s2_2 = 0
-    for i_13 in range(m):
-        s2_2 = s2_2 + xx_3[L_15[i_13][0] - 1, L_15[i_13][1] - 1] * dt[i_13]
+    s2_2 = sum(
+        xx_3[u_16 - 1, v_16 - 1] * dt[i] for i, (u_16, v_16, *_) in enumerate(L_15)
+    )
     s_4 = np.sqrt(s2_2)
     p_3 = norm.cdf(52, f_4, s_4)
     N = norm.ppf(0.95) * s_4 + f_4
