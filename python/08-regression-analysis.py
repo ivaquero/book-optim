@@ -66,9 +66,7 @@ def _(np, pd, plt, sm):
         ax.errorbar(num, re.resid, r, fmt="o")
         plt.show()
 
-    a = pd.read_csv(
-        "data/linear_regression_outlier_data.csv", header=None, dtype=float
-    ).to_numpy()
+    a = pd.read_csv("data/linear_regression_outlier_data.csv", dtype=float).to_numpy()
     check(a)
     a2 = np.delete(a, 8, axis=1)
     check(a2)
@@ -87,9 +85,7 @@ def _(mo):
 
 @app.cell
 def _(np, pd, plt, sm):
-    d_2 = pd.read_csv(
-        "data/linear_regression_outlier_data.csv", header=None, dtype=float
-    ).to_numpy()
+    d_2 = pd.read_csv("data/linear_regression_outlier_data.csv", dtype=float).to_numpy()
     x0 = d_2[0]
     y0 = d_2[1]
     d_2 = {"x": x0, "y": y0}
@@ -119,9 +115,7 @@ def _(mo):
 
 @app.cell
 def _(np, pd, plt, sm):
-    a_2 = pd.read_csv(
-        "data/two_predictor_regression_data.csv", header=None, dtype=float
-    ).to_numpy()
+    a_2 = pd.read_csv("data/two_predictor_regression_data.csv", dtype=float).to_numpy()
     _fig, ax_3 = plt.subplots()
     ax_3.plot(a_2[0], a_2[2], "*", label="$x_1$")
     ax_3.plot(a_2[1], a_2[2], "o", label="$x_2$")
@@ -146,9 +140,7 @@ def _(mo):
 
 @app.cell
 def _(np, pd, plt, sm):
-    a_3 = pd.read_csv(
-        "data/two_predictor_regression_data.csv", header=None, dtype=float
-    ).to_numpy()
+    a_3 = pd.read_csv("data/two_predictor_regression_data.csv", dtype=float).to_numpy()
     _fig, ax_4 = plt.subplots()
     ax_4.plot(a_3[0], a_3[2], "*", label="$x_1$")
     ax_4.plot(a_3[1], a_3[2], "o", label="$x_2$")
@@ -175,7 +167,7 @@ def _(mo):
 def _(np, pd, plt, smf):
     x = np.arange(17, 30, 2)
     a_4 = pd.read_csv(
-        "data/quadratic_regression_two_responses.csv", header=None, dtype=float
+        "data/quadratic_regression_two_responses.csv", dtype=float
     ).to_numpy()
     _fig, ax_5 = plt.subplots()
     ax_5.plot(x, a_4[0], "*", label="$y_1$")
@@ -201,7 +193,7 @@ def _(mo):
 @app.cell
 def _(np, pd, plt, smf):
     a_5 = pd.read_csv(
-        "data/polynomial_model_comparison_data.csv", header=None, dtype=float
+        "data/polynomial_model_comparison_data.csv", dtype=float
     ).to_numpy()
     x1 = a_5[0]
     x2 = a_5[1]
@@ -235,7 +227,7 @@ def _(mo):
 
 @app.cell
 def _(f, np, pd, sm, t):
-    a_6 = pd.read_csv("data/multiple_regression_data.csv", header=None)
+    a_6 = pd.read_csv("data/multiple_regression_data.csv")
     b = a_6.values
     Y = np.hstack([b[:, 1], b[:-1, 6]])
     X_2 = np.vstack([b[:, 2:5], b[:-1, 7:]])
@@ -278,9 +270,7 @@ def _(mo):
 
 @app.cell
 def _(np, pd, sm):
-    a_7 = pd.read_csv(
-        "data/cement_heat_regression_data.csv", header=None, dtype=float
-    ).to_numpy()
+    a_7 = pd.read_csv("data/cement_heat_regression_data.csv", dtype=float).to_numpy()
     d_7 = {
         "x1": a_7[:, 0],
         "x2": a_7[:, 1],
@@ -308,9 +298,7 @@ def _(mo):
 
 @app.cell
 def _(np, pd, sm):
-    a_8 = pd.read_csv(
-        "data/logit_proportion_data.csv", header=None, dtype=float
-    ).to_numpy()
+    a_8 = pd.read_csv("data/logit_proportion_data.csv", dtype=float).to_numpy()
     x_2 = a_8[:, 0]
     pi = a_8[:, 2] / a_8[:, 1]
     X_3 = sm.add_constant(x_2)
@@ -320,7 +308,13 @@ def _(np, pd, sm):
     p0 = float((1 / (1 + np.exp(-md_3.predict([1, 9]))))[0])
     b_2 = md_3.params
     print(f"所求比例 p0={p0:.4f}")
-    np.savetxt("data/logit_linear_fit_coefficients.csv", b_2, delimiter=",")
+    np.savetxt(
+        "data/logit_linear_fit_coefficients.csv",
+        b_2,
+        delimiter=",",
+        header="coefficient",
+        comments="",
+    )
 
 
 @app.cell(hide_code=True)
@@ -334,9 +328,7 @@ def _(mo):
 
 @app.cell
 def _(np, pd, sm):
-    a_9 = pd.read_csv(
-        "data/logit_proportion_data.csv", header=None, dtype=float
-    ).to_numpy()
+    a_9 = pd.read_csv("data/logit_proportion_data.csv", dtype=float).to_numpy()
     x_3 = a_9[:, 0]
     y_2 = np.vstack([a_9[:, 2], a_9[:, 1] - a_9[:, 2]]).T
     d_8 = {"x": x_3, "y": y_2}
@@ -355,9 +347,7 @@ def _(mo):
 
 @app.cell
 def _(np, pd, sm):
-    a_10 = pd.read_csv(
-        "data/logistic_regression_data.csv", header=None, dtype=float
-    ).to_numpy()
+    a_10 = pd.read_csv("data/logistic_regression_data.csv", dtype=float).to_numpy()
     x_4 = np.vstack([a_10[:, 1:4], a_10[:, 6:-1]])
     y_3 = np.hstack([a_10[:, 4], a_10[:, 9]])
     d_9 = {"x1": x_4[:, 0], "x2": x_4[:, 1], "x3": x_4[:, 2], "y": y_3}
@@ -378,9 +368,7 @@ def _(mo):
 
 @app.cell
 def _(np, pd, sm):
-    a_11 = pd.read_csv(
-        "data/logistic_regression_data.csv", header=None, dtype=float
-    ).to_numpy()
+    a_11 = pd.read_csv("data/logistic_regression_data.csv", dtype=float).to_numpy()
     x_5 = np.vstack([a_11[:, 1:4], a_11[:, 6:-1]])
     y_4 = np.hstack([a_11[:, 4], a_11[:, 9]])
     d_10 = {"x1": x_5[:, 0], "x2": x_5[:, 1], "x3": x_5[:, 2], "y": y_4}
@@ -401,9 +389,7 @@ def _(mo):
 
 @app.cell
 def _(norm, np, pd, sm):
-    a_12 = pd.read_csv(
-        "data/logit_proportion_data.csv", header=None, dtype=float
-    ).to_numpy()
+    a_12 = pd.read_csv("data/logit_proportion_data.csv", dtype=float).to_numpy()
     x_6 = a_12[:, 0]
     pi_2 = a_12[:, 2] / a_12[:, 1]
     yi_2 = norm.ppf(pi_2)
@@ -426,7 +412,7 @@ def _(mo):
 @app.cell
 def _(np, pd):
     b_3 = (
-        pd.read_csv("data/logit_linear_fit_coefficients.csv", header=None, dtype=float)
+        pd.read_csv("data/logit_linear_fit_coefficients.csv", dtype=float)
         .to_numpy()
         .ravel()
     )
@@ -446,9 +432,7 @@ def _(mo):
 
 @app.cell
 def _(np, pd, sm):
-    a_13 = pd.read_csv(
-        "data/logistic_regression_bfgs_data.csv", header=None, dtype=float
-    ).to_numpy()
+    a_13 = pd.read_csv("data/logistic_regression_bfgs_data.csv", dtype=float).to_numpy()
     d_11 = {"x1": a_13[:, 0], "x2": a_13[:, 1], "x3": a_13[:, 2], "y": a_13[:, -1]}
     md_7 = sm.formula.logit("y~x1+x2+x3", d_11)
     md_7 = md_7.fit(method="bfgs")

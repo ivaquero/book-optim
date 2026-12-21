@@ -80,9 +80,7 @@ def _(mo):
 @app.cell
 def _(np, pd):
     s_2 = "".join(
-        pd.read_csv("data/binary_state_sequence.csv", header=None, dtype=str)
-        .to_numpy()
-        .ravel()
+        pd.read_csv("data/binary_state_sequence.csv", dtype=str).to_numpy().ravel()
     )
     a = np.zeros((2, 2))
 
@@ -108,9 +106,7 @@ def _(mo):
 @app.cell
 def _(np, pd):
     s_3 = "".join(
-        pd.read_csv("data/four_state_sequence.csv", header=None, dtype=str)
-        .to_numpy()
-        .ravel()
+        pd.read_csv("data/four_state_sequence.csv", dtype=str).to_numpy().ravel()
     )
     a_2 = np.zeros((4, 4))
 
@@ -222,9 +218,7 @@ def _(mo):
 
 @app.cell
 def _(MLPClassifier, np, pd):
-    a_5 = pd.read_csv(
-        "data/mlp_classification_samples.csv", header=None, dtype=float
-    ).to_numpy()
+    a_5 = pd.read_csv("data/mlp_classification_samples.csv", dtype=float).to_numpy()
     x0_3 = a_5[:10, :]
     x_5 = a_5[10:, :]
     m1 = x0_3.max(axis=0)
@@ -254,9 +248,7 @@ def _(mo):
 
 @app.cell
 def _(MLPRegressor, np, pd, plt):
-    a_6 = pd.read_csv(
-        "data/mlp_regression_samples.csv", header=None, dtype=float
-    ).to_numpy()
+    a_6 = pd.read_csv("data/mlp_regression_samples.csv", dtype=float).to_numpy()
     x0_4 = a_6[:, :3]
     y0_3 = a_6[:, 3]
     m1_2 = x0_4.max(axis=0)

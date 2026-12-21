@@ -89,9 +89,7 @@ def _(mo):
 
 @app.cell
 def _(np, pd, plt, sch):
-    a_3 = pd.read_csv(
-        "data/clustering_indicator_samples.csv", header=None, dtype=float
-    ).to_numpy()
+    a_3 = pd.read_csv("data/clustering_indicator_samples.csv", dtype=float).to_numpy()
     n_2 = a_3.shape[0]
     b = (a_3 - a_3.min(axis=0)) / (a_3.max(axis=0) - a_3.min(axis=0))
     z = sch.linkage(b)
@@ -169,9 +167,7 @@ def _(mo):
 
 @app.cell
 def _(KMeans, np, pd, plt):
-    a_7 = pd.read_csv(
-        "data/clustering_indicator_samples.csv", header=None, dtype=float
-    ).to_numpy()
+    a_7 = pd.read_csv("data/clustering_indicator_samples.csv", dtype=float).to_numpy()
     b_2 = (a_7 - a_7.min(axis=0)) / (a_7.max(axis=0) - a_7.min(axis=0))
     SSE = []
     K = range(1, len(a_7) + 1)
@@ -194,9 +190,7 @@ def _(mo):
 
 @app.cell
 def _(KMeans, np, pd, plt, silhouette_score):
-    a_8 = pd.read_csv(
-        "data/clustering_indicator_samples.csv", header=None, dtype=float
-    ).to_numpy()
+    a_8 = pd.read_csv("data/clustering_indicator_samples.csv", dtype=float).to_numpy()
     b_3 = (a_8 - a_8.min(axis=0)) / (a_8.max(axis=0) - a_8.min(axis=0))
     S = []
     K_2 = range(2, len(a_8))
@@ -220,7 +214,7 @@ def _(mo):
 
 @app.cell
 def _(np, pd, plt, sch):
-    a_9 = pd.read_csv("data/variable_correlation_matrix.csv", header=None)
+    a_9 = pd.read_csv("data/variable_correlation_matrix.csv")
     b_4 = a_9.values.T
     b_4 = np.triu(b_4, k=1)
     r = b_4[np.nonzero(b_4)]
@@ -241,7 +235,7 @@ def _(mo):
 
 @app.cell
 def _(inv, np, pd):
-    a_10 = pd.read_csv("data/discriminant_mahalanobis_samples.csv", header=None)
+    a_10 = pd.read_csv("data/discriminant_mahalanobis_samples.csv")
     b_5 = a_10.values
     x0 = b_5[:-2, :-1].astype(float)
     y0 = b_5[:-2, -1].astype(float)
@@ -280,9 +274,7 @@ def _(mo):
 
 @app.cell
 def _(LDA, inv, np, pd):
-    a_11 = pd.read_csv(
-        "data/fisher_discriminant_samples.csv", header=None, dtype=float
-    ).to_numpy()
+    a_11 = pd.read_csv("data/fisher_discriminant_samples.csv", dtype=float).to_numpy()
     a1 = a_11[:5, :]
     a2 = a_11[5:10, :]
     x_2 = a_11[10:, :]
@@ -321,7 +313,7 @@ def _(mo):
 
 @app.cell
 def _(LDA, cross_val_score, pd):
-    a_12 = pd.read_csv("data/discriminant_mahalanobis_samples.csv", header=None)
+    a_12 = pd.read_csv("data/discriminant_mahalanobis_samples.csv")
     b_7 = a_12.values
     x0_2 = b_7[:-2, :-1].astype(float)
     y0_3 = b_7[:-2, -1].astype(float)

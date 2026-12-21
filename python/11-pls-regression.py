@@ -54,9 +54,7 @@ def _(mo):
 
 @app.cell
 def _(PLSRegression, cross_val_predict, mean_squared_error, np, pd, plt, zscore):
-    d0 = pd.read_csv(
-        "data/athlete_fitness_test_data.csv", header=None, dtype=float
-    ).to_numpy()
+    d0 = pd.read_csv("data/athlete_fitness_test_data.csv", dtype=float).to_numpy()
     N = d0.shape[0]
     mu = d0.mean(axis=0)
     s = d0.std(axis=0, ddof=1)
@@ -124,9 +122,7 @@ def _(mo):
 
 @app.cell
 def _(PLSRegression, cross_val_predict, mean_squared_error, np, pd, zscore):
-    d0_2 = pd.read_csv(
-        "data/pls_calibration_data.csv", header=None, dtype=float
-    ).to_numpy()
+    d0_2 = pd.read_csv("data/pls_calibration_data.csv", dtype=float).to_numpy()
     mu_2 = d0_2.mean(axis=0)
     s_2 = d0_2.std(axis=0, ddof=1)
     d_2 = zscore(d0_2, ddof=1)

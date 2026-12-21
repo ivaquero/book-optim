@@ -43,9 +43,7 @@ def _(mo):
 
 @app.cell
 def _(np, pd):
-    a = pd.read_csv(
-        "data/evaluation_indicator_matrix.csv", header=None, dtype=float
-    ).to_numpy()
+    a = pd.read_csv("data/evaluation_indicator_matrix.csv", dtype=float).to_numpy()
     b = np.linalg.norm(a, axis=0)
     m1 = a.max(axis=0)
     m2 = a.min(axis=0)
@@ -55,7 +53,14 @@ def _(np, pd):
     R1[:, 3] = 1 - a[:, 3] / b[3]
     R2[:, 3] = m2[3] / a[:, 3]
     R3[:, 3] = (m1[3] - a[:, 3]) / (m1[3] - m2[3])
-    np.savetxt("data/evaluation_normalized_matrix.csv", R1, fmt="%.4f", delimiter=",")
+    np.savetxt(
+        "data/evaluation_normalized_matrix.csv",
+        R1,
+        fmt="%.4f",
+        delimiter=",",
+        header="indicator_1,indicator_2,indicator_3,indicator_4,indicator_5,indicator_6",
+        comments="",
+    )
     f = pd.ExcelWriter("data/evaluation_normalization_sheets.xlsx")
     pd.DataFrame(R1).to_excel(f, index=None)
     pd.DataFrame(R2).to_excel(f, sheet_name="Sheet2", index=None)
@@ -95,9 +100,7 @@ def _(fsolve, np, pd, plt):
     x0 = np.linspace(1, 5, 100)
     _fig, ax = plt.subplots()
     ax.plot(x0, fx(x0))
-    d0 = pd.read_csv(
-        "data/evaluation_indicator_matrix.csv", header=None, dtype=float
-    ).to_numpy()
+    d0 = pd.read_csv("data/evaluation_indicator_matrix.csv", dtype=float).to_numpy()
     d1 = d0[:, 0]
     d2 = d0[:, 3:]
     e20 = fx(d2)
@@ -109,7 +112,13 @@ def _(fsolve, np, pd, plt):
     ind[ind] = np.arange(1, len(ind) + 1)
     print("综合得分：\n", f_2)
     print("综合得分排序：\n", ind)
-    np.savetxt("data/evaluation_composite_scores.csv", f_2, delimiter=",")
+    np.savetxt(
+        "data/evaluation_composite_scores.csv",
+        f_2,
+        delimiter=",",
+        header="composite_score",
+        comments="",
+    )
     plt.show()
 
 
@@ -141,12 +150,8 @@ def _(cp, fsolve, np, pd):
             c2_2[0] * np.log(x) + c2_2[1]
         ) * ((x > 4) & (x <= 7))
 
-    d1_2 = pd.read_csv(
-        "data/applicant_profiles.csv", header=None, dtype=float
-    ).to_numpy()
-    d2_2 = pd.read_csv(
-        "data/department_indicator_data.csv", header=None, dtype=float
-    ).to_numpy()
+    d1_2 = pd.read_csv("data/applicant_profiles.csv", dtype=float).to_numpy()
+    d2_2 = pd.read_csv("data/department_indicator_data.csv", dtype=float).to_numpy()
     a_2 = d1_2[:, 3:]
     b_2 = d2_2[:, 6:]
 
@@ -170,7 +175,7 @@ def _(cp, fsolve, np, pd):
             t2 = f_3(t1)
             s[i_2, j] = t2.mean()
     d = (
-        pd.read_csv("data/applicant_composite_scores.csv", header=None, dtype=float)
+        pd.read_csv("data/applicant_composite_scores.csv", dtype=float)
         .to_numpy()
         .ravel()
     )
@@ -215,12 +220,8 @@ def _(cp, np, pd):
         return np.log(4 - x) / np.log(3)
 
     w = fx_2(np.arange(1, 4))
-    d1_3 = pd.read_csv(
-        "data/applicant_profiles.csv", header=None, dtype=float
-    ).to_numpy()
-    d2_3 = pd.read_csv(
-        "data/department_indicator_data.csv", header=None, dtype=float
-    ).to_numpy()
+    d1_3 = pd.read_csv("data/applicant_profiles.csv", dtype=float).to_numpy()
+    d2_3 = pd.read_csv("data/department_indicator_data.csv", dtype=float).to_numpy()
     a_3 = d1_3[:, [1, 2]]
 
     def g_2(x):
@@ -260,7 +261,9 @@ def _(cp, np, pd):
     out_2 = np.vstack([j_2 + 1, i_3 + 1, fc])
     ind_3 = np.argsort(j_2)
     out_2 = out_2[:, ind_3]
-    pd.DataFrame(out_2).to_csv("data/mutual_satisfaction_matching.csv", index=False)
+    pd.DataFrame(
+        out_2, columns=[f"match_{i}" for i in range(1, out_2.shape[1] + 1)]
+    ).to_csv("data/mutual_satisfaction_matching.csv", index=False)
 
 
 @app.cell(hide_code=True)
@@ -274,9 +277,7 @@ def _(mo):
 
 @app.cell
 def _(np, pd, rankdata):
-    a_4 = pd.read_csv(
-        "data/evaluation_normalized_matrix.csv", header=None, dtype=float
-    ).to_numpy()
+    a_4 = pd.read_csv("data/evaluation_normalized_matrix.csv", dtype=float).to_numpy()
     bp = a_4.max(axis=0)
     bm = a_4.min(axis=0)
     d1_4 = np.linalg.norm(a_4 - bp, axis=1)
@@ -331,9 +332,7 @@ def _(mo):
 
 @app.cell
 def _(np, pd):
-    a_6 = pd.read_csv(
-        "data/fuzzy_evaluation_data.csv", header=None, dtype=float
-    ).to_numpy()
+    a_6 = pd.read_csv("data/fuzzy_evaluation_data.csv", dtype=float).to_numpy()
 
     def f1_4(x):
         return x / 8800
@@ -368,9 +367,7 @@ def _(mo):
 
 @app.cell
 def _(cp, np, pd):
-    d_2 = pd.read_csv(
-        "data/dea_input_output_data.csv", header=None, dtype=float
-    ).to_numpy()
+    d_2 = pd.read_csv("data/dea_input_output_data.csv", dtype=float).to_numpy()
     a_7 = d_2[:, :3]
     b_4 = d_2[:, 3:]
     u = cp.Variable(3, pos=True)

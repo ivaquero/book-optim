@@ -134,34 +134,10 @@ def _(mo):
 
 @app.cell
 def _(cp, np, pd):
-    c_2 = pd.read_csv(
-        "data/transport_cost_supply_demand.csv",
-        header=None,
-        usecols=range(8),
-        nrows=6,
-        dtype=float,
-    ).to_numpy()
-    e = (
-        pd.read_csv(
-            "data/transport_cost_supply_demand.csv",
-            header=None,
-            usecols=[8],
-            nrows=6,
-            dtype=float,
-        )
-        .to_numpy()
-        .ravel()
-    )
-    d = (
-        pd.read_csv(
-            "data/transport_cost_supply_demand.csv",
-            header=None,
-            skiprows=6,
-            dtype=float,
-        )
-        .to_numpy()
-        .ravel()
-    )
+    transport_df = pd.read_csv("data/transport_cost_supply_demand.csv", dtype=float)
+    c_2 = transport_df.iloc[:6, :8].to_numpy()
+    e = transport_df.iloc[:6, 8].to_numpy()
+    d = transport_df.iloc[6, :8].to_numpy()
     x_4 = cp.Variable((6, 8), pos=True)
     obj_5 = cp.Minimize(cp.sum(cp.multiply(c_2, x_4)))
     con_2 = [cp.sum(x_4, axis=0) == d, cp.sum(x_4, axis=1) <= e]
@@ -170,6 +146,8 @@ def _(cp, np, pd):
     print("最优值为:", prob_5.value)
     print("最优解为：\n", x_4.value)
     xd = pd.DataFrame(x_4.value)
+    xd.index.name = "origin"
+    xd.columns = [f"destination_{i}" for i in range(1, 9)]
     xd.to_csv("data/transport_solution_from_text.csv")
 
 
@@ -184,7 +162,7 @@ def _(mo):
 
 @app.cell
 def _(cp, pd):
-    data = pd.read_csv("data/transport_cost_table.csv", header=None)
+    data = pd.read_csv("data/transport_cost_table.csv")
     data = data.values
     c_3 = data[:-1, :-1]
     d_2 = data[-1, :-1]
@@ -197,6 +175,8 @@ def _(cp, pd):
     print("最优值为:", prob_6.value)
     print("最优解为：\n", x_5.value)
     xd_2 = pd.DataFrame(x_5.value)
+    xd_2.index.name = "origin"
+    xd_2.columns = [f"destination_{i}" for i in range(1, 9)]
     xd_2.to_csv("data/transport_solution_from_table.csv")
 
 
@@ -261,9 +241,7 @@ def _(mo):
 
 @app.cell
 def _(cp, np, pd):
-    c_4 = pd.read_csv(
-        "data/assignment_cost_matrix.csv", header=None, dtype=float
-    ).to_numpy()
+    c_4 = pd.read_csv("data/assignment_cost_matrix.csv", dtype=float).to_numpy()
     x_8 = cp.Variable((4, 5), integer=True)
     obj_9 = cp.Minimize(cp.sum(cp.multiply(c_4, x_8)))
     cons_6 = [x_8 >= 0, x_8 <= 1, cp.sum(x_8, axis=0) == 1, cp.sum(x_8, axis=1) <= 2]
@@ -284,9 +262,7 @@ def _(mo):
 
 @app.cell
 def _(cp, np, pd):
-    a_3 = pd.read_csv(
-        "data/candidate_site_coordinates.csv", header=None, dtype=float
-    ).to_numpy()
+    a_3 = pd.read_csv("data/candidate_site_coordinates.csv", dtype=float).to_numpy()
     d_3 = np.zeros((10, 10))
     for i_3 in range(10):
         for j in range(10):
@@ -401,7 +377,7 @@ def _(mo):
 
 @app.cell
 def _(cp, np, pd):
-    a_5 = pd.read_csv("data/tsp_incidence_matrix.csv", header=None)
+    a_5 = pd.read_csv("data/tsp_incidence_matrix.csv")
     a_5 = a_5.values
     a_5[np.isnan(a_5)] = 0
     _m, n = a_5.shape
@@ -414,6 +390,8 @@ def _(cp, np, pd):
         w[i_4, n] = 0
         w[n, i_4] = 0
     wd = pd.DataFrame(w)
+    wd.index.name = "from_node"
+    wd.columns = [f"to_node_{i}" for i in range(w.shape[1])]
     wd.to_csv("data/tsp_weighted_adjacency.csv")
     x_12 = cp.Variable((n + 1, n + 1), integer=True)
     u = cp.Variable(n + 1, integer=True)

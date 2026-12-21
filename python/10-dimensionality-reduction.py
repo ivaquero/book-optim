@@ -55,9 +55,7 @@ def _(mo):
 
 @app.cell
 def _(PCA, np, pd, zscore):
-    a = pd.read_csv(
-        "data/pca_region_indicators.csv", header=None, dtype=float
-    ).to_numpy()
+    a = pd.read_csv("data/pca_region_indicators.csv", dtype=float).to_numpy()
     b = zscore(a, ddof=1)
     md = PCA().fit(b)
     print("特征值为：", md.explained_variance_)
@@ -80,9 +78,7 @@ def _(mo):
 
 @app.cell
 def _(PCA, np, pd, sm):
-    a_2 = pd.read_csv(
-        "data/pca_regression_cement_data.csv", header=None, dtype=float
-    ).to_numpy()
+    a_2 = pd.read_csv("data/pca_regression_cement_data.csv", dtype=float).to_numpy()
     mu = a_2.mean(axis=0)
     s = a_2.std(axis=0, ddof=1)
     b_2 = (a_2 - mu) / s
@@ -119,7 +115,7 @@ def _(mo):
 
 @app.cell
 def _(PCA, np, pd, zscore):
-    a_3 = pd.read_csv("data/pca_comprehensive_indicators.csv", header=None)
+    a_3 = pd.read_csv("data/pca_comprehensive_indicators.csv")
     b_3 = a_3.values
     c = zscore(b_3, ddof=1)
     md1_2 = PCA().fit(c)
@@ -196,9 +192,7 @@ def _(mo):
 
 @app.cell
 def _(FA, np, pd, zscore):
-    c_2 = pd.read_csv(
-        "data/factor_analysis_indicators.csv", header=None, dtype=float
-    ).to_numpy()
+    c_2 = pd.read_csv("data/factor_analysis_indicators.csv", dtype=float).to_numpy()
     d = zscore(c_2, ddof=1)
     r_2 = np.corrcoef(d.T)
     val_2, _vec = np.linalg.eig(r_2)
@@ -239,9 +233,7 @@ def _(mo):
 
 @app.cell
 def _(FA, np, pd, zscore):
-    c_3 = pd.read_csv(
-        "data/factor_analysis_indicators.csv", header=None, dtype=float
-    ).to_numpy()
+    c_3 = pd.read_csv("data/factor_analysis_indicators.csv", dtype=float).to_numpy()
     d_2 = zscore(c_3, ddof=1)
     r_3 = np.corrcoef(d_2.T)
     val_3, _vec = np.linalg.eig(r_3)

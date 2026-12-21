@@ -148,13 +148,13 @@ def _(mo):
     mo.md(r"""
     ## 7.5  按行计算多种描述统计量
 
-    读取 `data/two_group_scores.csv`（无表头，行表示甲、乙两组成绩）转为数组后，按行（`axis=1`）分别计算均值、中位数、极差、样本方差（`ddof=1`）、样本标准差，并对整个矩阵计算协方差矩阵与相关系数矩阵（源程序 ex9_5.py）。
+    读取 `data/two_group_scores.csv`（行表示甲、乙两组成绩）转为数组后，按行（`axis=1`）分别计算均值、中位数、极差、样本方差（`ddof=1`）、样本标准差，并对整个矩阵计算协方差矩阵与相关系数矩阵（源程序 ex9_5.py）。
     """)
 
 
 @app.cell
 def _(np, pd):
-    a_2 = pd.read_csv("data/two_group_scores.csv", header=None)
+    a_2 = pd.read_csv("data/two_group_scores.csv")
     b = a_2.values
     _mu = np.mean(b, axis=1)
     _zw = np.median(b, axis=1)
@@ -176,7 +176,7 @@ def _(mo):
 
 @app.cell
 def _(pd):
-    df_2 = pd.read_csv("data/two_group_scores.csv", header=None).T
+    df_2 = pd.read_csv("data/two_group_scores.csv").T
     print(df_2.describe())
     print("-----\n偏度：\n", df_2.skew())
     print("-----\n峰度：\n", df_2.kurt())
@@ -194,7 +194,7 @@ def _(mo):
 
 @app.cell
 def _(pd, plt):
-    df_3 = pd.read_csv("data/two_group_scores.csv", header=None).T
+    df_3 = pd.read_csv("data/two_group_scores.csv").T
     _fig, (ax_3, ax2_3) = plt.subplots(1, 2)
     h1 = ax_3.hist(df_3[0], 5)
     print(h1)
@@ -214,7 +214,7 @@ def _(mo):
 
 @app.cell
 def _(pd, plt):
-    df_4 = pd.read_csv("data/two_group_scores.csv", header=None).T
+    df_4 = pd.read_csv("data/two_group_scores.csv").T
     _fig, ax_4 = plt.subplots()
     ax_4.boxplot(df_4, tick_labels=["甲班", "乙班"])
     plt.show()
@@ -231,7 +231,7 @@ def _(mo):
 
 @app.cell
 def _(pd, plt):
-    df_5 = pd.read_csv("data/two_group_scores.csv", header=None)
+    df_5 = pd.read_csv("data/two_group_scores.csv")
     d = df_5.T[0]
     _fig, ax_5 = plt.subplots()
     h = ax_5.hist(d, density=True, histtype="step", cumulative=True)
@@ -251,7 +251,7 @@ def _(mo):
 
 @app.cell
 def _(norm, np, pd, plt, probplot):
-    df_6 = pd.read_csv("data/two_group_scores.csv", header=None)
+    df_6 = pd.read_csv("data/two_group_scores.csv")
     d_2 = df_6.values[0]
     mu, s = (d_2.mean(), d_2.std())
     sd = np.sort(d_2)
@@ -277,11 +277,7 @@ def _(mo):
 
 @app.cell
 def _(np, pd, sem, t):
-    d_3 = (
-        pd.read_csv("data/sample_mean_ci_data.csv", header=None, dtype=float)
-        .to_numpy()
-        .flatten()
-    )
+    d_3 = pd.read_csv("data/sample_mean_ci_data.csv", dtype=float).to_numpy().flatten()
     n_3 = len(d_3)
     xb = d_3.mean()
     se = sem(d_3)
@@ -326,11 +322,7 @@ def _(mo):
 
 @app.cell
 def _(np, pd, ztest):
-    a_5 = (
-        pd.read_csv("data/z_test_sample.csv", header=None, dtype=float)
-        .to_numpy()
-        .flatten()
-    )
+    a_5 = pd.read_csv("data/z_test_sample.csv", dtype=float).to_numpy().flatten()
     ts, _ = ztest(a_5, value=225, alternative="larger")
     print("t 统计量值：", ts)
 
@@ -346,9 +338,7 @@ def _(mo):
 
 @app.cell
 def _(np, pd, ttest_ind):
-    two_sample_df = pd.read_csv(
-        "data/two_sample_t_test_data.csv", header=None, dtype=float
-    )
+    two_sample_df = pd.read_csv("data/two_sample_t_test_data.csv", dtype=float)
     a_6 = two_sample_df.iloc[0].dropna().to_numpy()
     b_2 = two_sample_df.iloc[1].dropna().to_numpy()
     tstat_2, p_3, dof = ttest_ind(a_6, b_2, alternative="larger")
@@ -420,11 +410,7 @@ def _(mo):
 
 @app.cell
 def _(np, pd, ss):
-    d_4 = (
-        pd.read_csv("data/normality_test_sample.csv", header=None, dtype=float)
-        .to_numpy()
-        .ravel()
-    )
+    d_4 = pd.read_csv("data/normality_test_sample.csv", dtype=float).to_numpy().ravel()
     b_3 = d_4[~np.isnan(d_4)]
     xb_3, s_2 = (b_3.mean(), b_3.std(ddof=1))
     st_2, p_6 = ss.kstest(b_3, ss.norm(loc=xb_3, scale=s_2).cdf)
@@ -443,7 +429,7 @@ def _(mo):
 
 @app.cell
 def _(np, pd, sm):
-    a_7 = pd.read_csv("data/one_way_anova_groups.csv", header=None)
+    a_7 = pd.read_csv("data/one_way_anova_groups.csv")
     b_4 = a_7.values.T
     y_2 = b_4[~np.isnan(b_4)]
     x_4 = np.hstack([np.ones(5), np.full(4, 2), np.full(4, 3), np.full(3, 4)])
@@ -464,9 +450,7 @@ def _(mo):
 
 @app.cell
 def _(f, np, pd, sm):
-    arr = pd.read_csv(
-        "data/one_way_anova_data.csv", header=None, dtype=float
-    ).to_numpy()
+    arr = pd.read_csv("data/one_way_anova_data.csv", dtype=float).to_numpy()
     y_3 = arr.flatten()
     x_5 = np.repeat(np.arange(1, 6), 4)
     data_2 = {"x": x_5, "y": y_3}
@@ -490,9 +474,7 @@ def _(mo):
 
 @app.cell
 def _(np, pd, sm):
-    a_8 = pd.read_csv(
-        "data/two_way_anova_additive_data.csv", header=None, dtype=float
-    ).to_numpy()
+    a_8 = pd.read_csv("data/two_way_anova_additive_data.csv", dtype=float).to_numpy()
     x1 = np.repeat(np.arange(1, 5), 3)
     x2 = np.tile(np.arange(1, 4), 4)
     data_3 = {"x1": x1, "x2": x2, "y": a_8.flatten()}
@@ -512,9 +494,7 @@ def _(mo):
 
 @app.cell
 def _(np, pd, sm):
-    a_9 = pd.read_csv(
-        "data/two_way_anova_interaction_data.csv", header=None, dtype=float
-    ).to_numpy()
+    a_9 = pd.read_csv("data/two_way_anova_interaction_data.csv", dtype=float).to_numpy()
     x1_2 = np.repeat(np.arange(1, 5), 6)
     x2_2 = np.tile([1, 1, 2, 2, 3, 3], 4)
     data_4 = {"x1": x1_2, "x2": x2_2, "y": a_9.flatten()}

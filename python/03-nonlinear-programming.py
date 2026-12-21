@@ -85,9 +85,7 @@ def _(mo):
 
 @app.cell
 def _(cp, np, pd):
-    a_2 = pd.read_csv(
-        "data/asset_annual_returns.csv", header=None, dtype=float
-    ).to_numpy()
+    a_2 = pd.read_csv("data/asset_annual_returns.csv", dtype=float).to_numpy()
     mu = a_2.mean(axis=0)
     F = np.cov(a_2.T)
     x_4 = cp.Variable(3, pos=True)
@@ -217,9 +215,7 @@ def _(mo):
 
 @app.cell
 def _(minimize, np, pd):
-    d = pd.read_csv(
-        "data/site_coordinates_demand.csv", header=None, dtype=float
-    ).to_numpy()
+    d = pd.read_csv("data/site_coordinates_demand.csv", dtype=float).to_numpy()
     a_6 = d[0]
     b_5 = d[1]
     c_3 = d[2]

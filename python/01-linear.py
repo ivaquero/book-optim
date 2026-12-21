@@ -242,9 +242,9 @@ def _(mo):
 
 @app.cell
 def _(np, pd):
-    a_2 = pd.read_csv("data/user_item_ratings.csv", header=None, dtype=float).to_numpy()
+    a_2 = pd.read_csv("data/user_item_ratings.csv", dtype=float).to_numpy()
     b = 0.5 * np.corrcoef(a_2.T) + 0.5
-    c = pd.DataFrame(b)
+    c = pd.DataFrame(b, columns=[f"item_{i}" for i in range(b.shape[1])])
     c.to_csv("data/item_similarity_correlation.csv", index=False)
     print("示例人员编号：1")
     user = 1  # 静态构建时使用固定示例值，避免 input() 阻塞
@@ -272,7 +272,7 @@ def _(mo):
 
 @app.cell
 def _(np, pd):
-    a_3 = pd.read_csv("data/user_item_ratings.csv", header=None, dtype=float).to_numpy()
+    a_3 = pd.read_csv("data/user_item_ratings.csv", dtype=float).to_numpy()
     u_2, sigma, _vt = np.linalg.svd(a_3)
     print(sigma)
     cs = np.cumsum(sigma**2)
@@ -281,7 +281,7 @@ def _(np, pd):
     b_2 = np.diag(sigma[:ind]) @ u_2.T[:ind, :] @ a_3
     c_2 = np.linalg.norm(b_2, axis=0, keepdims=True)
     d = 0.5 * b_2.T @ b_2 / (c_2.T @ c_2) + 0.5
-    dd = pd.DataFrame(d)
+    dd = pd.DataFrame(d, columns=[f"item_{i}" for i in range(d.shape[1])])
     dd.to_csv("data/item_similarity_svd.csv", index=False)
     print("示例人员编号：1")
     user_2 = 1  # 静态构建时使用固定示例值，避免 input() 阻塞

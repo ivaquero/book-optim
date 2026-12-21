@@ -62,7 +62,14 @@ def _(np, sp):
     s2 = np.linalg.pinv(Az2) @ B
     print("行最简形为：\n", s1[0])
     print("最小范数解为：\n", s2)
-    np.savetxt("data/matrix_game_payoff.csv", A, fmt="%.0f", delimiter=",")
+    np.savetxt(
+        "data/matrix_game_payoff.csv",
+        A,
+        fmt="%.0f",
+        delimiter=",",
+        header="strategy_1,strategy_2,strategy_3,strategy_4,strategy_5,strategy_6",
+        comments="",
+    )
 
 
 @app.cell(hide_code=True)
@@ -76,9 +83,7 @@ def _(mo):
 
 @app.cell
 def _(cp, np, pd):
-    A_2 = pd.read_csv(
-        "data/matrix_game_payoff.csv", header=None, dtype=float
-    ).to_numpy()
+    A_2 = pd.read_csv("data/matrix_game_payoff.csv", dtype=float).to_numpy()
     x_2 = cp.Variable(6, pos=True)
     y = cp.Variable(6, pos=True)
     u = cp.Variable()

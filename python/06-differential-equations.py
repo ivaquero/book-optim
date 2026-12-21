@@ -221,7 +221,7 @@ def _(mo):
 
 @app.cell
 def _(curve_fit, np, pd):
-    a = pd.read_csv("data/us_population_census.csv", header=None)
+    a = pd.read_csv("data/us_population_census.csv")
     b = a.values
     xd = b[1::2, :]
     xd = xd[~np.isnan(xd)]
@@ -313,7 +313,7 @@ def _(mo):
 
 @app.cell
 def _(np, pd):
-    a_2 = pd.read_csv("data/us_population_census.csv", header=None)
+    a_2 = pd.read_csv("data/us_population_census.csv")
     b_3 = a_2.values
     xd_2 = b_3[1::2, :]
     xd_2 = xd_2[~np.isnan(xd_2)]

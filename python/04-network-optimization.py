@@ -281,7 +281,14 @@ def _(np, nx, plt):
     print("邻接表字典为：\n", G_4.adj)
     print("邻接表列表为：\n", list(G_4.adjacency()))
     print("列表字典为：\n", nx.to_dict_of_lists(G_4))
-    np.savetxt("data/weighted_graph_adjacency.csv", W1, fmt="%d", delimiter=",")
+    np.savetxt(
+        "data/weighted_graph_adjacency.csv",
+        W1,
+        fmt="%d",
+        delimiter=",",
+        header="node_1,node_2,node_3,node_4",
+        comments="",
+    )
     plt.show()
 
 
