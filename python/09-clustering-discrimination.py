@@ -88,8 +88,10 @@ def _(mo):
 
 
 @app.cell
-def _(np, plt, sch):
-    a_3 = np.loadtxt("data/clustering_indicator_samples.csv", delimiter=",")
+def _(np, pd, plt, sch):
+    a_3 = pd.read_csv(
+        "data/clustering_indicator_samples.csv", header=None, dtype=float
+    ).to_numpy()
     n_2 = a_3.shape[0]
     b = (a_3 - a_3.min(axis=0)) / (a_3.max(axis=0) - a_3.min(axis=0))
     z = sch.linkage(b)
@@ -166,8 +168,10 @@ def _(mo):
 
 
 @app.cell
-def _(KMeans, np, plt):
-    a_7 = np.loadtxt("data/clustering_indicator_samples.csv", delimiter=",")
+def _(KMeans, np, pd, plt):
+    a_7 = pd.read_csv(
+        "data/clustering_indicator_samples.csv", header=None, dtype=float
+    ).to_numpy()
     b_2 = (a_7 - a_7.min(axis=0)) / (a_7.max(axis=0) - a_7.min(axis=0))
     SSE = []
     K = range(1, len(a_7) + 1)
@@ -189,8 +193,10 @@ def _(mo):
 
 
 @app.cell
-def _(KMeans, np, plt, silhouette_score):
-    a_8 = np.loadtxt("data/clustering_indicator_samples.csv", delimiter=",")
+def _(KMeans, np, pd, plt, silhouette_score):
+    a_8 = pd.read_csv(
+        "data/clustering_indicator_samples.csv", header=None, dtype=float
+    ).to_numpy()
     b_3 = (a_8 - a_8.min(axis=0)) / (a_8.max(axis=0) - a_8.min(axis=0))
     S = []
     K_2 = range(2, len(a_8))
@@ -273,8 +279,10 @@ def _(mo):
 
 
 @app.cell
-def _(LDA, inv, np):
-    a_11 = np.loadtxt("data/fisher_discriminant_samples.csv", delimiter=",")
+def _(LDA, inv, np, pd):
+    a_11 = pd.read_csv(
+        "data/fisher_discriminant_samples.csv", header=None, dtype=float
+    ).to_numpy()
     a1 = a_11[:5, :]
     a2 = a_11[5:10, :]
     x_2 = a_11[10:, :]

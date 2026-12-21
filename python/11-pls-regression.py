@@ -24,12 +24,13 @@ def _(mo):
 def _():
     import matplotlib.pyplot as plt
     import numpy as np
+    import pandas as pd
     from scipy.stats import zscore
     from sklearn.cross_decomposition import PLSRegression
     from sklearn.metrics import mean_squared_error
     from sklearn.model_selection import cross_val_predict
 
-    return (PLSRegression, cross_val_predict, mean_squared_error, np, plt, zscore)
+    return (PLSRegression, cross_val_predict, mean_squared_error, np, pd, plt, zscore)
 
 
 @app.cell
@@ -52,8 +53,10 @@ def _(mo):
 
 
 @app.cell
-def _(PLSRegression, cross_val_predict, mean_squared_error, np, plt, zscore):
-    d0 = np.loadtxt("data/athlete_fitness_test_data.csv", delimiter=",")
+def _(PLSRegression, cross_val_predict, mean_squared_error, np, pd, plt, zscore):
+    d0 = pd.read_csv(
+        "data/athlete_fitness_test_data.csv", header=None, dtype=float
+    ).to_numpy()
     N = d0.shape[0]
     mu = d0.mean(axis=0)
     s = d0.std(axis=0, ddof=1)
@@ -120,8 +123,10 @@ def _(mo):
 
 
 @app.cell
-def _(PLSRegression, cross_val_predict, mean_squared_error, np, zscore):
-    d0_2 = np.loadtxt("data/pls_calibration_data.csv", delimiter=",")
+def _(PLSRegression, cross_val_predict, mean_squared_error, np, pd, zscore):
+    d0_2 = pd.read_csv(
+        "data/pls_calibration_data.csv", header=None, dtype=float
+    ).to_numpy()
     mu_2 = d0_2.mean(axis=0)
     s_2 = d0_2.std(axis=0, ddof=1)
     d_2 = zscore(d0_2, ddof=1)

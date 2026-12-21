@@ -24,10 +24,11 @@ def _(mo):
 def _():
     import cvxpy as cp
     import numpy as np
+    import pandas as pd
     import sympy as sp
     from scipy.optimize import minimize
 
-    return cp, minimize, np, sp
+    return cp, minimize, np, pd, sp
 
 
 @app.cell(hide_code=True)
@@ -74,8 +75,10 @@ def _(mo):
 
 
 @app.cell
-def _(cp, np):
-    A_2 = np.loadtxt("data/matrix_game_payoff.csv", delimiter=",")
+def _(cp, np, pd):
+    A_2 = pd.read_csv(
+        "data/matrix_game_payoff.csv", header=None, dtype=float
+    ).to_numpy()
     x_2 = cp.Variable(6, pos=True)
     y = cp.Variable(6, pos=True)
     u = cp.Variable()

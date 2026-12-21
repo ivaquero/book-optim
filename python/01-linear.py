@@ -242,7 +242,7 @@ def _(mo):
 
 @app.cell
 def _(np, pd):
-    a_2 = np.loadtxt("data/user_item_ratings.csv", delimiter=",")
+    a_2 = pd.read_csv("data/user_item_ratings.csv", header=None, dtype=float).to_numpy()
     b = 0.5 * np.corrcoef(a_2.T) + 0.5
     c = pd.DataFrame(b)
     c.to_csv("data/item_similarity_correlation.csv", index=False)
@@ -272,7 +272,7 @@ def _(mo):
 
 @app.cell
 def _(np, pd):
-    a_3 = np.loadtxt("data/user_item_ratings.csv", delimiter=",")
+    a_3 = pd.read_csv("data/user_item_ratings.csv", header=None, dtype=float).to_numpy()
     u_2, sigma, _vt = np.linalg.svd(a_3)
     print(sigma)
     cs = np.cumsum(sigma**2)

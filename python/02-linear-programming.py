@@ -134,9 +134,34 @@ def _(mo):
 
 @app.cell
 def _(cp, np, pd):
-    c_2 = np.genfromtxt("data/transport_cost_supply_demand.csv", dtype=float, max_rows=6, usecols=range(8), delimiter=",")
-    e = np.genfromtxt("data/transport_cost_supply_demand.csv", dtype=float, max_rows=6, usecols=8, delimiter=",")
-    d = np.genfromtxt("data/transport_cost_supply_demand.csv", dtype=float, skip_header=6, delimiter=",")
+    c_2 = pd.read_csv(
+        "data/transport_cost_supply_demand.csv",
+        header=None,
+        usecols=range(8),
+        nrows=6,
+        dtype=float,
+    ).to_numpy()
+    e = (
+        pd.read_csv(
+            "data/transport_cost_supply_demand.csv",
+            header=None,
+            usecols=[8],
+            nrows=6,
+            dtype=float,
+        )
+        .to_numpy()
+        .ravel()
+    )
+    d = (
+        pd.read_csv(
+            "data/transport_cost_supply_demand.csv",
+            header=None,
+            skiprows=6,
+            dtype=float,
+        )
+        .to_numpy()
+        .ravel()
+    )
     x_4 = cp.Variable((6, 8), pos=True)
     obj_5 = cp.Minimize(cp.sum(cp.multiply(c_2, x_4)))
     con_2 = [cp.sum(x_4, axis=0) == d, cp.sum(x_4, axis=1) <= e]
@@ -235,8 +260,10 @@ def _(mo):
 
 
 @app.cell
-def _(cp, np):
-    c_4 = np.loadtxt("data/assignment_cost_matrix.csv", delimiter=",")
+def _(cp, np, pd):
+    c_4 = pd.read_csv(
+        "data/assignment_cost_matrix.csv", header=None, dtype=float
+    ).to_numpy()
     x_8 = cp.Variable((4, 5), integer=True)
     obj_9 = cp.Minimize(cp.sum(cp.multiply(c_4, x_8)))
     cons_6 = [x_8 >= 0, x_8 <= 1, cp.sum(x_8, axis=0) == 1, cp.sum(x_8, axis=1) <= 2]
@@ -256,8 +283,10 @@ def _(mo):
 
 
 @app.cell
-def _(cp, np):
-    a_3 = np.loadtxt("data/candidate_site_coordinates.csv", delimiter=",")
+def _(cp, np, pd):
+    a_3 = pd.read_csv(
+        "data/candidate_site_coordinates.csv", header=None, dtype=float
+    ).to_numpy()
     d_3 = np.zeros((10, 10))
     for i_3 in range(10):
         for j in range(10):

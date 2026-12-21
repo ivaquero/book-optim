@@ -24,10 +24,11 @@ def _(mo):
 def _():
     import matplotlib.pyplot as plt
     import numpy as np
+    import pandas as pd
     from sklearn.linear_model import Perceptron
     from sklearn.neural_network import MLPClassifier, MLPRegressor
 
-    return MLPClassifier, MLPRegressor, Perceptron, np, plt
+    return MLPClassifier, MLPRegressor, Perceptron, np, pd, plt
 
 
 @app.cell
@@ -77,9 +78,12 @@ def _(mo):
 
 
 @app.cell
-def _(np):
-    with open("data/binary_state_sequence.csv") as f_2:
-        s_2 = f_2.read().replace("\n", "")
+def _(np, pd):
+    s_2 = "".join(
+        pd.read_csv("data/binary_state_sequence.csv", header=None, dtype=str)
+        .to_numpy()
+        .ravel()
+    )
     a = np.zeros((2, 2))
 
     def mfind(s, c):
@@ -102,9 +106,12 @@ def _(mo):
 
 
 @app.cell
-def _(np):
-    with open("data/four_state_sequence.csv") as f_3:
-        s_3 = f_3.read().replace(",", "").replace("\n", "")
+def _(np, pd):
+    s_3 = "".join(
+        pd.read_csv("data/four_state_sequence.csv", header=None, dtype=str)
+        .to_numpy()
+        .ravel()
+    )
     a_2 = np.zeros((4, 4))
 
     def mfind_2(s, c):
@@ -214,8 +221,10 @@ def _(mo):
 
 
 @app.cell
-def _(MLPClassifier, np):
-    a_5 = np.loadtxt("data/mlp_classification_samples.csv", delimiter=",")
+def _(MLPClassifier, np, pd):
+    a_5 = pd.read_csv(
+        "data/mlp_classification_samples.csv", header=None, dtype=float
+    ).to_numpy()
     x0_3 = a_5[:10, :]
     x_5 = a_5[10:, :]
     m1 = x0_3.max(axis=0)
@@ -244,8 +253,10 @@ def _(mo):
 
 
 @app.cell
-def _(MLPRegressor, np, plt):
-    a_6 = np.loadtxt("data/mlp_regression_samples.csv", delimiter=",")
+def _(MLPRegressor, np, pd, plt):
+    a_6 = pd.read_csv(
+        "data/mlp_regression_samples.csv", header=None, dtype=float
+    ).to_numpy()
     x0_4 = a_6[:, :3]
     y0_3 = a_6[:, 3]
     m1_2 = x0_4.max(axis=0)

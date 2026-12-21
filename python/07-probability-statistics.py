@@ -276,8 +276,12 @@ def _(mo):
 
 
 @app.cell
-def _(np, sem, t):
-    d_3 = np.loadtxt("data/sample_mean_ci_data.csv", delimiter=",").flatten()
+def _(np, pd, sem, t):
+    d_3 = (
+        pd.read_csv("data/sample_mean_ci_data.csv", header=None, dtype=float)
+        .to_numpy()
+        .flatten()
+    )
     n_3 = len(d_3)
     xb = d_3.mean()
     se = sem(d_3)
@@ -321,8 +325,12 @@ def _(mo):
 
 
 @app.cell
-def _(np, ztest):
-    a_5 = np.loadtxt("data/z_test_sample.csv", delimiter=",").flatten()
+def _(np, pd, ztest):
+    a_5 = (
+        pd.read_csv("data/z_test_sample.csv", header=None, dtype=float)
+        .to_numpy()
+        .flatten()
+    )
     ts, _ = ztest(a_5, value=225, alternative="larger")
     print("t 统计量值：", ts)
 
@@ -337,11 +345,12 @@ def _(mo):
 
 
 @app.cell
-def _(np, ttest_ind):
-    with open("data/two_sample_t_test_data.csv") as fh:
-        lines = fh.readlines()
-    a_6 = np.array(lines[0].split(","), dtype=float)
-    b_2 = np.array(lines[1].split(","), dtype=float)
+def _(np, pd, ttest_ind):
+    two_sample_df = pd.read_csv(
+        "data/two_sample_t_test_data.csv", header=None, dtype=float
+    )
+    a_6 = two_sample_df.iloc[0].dropna().to_numpy()
+    b_2 = two_sample_df.iloc[1].dropna().to_numpy()
     tstat_2, p_3, dof = ttest_ind(a_6, b_2, alternative="larger")
     print("检验统计量为：", tstat_2)
     print("p 值为:", p_3)
@@ -410,10 +419,13 @@ def _(mo):
 
 
 @app.cell
-def _(np, ss):
-    with open("data/normality_test_sample.csv") as fh_2:
-        d_4 = fh_2.readlines()
-    b_3 = np.array([float(e) for line in d_4 for e in line.split(",")])
+def _(np, pd, ss):
+    d_4 = (
+        pd.read_csv("data/normality_test_sample.csv", header=None, dtype=float)
+        .to_numpy()
+        .ravel()
+    )
+    b_3 = d_4[~np.isnan(d_4)]
     xb_3, s_2 = (b_3.mean(), b_3.std(ddof=1))
     st_2, p_6 = ss.kstest(b_3, ss.norm(loc=xb_3, scale=s_2).cdf)
     print("统计量：", round(st_2, 4))
@@ -451,8 +463,10 @@ def _(mo):
 
 
 @app.cell
-def _(f, np, sm):
-    arr = np.loadtxt("data/one_way_anova_data.csv", delimiter=",")
+def _(f, np, pd, sm):
+    arr = pd.read_csv(
+        "data/one_way_anova_data.csv", header=None, dtype=float
+    ).to_numpy()
     y_3 = arr.flatten()
     x_5 = np.repeat(np.arange(1, 6), 4)
     data_2 = {"x": x_5, "y": y_3}
@@ -475,8 +489,10 @@ def _(mo):
 
 
 @app.cell
-def _(np, sm):
-    a_8 = np.loadtxt("data/two_way_anova_additive_data.csv", delimiter=",")
+def _(np, pd, sm):
+    a_8 = pd.read_csv(
+        "data/two_way_anova_additive_data.csv", header=None, dtype=float
+    ).to_numpy()
     x1 = np.repeat(np.arange(1, 5), 3)
     x2 = np.tile(np.arange(1, 4), 4)
     data_3 = {"x1": x1, "x2": x2, "y": a_8.flatten()}
@@ -495,8 +511,10 @@ def _(mo):
 
 
 @app.cell
-def _(np, sm):
-    a_9 = np.loadtxt("data/two_way_anova_interaction_data.csv", delimiter=",")
+def _(np, pd, sm):
+    a_9 = pd.read_csv(
+        "data/two_way_anova_interaction_data.csv", header=None, dtype=float
+    ).to_numpy()
     x1_2 = np.repeat(np.arange(1, 5), 6)
     x2_2 = np.tile([1, 1, 2, 2, 3, 3], 4)
     data_4 = {"x1": x1_2, "x2": x2_2, "y": a_9.flatten()}

@@ -25,6 +25,7 @@ def _():
     import cvxpy as cp
     import matplotlib.pyplot as plt
     import numpy as np
+    import pandas as pd
     from numpy.linalg import norm
     from scipy.interpolate import (
         BarycentricInterpolator,
@@ -59,6 +60,7 @@ def _():
         leastsq,
         norm,
         np,
+        pd,
         plt,
     )
 
@@ -163,8 +165,10 @@ def _(mo):
 
 
 @app.cell
-def _(BarycentricInterpolator, interp1d, np, plt):
-    a_2 = np.loadtxt("data/interpolation_sample_points.csv", delimiter=",")
+def _(BarycentricInterpolator, interp1d, np, pd, plt):
+    a_2 = pd.read_csv(
+        "data/interpolation_sample_points.csv", header=None, dtype=float
+    ).to_numpy()
     x0_4 = a_2[0]
     y0_3 = a_2[1]
     x_2 = np.linspace(0, 15, 151)
@@ -228,8 +232,10 @@ def _(mo):
 
 
 @app.cell
-def _(UnivariateSpline, np, plt):
-    a_3 = np.loadtxt("data/interpolation_region_bounds.csv", delimiter=",")
+def _(UnivariateSpline, np, pd, plt):
+    a_3 = pd.read_csv(
+        "data/interpolation_region_bounds.csv", header=None, dtype=float
+    ).to_numpy()
     x0_5 = a_3[::3].flatten()
     y1_2 = a_3[1::3].flatten()
     y2_2 = a_3[2::3].flatten()
@@ -262,8 +268,10 @@ def _(mo):
 
 
 @app.cell
-def _(np):
-    a_4 = np.loadtxt("data/interpolation_region_bounds.csv", delimiter=",")
+def _(np, pd):
+    a_4 = pd.read_csv(
+        "data/interpolation_region_bounds.csv", header=None, dtype=float
+    ).to_numpy()
     x0_6 = a_4[::3].flatten()
     y1_3 = a_4[1::3].flatten()
     y2_3 = a_4[2::3].flatten()
@@ -286,13 +294,15 @@ def _(mo):
     mo.md(r"""
     ## 5.7  高程网格的双线性插值与曲面面积
 
-    `np.loadtxt("data/terrain_elevation_grid.csv", delimiter=",")` 读入高程矩阵 z（列对应 $x=0,100,\dots,1400$，行对应 $y=1200,1100,\dots,0$），`interp2d(x, y, z)` 作双线性插值，在加密网格 xn=linspace(0,1400,141)、yn=linspace(0,1200,121) 上计算插值点的函数值 zn。对每个网格小方格用对角线 p1–p3 分成两个三角形：`norm`（numpy.linalg）计算三边长，Heron 公式 $\sqrt{L(L-a)(L-b)(L-c)}$ 求两个三角形面积并累加为曲面总面积 s（打印）。左子图 `contour` 等高线并加标签，右子图 `projection="3d"` 用 `plot_surface` 绘制地形曲面（viridis 色图）（源程序 ex7_7.py）。
+    `pd.read_csv("data/terrain_elevation_grid.csv", header=None, dtype=float).to_numpy()` 读入高程矩阵 z（列对应 $x=0,100,\dots,1400$，行对应 $y=1200,1100,\dots,0$），`interp2d(x, y, z)` 作双线性插值，在加密网格 xn=linspace(0,1400,141)、yn=linspace(0,1200,121) 上计算插值点的函数值 zn。对每个网格小方格用对角线 p1–p3 分成两个三角形：`norm`（numpy.linalg）计算三边长，Heron 公式 $\sqrt{L(L-a)(L-b)(L-c)}$ 求两个三角形面积并累加为曲面总面积 s（打印）。左子图 `contour` 等高线并加标签，右子图 `projection="3d"` 用 `plot_surface` 绘制地形曲面（viridis 色图）（源程序 ex7_7.py）。
     """)
 
 
 @app.cell
-def _(interp2d, norm, np, plt):
-    z_2 = np.loadtxt("data/terrain_elevation_grid.csv", delimiter=",")
+def _(interp2d, norm, np, pd, plt):
+    z_2 = pd.read_csv(
+        "data/terrain_elevation_grid.csv", header=None, dtype=float
+    ).to_numpy()
     x_4 = np.arange(0, 1500, 100)
     y_2 = np.arange(1200, -100, -100)
     f_2 = interp2d(x_4, y_2, z_2)
@@ -342,8 +352,10 @@ def _(mo):
 
 
 @app.cell
-def _(interp2d, np):
-    z0 = np.loadtxt("data/elevation_grid_sample.csv", delimiter=",")
+def _(interp2d, np, pd):
+    z0 = pd.read_csv(
+        "data/elevation_grid_sample.csv", header=None, dtype=float
+    ).to_numpy()
     x0_7 = np.linspace(100, 500, 5)
     y0_4 = np.linspace(100, 400, 4)
     f_3 = interp2d(x0_7, y0_4, z0, "cubic")
@@ -367,8 +379,10 @@ def _(mo):
 
 
 @app.cell
-def _(griddata, np, plt):
-    a_5 = np.loadtxt("data/scattered_surface_points.csv", delimiter=",")
+def _(griddata, np, pd, plt):
+    a_5 = pd.read_csv(
+        "data/scattered_surface_points.csv", header=None, dtype=float
+    ).to_numpy()
     x_5 = a_5[0]
     y_3 = a_5[1]
     z_3 = -a_5[2]
@@ -423,8 +437,10 @@ def _(mo):
 
 
 @app.cell
-def _(np, plt):
-    a_6 = np.loadtxt("data/conic_curve_points.csv", delimiter=",")
+def _(np, pd, plt):
+    a_6 = pd.read_csv(
+        "data/conic_curve_points.csv", header=None, dtype=float
+    ).to_numpy()
     x_6 = a_6[0]
     y_5 = a_6[1]
     A_3 = np.vstack([x_6**2, x_6 * y_5, y_5**2, x_6, y_5]).T
@@ -456,8 +472,10 @@ def _(mo):
 
 
 @app.cell
-def _(cp, np):
-    a_7 = np.loadtxt("data/exp_log_curve_points.csv", delimiter=",")
+def _(cp, np, pd):
+    a_7 = pd.read_csv(
+        "data/exp_log_curve_points.csv", header=None, dtype=float
+    ).to_numpy()
     x0_8 = a_7[0]
     y0_5 = a_7[1]
     t_3 = cp.Variable(2, pos=True)
@@ -479,8 +497,10 @@ def _(mo):
 
 
 @app.cell
-def _(np):
-    a_8 = np.loadtxt("data/exponential_growth_points.csv", delimiter=",")
+def _(np, pd):
+    a_8 = pd.read_csv(
+        "data/exponential_growth_points.csv", header=None, dtype=float
+    ).to_numpy()
     t_4 = a_8[0]
     y_6 = np.log(a_8[1])
     p_5 = np.polyfit(t_4, y_6, 1)
@@ -499,8 +519,10 @@ def _(mo):
 
 
 @app.cell
-def _(curve_fit, np):
-    a_9 = np.loadtxt("data/exponential_growth_points.csv", delimiter=",")
+def _(curve_fit, np, pd):
+    a_9 = pd.read_csv(
+        "data/exponential_growth_points.csv", header=None, dtype=float
+    ).to_numpy()
     t0_2 = a_9[0]
     y0_6 = a_9[1]
 
@@ -642,8 +664,10 @@ def _(mo):
 
 
 @app.cell
-def _(interp1d, np, plt):
-    a_10 = np.loadtxt("data/water_flow_sediment.csv", delimiter=",")
+def _(interp1d, np, pd, plt):
+    a_10 = pd.read_csv(
+        "data/water_flow_sediment.csv", header=None, dtype=float
+    ).to_numpy()
     liu = a_10[::2, :].flatten()
     sha = a_10[1::2, :].flatten()
     y_10 = sha * liu
