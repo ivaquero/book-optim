@@ -27,11 +27,11 @@ def _():
     import numpy as np
     from numpy.linalg import norm
     from scipy.interpolate import (
+        BarycentricInterpolator,
         RegularGridInterpolator,
         UnivariateSpline,
         griddata,
         interp1d,
-        lagrange,
     )
     from scipy.optimize import curve_fit, least_squares, leastsq
 
@@ -48,13 +48,13 @@ def _():
         return evaluate
 
     return (
+        BarycentricInterpolator,
         UnivariateSpline,
         cp,
         curve_fit,
         griddata,
         interp1d,
         interp2d,
-        lagrange,
         least_squares,
         leastsq,
         norm,
@@ -68,12 +68,9 @@ def _(plt):
     from matplotlib import font_manager
 
     installed_fonts = {f.name for f in font_manager.fontManager.ttflist}
-    cjk_fonts = ["SimHei", "Noto Sans CJK SC", "Noto Sans SC", "Microsoft YaHei"]
-    plt.rc("text", usetex=False)
-    plt.rc("font", size=15)
-    plt.rc("font", family=[f for f in cjk_fonts if f in installed_fonts] or ["DejaVu Sans"])
+    cjk_fonts = ["SimHei", "Noto Sans CJK SC", "Microsoft YaHei", "DejaVu Sans"]
+    plt.rc("font", size=16, family=[f for f in cjk_fonts if f in installed_fonts])
     plt.rc("axes", unicode_minus=False)
-    plt.rc("font", size=16)
 
 
 @app.cell(hide_code=True)
@@ -106,17 +103,23 @@ def _(mo):
     mo.md(r"""
     ## 5.2  拉格朗日插值多项式的系数
 
-    对同样 6 个数据点，`scipy.interpolate.lagrange(x0, y0)` 直接返回过全点的插值多项式系数（从高次幂到低次幂），打印系数并用 `np.polyval` 计算 $x=1.5,\;2.6$ 处的预测函数值，结果与 5.1 的 Vandermonde 求逆法一致（源程序 ex7_2.py）。
+    对同样 6 个数据点，`scipy.interpolate.BarycentricInterpolator(x0, y0)` 以重心形式构造过全点的插值多项式（数值稳定，不直接保存幂基系数）。利用 $p(x)=\sum_k p^{(k)}(0)x^k/k!$，由 `derivatives(0, der=len(x0))` 取 $x=0$ 处各阶导数换算出从高次幂到低次幂的系数，打印系数并用 `np.polyval` 计算 $x=1.5,\;2.6$ 处的预测函数值，结果与 5.1 的 Vandermonde 求逆法一致（源程序 ex7_2.py）。
     """)
 
 
 @app.cell
-def _(lagrange, np):
+def _(BarycentricInterpolator, np):
+    from math import factorial
+
     x0_2 = np.arange(1, 7)
     y0_2 = np.array([16, 18, 21, 17, 15, 12])
-    p_2 = lagrange(x0_2, y0_2)
-    print("从高次幂到低次幂的系数为：", np.round(p_2, 4))
-    yh_2 = np.polyval(p_2, [1.5, 2.6])
+    p_2 = BarycentricInterpolator(x0_2, y0_2)
+    derivatives_2 = p_2.derivatives(0, der=len(x0_2))
+    coefficients_2 = np.array(
+        [derivatives_2[k] / factorial(k) for k in range(len(x0_2) - 1, -1, -1)]
+    )
+    print("从高次幂到低次幂的系数为：", np.round(coefficients_2, 4))
+    yh_2 = np.polyval(coefficients_2, [1.5, 2.6])
     print("预测值为：", np.round(yh_2, 4))
 
 
@@ -125,18 +128,18 @@ def _(mo):
     mo.md(r"""
     ## 5.3  等距拉格朗日插值与 Runge 现象
 
-    对 Runge 函数 $f(x)=\frac{1}{1+x^2}$，在 $[-5,5]$ 的等距节点 `np.linspace(-5, 5, n+1)` 上分别作 $n=6,8,10$ 的拉格朗日插值：`fun(n)` 返回 $n$ 次插值多项式的系数。循环中每个 $n$ 新建一个画布绘制对应插值曲线（线型取 `s=["--*b", "-.", "-p"]`），循环结束后在最后一个子图的坐标轴上叠加真实曲线 $1/(1+x^2)$，图例依次为 $n=6$、$n=8$、$n=10$ 与真实函数，演示等距高次插值在区间端部附近显著偏离真函数的 Runge 现象（源程序 ex7_3.py）。
+    对 Runge 函数 $f(x)=\frac{1}{1+x^2}$，在 $[-5,5]$ 的等距节点 `np.linspace(-5, 5, n+1)` 上分别作 $n=6,8,10$ 的拉格朗日插值：`fun(n)` 返回 $n$ 次 `BarycentricInterpolator` 插值多项式对象。循环中每个 $n$ 新建一个画布绘制对应插值曲线（线型取 `s=["--*b", "-.", "-p"]`），循环结束后在最后一个子图的坐标轴上叠加真实曲线 $1/(1+x^2)$，图例依次为 $n=6$、$n=8$、$n=10$ 与真实函数，演示等距高次插值在区间端部附近显著偏离真函数的 Runge 现象（源程序 ex7_3.py）。
     """)
 
 
 @app.cell
-def _(lagrange, np, plt):
+def _(BarycentricInterpolator, np, plt):
     def yx(x):
         return 1 / (1 + x**2)
 
     def fun(n):
         x = np.linspace(-5, 5, n + 1)
-        return lagrange(x, yx(x))
+        return BarycentricInterpolator(x, yx(x))
 
     x0_3 = np.linspace(-5, 5, 100)
     N = [6, 8, 10]
@@ -144,7 +147,7 @@ def _(lagrange, np, plt):
     for k in range(len(N)):
         p_3 = fun(N[k])
         _fig, ax_2 = plt.subplots()
-        ax_2.plot(x0_3, np.polyval(p_3, x0_3), s_2[k])
+        ax_2.plot(x0_3, p_3(x0_3), s_2[k])
     ax_2.plot(x0_3, yx(x0_3))
     ax_2.legend(["$n=6$", "$n=8$", "$n=10$", "$1/(1+x^2)$"])
     plt.show()
@@ -155,20 +158,20 @@ def _(mo):
     mo.md(r"""
     ## 5.4  一维三种插值方法的比较
 
-    读取 `data/7_4.txt`（第 1 行横坐标 x0、第 2 行纵坐标 y0），在 `np.linspace(0, 15, 151)` 上做三种插值：`interp1d(x0, y0)` 分段线性插值、`lagrange(x0, y0)` 多项式插值（用 `np.polyval` 求值）、`interp1d(..., "cubic")` 三次样条插值。对三次样条结果以差分商 `dy/dx` 的首个分量作为 $x=0$ 处斜率的数值解 dyx0；在尾段 `y3[130:]` 中找最小值 ymin 及其对应横坐标列表 xmin，三者均打印。最后 `plt.subplots(1, 3)` 并排三个子图分别绘制三种插值曲线，标题依次为“分段线性插值”“Lagrange 插值”“三次样条插值”（源程序 ex7_4.py）。
+    读取 `data/7_4.txt`（第 1 行横坐标 x0、第 2 行纵坐标 y0），在 `np.linspace(0, 15, 151)` 上做三种插值：`interp1d(x0, y0)` 分段线性插值、`BarycentricInterpolator(x0, y0)` 多项式插值、`interp1d(..., "cubic")` 三次样条插值。对三次样条结果以差分商 `dy/dx` 的首个分量作为 $x=0$ 处斜率的数值解 dyx0；在尾段 `y3[130:]` 中找最小值 ymin 及其对应横坐标列表 xmin，三者均打印。最后 `plt.subplots(1, 3)` 并排三个子图分别绘制三种插值曲线，标题依次为“分段线性插值”“Lagrange 插值”“三次样条插值”（源程序 ex7_4.py）。
     """)
 
 
 @app.cell
-def _(interp1d, lagrange, np, plt):
+def _(BarycentricInterpolator, interp1d, np, plt):
     a_2 = np.loadtxt("data/7_4.txt")
     x0_4 = a_2[0]
     y0_3 = a_2[1]
     x_2 = np.linspace(0, 15, 151)
     yx1 = interp1d(x0_4, y0_3)
     y1 = yx1(x_2)
-    p2 = lagrange(x0_4, y0_3)
-    y2 = np.polyval(p2, x_2)
+    p2 = BarycentricInterpolator(x0_4, y0_3)
+    y2 = p2(x_2)
     yx3 = interp1d(x0_4, y0_3, "cubic")
     y3 = yx3(x_2)
     dx = np.diff(x_2)

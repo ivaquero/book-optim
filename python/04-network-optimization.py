@@ -544,10 +544,19 @@ def _(cp, np):
     x_3 = cp.Variable((9, 9), integer=True)
     u = cp.Variable(9, pos=True)
     obj_3 = cp.Minimize(cp.sum(cp.multiply(a_4, x_3)))
-    con_3 = [cp.sum(x_3[0, :]) >= 1, u[0] == 0, u[1:] >= 1, u[1:] <= 8, x_3 >= 0, x_3 <= 1]
+    con_3 = [
+        cp.sum(x_3[0, :]) >= 1,
+        u[0] == 0,
+        u[1:] >= 1,
+        u[1:] <= 8,
+        x_3 >= 0,
+        x_3 <= 1,
+    ]
     con_3.extend(sum(x_3[:, i_4]) == 1 for i_4 in range(1, 9))
     con_3.extend(
-        u[i_4] - u[j_3] + 9 * x_3[i_4, j_3] <= 8 for i_4 in range(9) for j_3 in range(1, 9)
+        u[i_4] - u[j_3] + 9 * x_3[i_4, j_3] <= 8
+        for i_4 in range(9)
+        for j_3 in range(1, 9)
     )
     prob_3 = cp.Problem(obj_3, con_3)
     prob_3.solve(solver="GLPK_MI")
@@ -770,7 +779,9 @@ def _(np, nx):
     ]
     G_12 = nx.DiGraph()
     for k_3 in range(len(L_9)):
-        G_12.add_edge(L_9[k_3][0], L_9[k_3][1], capacity=L_9[k_3][2], weight=L_9[k_3][3])
+        G_12.add_edge(
+            L_9[k_3][0], L_9[k_3][1], capacity=L_9[k_3][2], weight=L_9[k_3][3]
+        )
     maxFlow = nx.max_flow_min_cost(G_12, "vs", "vt")
     print("所求最大流为：", maxFlow)
     mincost = nx.cost_of_flow(G_12, maxFlow)
@@ -813,7 +824,10 @@ def _(cp):
         (7, 8, 15),
     ]
     obj_6 = cp.Minimize(sum(x_6))
-    con_6 = [x_6[L_10[k_4][1] - 1] >= x_6[L_10[k_4][0] - 1] + L_10[k_4][2] for k_4 in range(len(L_10))]
+    con_6 = [
+        x_6[L_10[k_4][1] - 1] >= x_6[L_10[k_4][0] - 1] + L_10[k_4][2]
+        for k_4 in range(len(L_10))
+    ]
     prob_6 = cp.Problem(obj_6, con_6)
     prob_6.solve(solver="GLPK_MI")
     print("最优值为", prob_6.value)
@@ -850,7 +864,10 @@ def _(cp, np):
         (7, 8, 15),
     ]
     obj_7 = cp.Minimize(sum(x_7))
-    con_7 = [x_7[L_11[k_5][1] - 1] >= x_7[L_11[k_5][0] - 1] + L_11[k_5][2] for k_5 in range(len(L_11))]
+    con_7 = [
+        x_7[L_11[k_5][1] - 1] >= x_7[L_11[k_5][0] - 1] + L_11[k_5][2]
+        for k_5 in range(len(L_11))
+    ]
     prob_7 = cp.Problem(obj_7, con_7)
     prob_7.solve(solver="GLPK_MI")
     print("最优值为", prob_7.value)
@@ -956,10 +973,14 @@ def _(cp, np):
     con_9 = [x_9[7] - x_9[0] <= 49, y_3 >= 0]
     for i_11 in range(len(L_13)):
         con_9.append(
-            x_9[L_13[i_11][1] - 1] - x_9[L_13[i_11][0] - 1] + y_3[L_13[i_11][0] - 1, L_13[i_11][1] - 1]
+            x_9[L_13[i_11][1] - 1]
+            - x_9[L_13[i_11][0] - 1]
+            + y_3[L_13[i_11][0] - 1, L_13[i_11][1] - 1]
             >= L_13[i_11][2]
         )
-        con_9.append(y_3[L_13[i_11][0] - 1, L_13[i_11][1] - 1] <= L_13[i_11][2] - L_13[i_11][3])
+        con_9.append(
+            y_3[L_13[i_11][0] - 1, L_13[i_11][1] - 1] <= L_13[i_11][2] - L_13[i_11][3]
+        )
     prob_9 = cp.Problem(obj_9, con_9)
     prob_9.solve(solver="GLPK_MI")
     print("最优值为", prob_9.value)
@@ -1007,10 +1028,14 @@ def _(cp, np):
     con_10 = [x_10[7] - x_10[0] <= 49, y_4 >= 0]
     for i_12 in range(len(L_14)):
         con_10.append(
-            x_10[L_14[i_12][1] - 1] - x_10[L_14[i_12][0] - 1] + y_4[L_14[i_12][0] - 1, L_14[i_12][1] - 1]
+            x_10[L_14[i_12][1] - 1]
+            - x_10[L_14[i_12][0] - 1]
+            + y_4[L_14[i_12][0] - 1, L_14[i_12][1] - 1]
             >= L_14[i_12][2]
         )
-        con_10.append(y_4[L_14[i_12][0] - 1, L_14[i_12][1] - 1] <= L_14[i_12][2] - L_14[i_12][3])
+        con_10.append(
+            y_4[L_14[i_12][0] - 1, L_14[i_12][1] - 1] <= L_14[i_12][2] - L_14[i_12][3]
+        )
     prob_10 = cp.Problem(obj_10, con_10)
     prob_10.solve(solver="GLPK_MI")
     print("最优值为", prob_10.value)
@@ -1032,7 +1057,9 @@ def _(cp, np):
             [
                 L_14[i_12][0],
                 L_14[i_12][1],
-                z_3[L_14[i_12][1] - 1] - L_14[i_12][2] + yy[L_14[i_12][0] - 1, L_14[i_12][1] - 1],
+                z_3[L_14[i_12][1] - 1]
+                - L_14[i_12][2]
+                + yy[L_14[i_12][0] - 1, L_14[i_12][1] - 1],
             ]
         )
     print(es_2)
@@ -1083,7 +1110,8 @@ def _(cp, norm, np):
         out_2 = np.where(L_15[:, 0] == k_8)[0]
         ind_4 = np.where(L_15[:, 1] == k_8)[0]
         con_11.append(
-            cp.sum(x_11[L_15[ind_4, 0] - 1, k_8 - 1]) == cp.sum(x_11[k_8 - 1, L_15[out_2, 1] - 1])
+            cp.sum(x_11[L_15[ind_4, 0] - 1, k_8 - 1])
+            == cp.sum(x_11[k_8 - 1, L_15[out_2, 1] - 1])
         )
     ind_4 = np.where(L_15[:, 1] == n_7)
     con_11.append(cp.sum(x_11[L_15[ind_4, 0] - 1, n_7 - 1]) == 1)

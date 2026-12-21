@@ -56,11 +56,8 @@ def _(plt):
     from matplotlib import font_manager
 
     installed_fonts = {f.name for f in font_manager.fontManager.ttflist}
-    cjk_fonts = ["SimHei", "Noto Sans CJK SC", "Noto Sans SC", "Microsoft YaHei"]
-    plt.rc("text", usetex=False)
-    plt.rc("font", size=15)
-    plt.rc("font", family=[f for f in cjk_fonts if f in installed_fonts] or ["DejaVu Sans"])
-    plt.rc("font", size=16)
+    cjk_fonts = ["SimHei", "Noto Sans CJK SC", "Microsoft YaHei", "DejaVu Sans"]
+    plt.rc("font", size=16, family=[f for f in cjk_fonts if f in installed_fonts])
     plt.rc("axes", unicode_minus=False)
 
 
@@ -303,7 +300,9 @@ def _(mo):
 def _(norm, np, ztest):
     alpha = 0.05
     sigma = 4.2
-    a_4 = np.array([26.01, 26.0, 25.98, 25.86, 26.32, 25.58, 25.32, 25.89, 26.32, 26.18])
+    a_4 = np.array(
+        [26.01, 26.0, 25.98, 25.86, 26.32, 25.58, 25.32, 25.89, 26.32, 26.18]
+    )
     tstat, p_2 = ztest(a_4, value=26)
     z = tstat * a_4.std(ddof=1) / sigma
     za = norm.ppf(1 - alpha / 2)

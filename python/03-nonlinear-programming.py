@@ -228,7 +228,9 @@ def _(minimize, np):
         obj = 0
         for i in range(6):
             for j in range(2):
-                obj = obj + z[i, j] * np.sqrt((x[j] - a_6[i]) ** 2 + (y[j] - b_5[i]) ** 2)
+                obj = obj + z[i, j] * np.sqrt(
+                    (x[j] - a_6[i]) ** 2 + (y[j] - b_5[i]) ** 2
+                )
         return obj
 
     con_7 = []

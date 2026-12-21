@@ -31,7 +31,6 @@ def _():
 
 @app.cell
 def _(plt):
-    plt.rc("text", usetex=False)
     plt.rc("font", size=15)
 
 

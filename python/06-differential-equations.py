@@ -33,9 +33,6 @@ def _():
 
 @app.cell
 def _(plt):
-    plt.rc("text", usetex=False)
-    plt.rc("font", size=18)
-    plt.rc("font", size=16)
     plt.rc("font", size=15)
 
 
@@ -464,7 +461,9 @@ def _(minimize, np):
         {"type": "eq", "fun": lambda z: z[2] - (1 - a_4) ** 12 * z[1]},
         {
             "type": "eq",
-            "fun": lambda z: z[3] - (1 - a_4 - 0.42 * z[4]) ** 8 * (1 - a_4) ** 4 * z[2],
+            "fun": lambda z: (
+                z[3] - (1 - a_4 - 0.42 * z[4]) ** 8 * (1 - a_4) ** 4 * z[2]
+            ),
         },
     ]
     bd_2 = [(10**9, np.inf) for i in range(4)]

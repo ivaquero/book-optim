@@ -36,10 +36,8 @@ def _(plt):
     from matplotlib import font_manager
 
     installed_fonts = {f.name for f in font_manager.fontManager.ttflist}
-    cjk_fonts = ["SimHei", "Noto Sans CJK SC", "Noto Sans SC", "Microsoft YaHei"]
-    plt.rc("text", usetex=False)
-    plt.rc("font", size=15)
-    plt.rc("font", family=[f for f in cjk_fonts if f in installed_fonts] or ["DejaVu Sans"])
+    cjk_fonts = ["SimHei", "Noto Sans CJK SC", "Microsoft YaHei", "DejaVu Sans"]
+    plt.rc("font", size=15, family=[f for f in cjk_fonts if f in installed_fonts])
 
 
 @app.cell(hide_code=True)

@@ -34,8 +34,6 @@ def _():
 
 @app.cell
 def _(plt):
-    plt.rc("font", size=15)
-    plt.rc("text", usetex=False)
     plt.rc("font", size=16)
 
 
@@ -269,7 +267,13 @@ def _(mo):
 @app.cell
 def _(np, sm):
     a_7 = np.loadtxt("data/10_6.txt")
-    d_7 = {"x1": a_7[:, 0], "x2": a_7[:, 1], "x3": a_7[:, 2], "x4": a_7[:, 3], "y": a_7[:, 4]}
+    d_7 = {
+        "x1": a_7[:, 0],
+        "x2": a_7[:, 1],
+        "x3": a_7[:, 2],
+        "x4": a_7[:, 3],
+        "y": a_7[:, 4],
+    }
     md1 = sm.formula.ols("y~x1+x2+x3+x4", d_7).fit()
     print(md1.tvalues)
     md2 = sm.formula.ols("y~x1+x2+x4", d_7).fit()

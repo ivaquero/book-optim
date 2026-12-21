@@ -27,13 +27,13 @@ uv run marimo-book build      # 构建静态站点到 _site/
 from matplotlib import font_manager
 
 installed_fonts = {f.name for f in font_manager.fontManager.ttflist}
-cjk_fonts = ["SimHei", "Noto Sans CJK SC", "Noto Sans SC", "Microsoft YaHei"]
-plt.rc("font", family=[f for f in cjk_fonts if f in installed_fonts] or ["DejaVu Sans"])
+cjk_fonts = ["SimHei", "Noto Sans CJK SC", "Microsoft YaHei", "DejaVu Sans"]
+plt.rc("font", size=15, family=[f for f in cjk_fonts if f in installed_fonts])
 ```
 
 - 字体命中顺序：Windows 通常为 `SimHei`，预装 `fonts-noto-cjk` 的 Ubuntu 为 `Noto Sans CJK SC`，均缺失时退回 `DejaVu Sans`。
-- 字号：`01` 为 13；`02`、`11`、`13`、`15` 为 15；`04`、`07`、`08`、`09` 为 16；`05` 由 15 调至 16；`06` 由 18 依次调至 15。
-- 公式统一使用 Matplotlib 内置 mathtext（`text.usetex=False`）；`05`、`07`、`11` 关闭 `axes.unicode_minus` 以正常显示负号。
+- 字号：`01` 为 13；`02`、`06`、`11`、`13`、`15` 为 15；`04`、`05`、`07`、`08`、`09` 为 16；其余章节沿用默认。
+- 公式统一使用 Matplotlib 内置 mathtext（`text.usetex` 保持默认 `False`）；`05`、`07`、`11` 关闭 `axes.unicode_minus` 以正常显示负号。
 
 ## 构建说明
 
